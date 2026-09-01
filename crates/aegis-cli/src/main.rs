@@ -6,7 +6,9 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
-use aegis_cli::{benchmark, config, lean_audit, output, pattern_state, scanner, OutputFormat};
+use aegis_cli::{
+    adapter, benchmark, config, lean_audit, output, pattern_state, scanner, OutputFormat,
+};
 
 #[derive(Parser)]
 #[command(name = "aegis")]
@@ -179,6 +181,12 @@ enum Commands {
         #[command(subcommand)]
         command: BaselineCommands,
     },
+
+    /// Run the Control Center pre-pipeline adapter over a single work request
+    Adapter {
+        #[command(subcommand)]
+        command: AdapterCommands,
+    },
 }
 
 #[derive(Subcommand)]
@@ -206,6 +214,32 @@ enum AuditCommands {
         /// Require evidence (project, toolchain, manifest, ci-build, ci-test, ci-lint, axiom-audit)
         #[arg(long = "require", value_name = "CHECK")]
         required: Vec<String>,
+    },
+}
+
+#[derive(Subcommand)]
+enum AdapterCommands {
+    /// Scan a single work request through the fail-closed adapter
+    Scan {
+        /// Stable identifier for the work request
+        #[arg(long)]
+        work_request_id: String,
+
+        /// Source identifier (file path, PR number, etc.)
+        #[arg(long)]
+        source: String,
+
+        /// Inline content to scan (mutually exclusive with --content-file)
+        #[arg(long)]
+        content: Option<String>,
+
+        /// Read the content from this file (mutually exclusive with --content)
+        #[arg(long)]
+        content_file: Option<PathBuf>,
+
+        /// Persist redacted evidence records to this JSON path
+        #[arg(long)]
+        evidence_output: Option<PathBuf>,
     },
 }
 
@@ -445,6 +479,29 @@ async fn main() -> Result<()> {
                 );
             }
         }
+        Commands::Adapter { command } => match command {
+            AdapterCommands::Scan {
+                work_request_id,
+                source,
+                content,
+                content_file,
+                evidence_output,
+            } => {
+                let outcome = adapter::run_adapter_scan(adapter::AdapterScanOptions {
+                    work_request_id,
+                    source,
+                    content,
+                    content_file,
+                    evidence_output,
+                });
+                let json = serde_json::to_string(&outcome.response)?;
+                println!("{json}");
+                if outcome.exit_code != adapter::AdapterExitCode::Pass {
+                    eprintln!("{}", outcome.response.error.as_deref().unwrap_or(""));
+                }
+                std::process::exit(outcome.exit_code.as_i32());
+            }
+        },
     }
 
     Ok(())
