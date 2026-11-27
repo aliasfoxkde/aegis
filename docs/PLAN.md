@@ -546,6 +546,11 @@ MSRV regression fails CI before release. ✅
 Codecov uploads have been failing on every run ("Token required - not
 valid tokenless upload") with `fail_ci_if_error: false` hiding it, so the
 95%/90% targets in `codecov.yml` were never evaluated by anything.
+**Deferred by operator decision (2026-11-26):** the `CODECOV_TOKEN`
+secret will not be set for now; the native `scripts/coverage-floor.sh`
+gate (97.0% lines / 90% patch from the CI-generated lcov) remains the
+authoritative coverage enforcement, and the Codecov dashboard half is
+accepted as absent until the operator chooses to provision the token.
 Delivered: `scripts/coverage-floor.sh` (native floor computed from the
 same lcov report, ignoring the same two paths as codecov.yml) wired into
 the Coverage job, with the Codecov target synced. The first CI run of the
