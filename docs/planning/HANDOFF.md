@@ -92,7 +92,7 @@ Service; cluster usage is the scan CronJob in `kubernetes/cronjob.yaml`.
 ```
 cargo fmt --all -- --check                              ✅
 cargo clippy --workspace --all-targets --locked -- -D warnings  ✅
-cargo test --workspace --locked                         ✅ 824 tests
+cargo test --workspace --locked                         ✅ test suite green (count gated by scripts/check-test-count.py — see docs/PLAN.md table)
 aegis scan . --severity-threshold high                  ✅ 0 findings
 ```
 

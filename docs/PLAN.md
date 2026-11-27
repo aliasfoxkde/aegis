@@ -93,7 +93,7 @@ Measured with the new `scanner_init` criterion bench (release,
 this machine): registry from bundled definitions 164.6 ms; first scan of a
 new extension 73.7 ms (was ~216 ms when every pattern compiled); cached
 rescan 2.5 ms. Findings are byte-identical to the eager build across the
-workspace suite (651 tests at the time; 763 now).
+workspace suite (651 tests at the time; the gated count table above is the current number).
 
 - **Exit criteria:** criterion bench steady state unchanged; startup and
   MCP handshake compile only what they need. ✅
@@ -103,7 +103,7 @@ workspace suite (651 tests at the time; 763 now).
 The self-scan ranked every firing rule and each finding was traced to its
 source line before anything was retuned. Self-scan findings: 941 → 817;
 CI-parity scan (`secrets,security-hardening,web-security` at high+) 3 → 0.
-Corpus precision/recall thresholds unchanged and green (651 tests at the time; 763 now).
+Corpus precision/recall thresholds unchanged and green (651 tests at the time; the gated count table above is the current number).
 
 What actually caused the noise, and the fix for each:
 
