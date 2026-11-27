@@ -301,6 +301,19 @@ impl ServerState {
 /// A configuration says what to look for, not which rules to ship, so the
 /// shipped corpus is the rule set unless a bundle is installed on top.
 fn shipped_bundle() -> Bundle {
+    if let Some(path) = std::env::var_os(BUNDLE_ENV) {
+        match Bundle::load(std::path::Path::new(&path)) {
+            Ok(bundle) => return bundle,
+            Err(error) => {
+                // A stale or corrupt cache must never shrink the rule set
+                // silently: fall back to compiling the embedded corpus.
+                eprintln!(
+                    "aegis-mcp: bundle at {} is unusable ({error}); compiling the shipped corpus",
+                    path.display()
+                );
+            }
+        }
+    }
     Bundle::new(
         aegis_patterns::all_patterns()
             .into_iter()
@@ -750,6 +763,18 @@ impl AegisRpcImpl {
 /// severity threshold or the category list could weaken the scan it was
 /// asked for.
 const CONFIG_ENV: &str = "AEGIS_MCP_CONFIG";
+
+/// A bundle file the server loads its rule set from instead of compiling
+/// the embedded corpus.
+///
+/// The integration tests set this: every test spawns a real server
+/// process, and without a shared bundle each one pays the 600+-regex
+/// compilation. Under a fully parallel workspace run those compilations
+/// saturate the runner and requests time out in bursts. One process
+/// writes the bundle once (serialized by a file lock); the rest load it
+/// in milliseconds. Not documented as an operator knob on purpose — the
+/// operator surface for shipping a rule set is `update_bundle`.
+const BUNDLE_ENV: &str = "AEGIS_MCP_BUNDLE";
 
 /// The operator configuration file to apply, when one is named.
 ///

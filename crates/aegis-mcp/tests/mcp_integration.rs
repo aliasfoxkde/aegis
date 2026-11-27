@@ -19,6 +19,74 @@ fn mcp_binary() -> std::path::PathBuf {
     std::path::PathBuf::from(env!("CARGO_BIN_EXE_aegis-mcp"))
 }
 
+/// A shared, compiled-once pattern bundle for every server this test
+/// binary spawns.
+///
+/// Each test spawns a real server process, and a fresh server compiles
+/// 600+ regexes — tens of seconds under load. When the whole workspace
+/// test lane runs in parallel, those compilations saturate the machine
+/// and requests time out in bursts (5 spurious failures observed
+/// 2026-09-23, all green on rerun). The fix is to compile once: the
+/// first test that needs a server serializes on a lock file, saves the
+/// shipped corpus to a cache bundle, and every server spawned afterwards
+/// loads it in milliseconds via `AEGIS_MCP_BUNDLE`.
+///
+/// The lock is advisory (`flock`-style via create-new races on a side
+/// file): writers race to `create_new` a claim file; the winner writes
+/// the bundle and removes the claim; losers poll for the bundle. A stale
+/// claim from a killed process resolves by timeout — the waiter falls
+/// back to compiling on its own rather than hanging.
+fn ensure_shared_bundle() -> std::path::PathBuf {
+    use aegis_core::Bundle;
+
+    const CLAIM_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(180);
+    const POLL_INTERVAL: std::time::Duration = std::time::Duration::from_millis(200);
+
+    let dir = std::env::temp_dir().join("aegis-mcp-test-bundle");
+    std::fs::create_dir_all(&dir).expect("create bundle cache dir");
+    let bundle_path = dir.join("shipped.json.gz");
+    if bundle_path.exists() {
+        return bundle_path;
+    }
+    let claim = dir.join("compile.claim");
+    let won = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&claim)
+        .is_ok();
+    if won {
+        let bundle = Bundle::new(
+            aegis_patterns::all_patterns()
+                .into_iter()
+                .map(Into::into)
+                .collect(),
+        );
+        bundle.save(&bundle_path).expect("save shared test bundle");
+        std::fs::remove_file(&claim).expect("release compile claim");
+        return bundle_path;
+    }
+    // Lost the race: poll for the winner's bundle. If the claim outlives
+    // the timeout (winner crashed), compile our own copy and overwrite.
+    let deadline = std::time::Instant::now() + CLAIM_TIMEOUT;
+    while std::time::Instant::now() < deadline {
+        if bundle_path.exists() {
+            return bundle_path;
+        }
+        std::thread::sleep(POLL_INTERVAL);
+    }
+    let bundle = Bundle::new(
+        aegis_patterns::all_patterns()
+            .into_iter()
+            .map(Into::into)
+            .collect(),
+    );
+    bundle
+        .save(&bundle_path)
+        .expect("save fallback test bundle");
+    drop(std::fs::remove_file(&claim));
+    bundle_path
+}
+
 /// Deadline for methods that only parse a single request. `update_bundle`
 /// rebuilds the scanner from every bundled pattern, which takes tens of
 /// seconds under a fully loaded CI runner, so it gets its own deadline
@@ -31,7 +99,9 @@ fn send_mcp_request(request: &str) -> String {
 }
 
 fn send_mcp_request_with_deadline(request: &str, deadline_duration: std::time::Duration) -> String {
+    let bundle = ensure_shared_bundle();
     let mut child = std::process::Command::new(mcp_binary())
+        .env("AEGIS_MCP_BUNDLE", &bundle)
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
@@ -171,8 +241,10 @@ fn parse_single_response(response: &str) -> serde_json::Value {
 /// directory. The sandbox only allows paths under the server's working
 /// directory, so safe-path fixtures must run with cwd = fixture directory.
 fn send_mcp_request_in_dir(request: &str, current_dir: &std::path::Path) -> String {
+    let bundle = ensure_shared_bundle();
     let mut child = std::process::Command::new(mcp_binary())
         .current_dir(current_dir)
+        .env("AEGIS_MCP_BUNDLE", &bundle)
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::null())
@@ -336,7 +408,9 @@ fn test_mcp_scan_dir_unsafe_path_rejected() {
 fn send_mcp_request_with_stderr_capture(request: &str) -> (String, String) {
     use std::io::{BufRead, BufReader};
 
+    let bundle = ensure_shared_bundle();
     let mut child = std::process::Command::new(mcp_binary())
+        .env("AEGIS_MCP_BUNDLE", &bundle)
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
