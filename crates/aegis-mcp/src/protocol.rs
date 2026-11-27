@@ -189,6 +189,7 @@ pub fn tool_definitions() -> Vec<Value> {
                 "properties": {
                     "content": { "type": "string", "description": "Text to scan" },
                     "source": { "type": "string", "description": "Label recorded in the scan receipt" },
+                    "options": scan_options_schema(),
                 },
                 "required": ["content"],
                 "additionalProperties": false,
@@ -197,12 +198,12 @@ pub fn tool_definitions() -> Vec<Value> {
         tool(
             "scan_file",
             "Scan one file under the server's working directory.",
-            path_schema("File to scan; must stay under the server's working directory"),
+            path_with_options_schema("File to scan; must stay under the server's working directory"),
         ),
         tool(
             "scan_dir",
             "Scan a directory recursively, honouring .gitignore and .aegisignore.",
-            path_schema("Directory to scan; must stay under the server's working directory"),
+            path_with_options_schema("Directory to scan; must stay under the server's working directory"),
         ),
         tool(
             "scan_env",
@@ -252,15 +253,73 @@ fn tool(name: &str, description: &str, input_schema: Value) -> Value {
     tool
 }
 
-fn path_schema(description: &str) -> Value {
+/// The per-scan options object shared by the scan tools. Fields the
+/// operator owns (sandbox root, path classes, baseline) are deliberately
+/// absent: a client can narrow a scan, never widen what the operator set.
+fn scan_options_schema() -> Value {
+    json!({
+        "type": "object",
+        "description": "Optional per-scan overrides; absent fields fall back to the operator configuration",
+        "properties": {
+            "severityThreshold": { "type": "string", "description": "Lowest severity to report (critical|high|medium|low|info); can only narrow the operator threshold" },
+            "categories": { "type": "array", "items": { "type": "string" }, "description": "Only report findings in these categories for this scan" },
+            "maxFileSize": { "type": "integer", "description": "Skip files larger than this many bytes" },
+            "scanBinary": { "type": "boolean", "description": "Include binary files in the walk" },
+            "useGitignore": { "type": "boolean", "description": "Honor .gitignore while walking" },
+            "useAegisignore": { "type": "boolean", "description": "Honor .aegisignore while walking" },
+            "detectClones": { "type": "boolean", "description": "Detect copy-paste code clones (reported in scan statistics)" },
+        },
+        "additionalProperties": false,
+    })
+}
+
+fn path_with_options_schema(description: &str) -> Value {
     json!({
         "type": "object",
         "properties": {
             "path": { "type": "string", "description": description },
+            "options": scan_options_schema(),
         },
         "required": ["path"],
         "additionalProperties": false,
     })
+}
+
+/// Per-scan option overrides a client may pass with a scan call.
+///
+/// Every field is optional; a field that is absent falls through to the
+/// operator configuration in force (or the built-in default when no
+/// operator profile was applied). Fields the operator owns are not
+/// present at all: the sandbox root, the path classes, and the baseline
+/// are content the scan reads or rules the operator set, and a client
+/// that could loosen them could weaken the scan it asked for.
+#[derive(Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ScanOverrides {
+    /// Lowest severity to report (`critical`, `high`, `medium`, `low`,
+    /// `info`). The stricter of the override and the operator threshold
+    /// wins when both are set, so a client can narrow but never widen.
+    #[serde(default)]
+    pub severity_threshold: Option<String>,
+    /// Only report findings in these categories; replaces the operator
+    /// category list for this scan when present.
+    #[serde(default)]
+    pub categories: Option<Vec<String>>,
+    /// Skip files larger than this many bytes.
+    #[serde(default)]
+    pub max_file_size: Option<u64>,
+    /// Include binary files in the walk.
+    #[serde(default)]
+    pub scan_binary: Option<bool>,
+    /// Honor `.gitignore` while walking.
+    #[serde(default)]
+    pub use_gitignore: Option<bool>,
+    /// Honor `.aegisignore` while walking.
+    #[serde(default)]
+    pub use_aegisignore: Option<bool>,
+    /// Detect copy-paste code clones; pairs land in the scan statistics.
+    #[serde(default)]
+    pub detect_clones: Option<bool>,
 }
 
 /// `tools/call` parameters. `arguments` is optional because the schema of
@@ -301,14 +360,18 @@ type ToolOutcome = std::result::Result<String, String>;
 /// registered), so both surfaces stay behaviourally identical.
 async fn dispatch_tool(rpc: &AegisRpcImpl, name: &str, arguments: Option<Value>) -> ToolOutcome {
     #[derive(Deserialize)]
-    struct ScanStringArgs {
+    struct PathArgs {
+        path: String,
+        #[serde(default)]
+        options: Option<ScanOverrides>,
+    }
+    #[derive(Deserialize)]
+    struct ScanStringArgsWithOverrides {
         content: String,
         #[serde(default)]
         source: Option<String>,
-    }
-    #[derive(Deserialize)]
-    struct PathArgs {
-        path: String,
+        #[serde(default)]
+        options: Option<ScanOverrides>,
     }
     #[derive(Deserialize)]
     struct CategoryArgs {
@@ -336,23 +399,23 @@ async fn dispatch_tool(rpc: &AegisRpcImpl, name: &str, arguments: Option<Value>)
 
     match name {
         "scan_string" => {
-            let args: ScanStringArgs = parse_args(arguments, name)?;
+            let args: ScanStringArgsWithOverrides = parse_args(arguments, name)?;
             let source = args.source.unwrap_or_else(|| String::from("<input>"));
-            rpc.scan_string(args.content, source)
+            rpc.scan_string_with_options(args.content, source, args.options)
                 .await
                 .map(|response| to_text(&response))
                 .map_err(error_to_message)
         }
         "scan_file" => {
             let args: PathArgs = parse_args(arguments, name)?;
-            rpc.scan_file(args.path)
+            rpc.scan_file_with_options(args.path, args.options)
                 .await
                 .map(|response| to_text(&response))
                 .map_err(error_to_message)
         }
         "scan_dir" => {
             let args: PathArgs = parse_args(arguments, name)?;
-            rpc.scan_dir(args.path)
+            rpc.scan_dir_with_options(args.path, args.options)
                 .await
                 .map(|response| to_text(&response))
                 .map_err(error_to_message)

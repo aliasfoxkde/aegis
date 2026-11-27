@@ -5,6 +5,8 @@
 mod protocol;
 mod sandbox;
 
+use protocol::ScanOverrides;
+
 use aegis_core::transport::{read_bounded_line, FrameRead, MAX_FRAME_BYTES};
 use aegis_core::{Bundle, Config, ScanOptions, ScanReceipt, ScanStats, Scanner};
 use jsonrpc_core::{BoxFuture, IoHandler, Result, Value};
@@ -514,11 +516,27 @@ impl AegisRpcImpl {
 
 impl AegisRpcImpl {
     fn scan_string(&self, content: String, source: String) -> BoxFuture<Result<ScanResponse>> {
+        self.scan_string_with_options(content, source, None)
+    }
+
+    /// Scan in-memory content under the operator defaults plus any
+    /// per-call overrides. The severity override can only narrow: when
+    /// both the operator threshold and the override are set, the stricter
+    /// (higher) of the two wins, mirroring the CLI's explicit-flag-wins
+    /// rule inverted for a server that must not let a client loosen the
+    /// scan it was asked for.
+    fn scan_string_with_options(
+        &self,
+        content: String,
+        source: String,
+        overrides: Option<ScanOverrides>,
+    ) -> BoxFuture<Result<ScanResponse>> {
         let state = self.state.clone();
         Box::pin(async move {
             state.prepare_scanner().await?;
             let scanner = Arc::clone(&*state.scanner.read().await);
             let bytes = content.len();
+            let scanner = apply_scan_overrides(&scanner, overrides.as_ref())?;
             let spawned = tokio::task::spawn_blocking(move || {
                 let findings = scanner.scan_string(&content, &source);
                 ScanResponse::for_string(findings, &source, bytes)
@@ -529,6 +547,14 @@ impl AegisRpcImpl {
     }
 
     fn scan_file(&self, path: String) -> BoxFuture<Result<ScanResponse>> {
+        self.scan_file_with_options(path, None)
+    }
+
+    fn scan_file_with_options(
+        &self,
+        path: String,
+        overrides: Option<ScanOverrides>,
+    ) -> BoxFuture<Result<ScanResponse>> {
         let state = self.state.clone();
         Box::pin(async move {
             let path = PathBuf::from(&path);
@@ -548,6 +574,7 @@ impl AegisRpcImpl {
             // scan cannot stall request handling or the transport loop.
             let scanner = Arc::clone(&*state.scanner.read().await);
             let path_display = path.to_string_lossy().to_string();
+            let scanner = apply_scan_overrides(&scanner, overrides.as_ref())?;
             let spawned = tokio::task::spawn_blocking(move || scanner.scan_file(&path)).await;
             let (findings, scan_stats) = spawn_blocking_result(spawned, "file scan failed")?;
 
@@ -556,6 +583,14 @@ impl AegisRpcImpl {
     }
 
     fn scan_dir(&self, path: String) -> BoxFuture<Result<ScanResponse>> {
+        self.scan_dir_with_options(path, None)
+    }
+
+    fn scan_dir_with_options(
+        &self,
+        path: String,
+        overrides: Option<ScanOverrides>,
+    ) -> BoxFuture<Result<ScanResponse>> {
         let state = self.state.clone();
         Box::pin(async move {
             let path = PathBuf::from(&path);
@@ -575,6 +610,7 @@ impl AegisRpcImpl {
             // not run on the async reactor.
             let scanner = Arc::clone(&*state.scanner.read().await);
             let path_display = path.to_string_lossy().to_string();
+            let scanner = apply_scan_overrides(&scanner, overrides.as_ref())?;
             let spawned = tokio::task::spawn_blocking(move || scanner.scan_dir(&path)).await;
             let (findings, scan_stats) = spawn_blocking_result(spawned, "directory scan failed")?;
 
@@ -847,6 +883,79 @@ fn serialize_result<T: Serialize>(value: T) -> Result<Value> {
 
 fn parse_params<T: DeserializeOwned>(params: jsonrpc_core::Params) -> Result<T> {
     params.parse().map_err(invalid_params)
+}
+
+/// Merge client overrides onto the scanner in force.
+///
+/// Returns the same scanner untouched when no override is present. Each
+/// `Some` field replaces the operator value for this scan only; the
+/// operator-owned fields (path classes, baseline, anomaly detectors,
+/// `follow_symlinks`, `include_disabled`, `workers`) are unreachable from
+/// the wire, so a client can narrow a scan but never escape the sandbox
+/// or silence the operator's configuration. The severity override takes
+/// the stricter of the two thresholds when both are set. The result
+/// fails the request when the merged options do not validate — a
+/// threshold no rule severity can parse must error, not quietly scan
+/// unfiltered.
+fn apply_scan_overrides(
+    scanner: &Scanner,
+    overrides: Option<&ScanOverrides>,
+) -> std::result::Result<Scanner, jsonrpc_core::Error> {
+    let Some(overrides) = overrides else {
+        return Ok(scanner.cloned_with_options(scanner.scan_options().clone()));
+    };
+    let mut options = scanner.scan_options().clone();
+    if let Some(threshold) = &overrides.severity_threshold {
+        // Validate the override up front: a threshold no severity parses
+        // must fail the request here rather than fall through to the
+        // merged-options check with different context.
+        let override_weight = aegis_core::pattern::Severity::parse(threshold)
+            .map(|s| s.weight())
+            .ok_or_else(|| {
+                invalid_params(format!(
+                    "unrecognized severity threshold '{threshold}' in scan options"
+                ))
+            })?;
+        // The stricter threshold wins: when both are set the client can
+        // narrow the report (critical over medium) but never widen it
+        // (low over medium), mirroring the operator's intent for the
+        // scans it serves.
+        let operator_weight = options
+            .severity_threshold
+            .as_deref()
+            .and_then(aegis_core::pattern::Severity::parse)
+            .map(|s| s.weight());
+        match operator_weight {
+            // Stricter than the operator: narrow to the override.
+            Some(operator_weight) if override_weight > operator_weight => {
+                options.severity_threshold = Some(threshold.clone());
+            }
+            // Operator threshold at least as strict: it stays in force.
+            Some(_) => {}
+            // No operator threshold: the override applies wholesale.
+            None => options.severity_threshold = Some(threshold.clone()),
+        }
+    }
+    if let Some(categories) = &overrides.categories {
+        options.categories.clone_from(categories);
+    }
+    if let Some(size) = overrides.max_file_size {
+        options.max_file_size = size;
+    }
+    if let Some(scan_binary) = overrides.scan_binary {
+        options.scan_binary = scan_binary;
+    }
+    if let Some(use_gitignore) = overrides.use_gitignore {
+        options.use_gitignore = use_gitignore;
+    }
+    if let Some(use_aegisignore) = overrides.use_aegisignore {
+        options.use_aegisignore = use_aegisignore;
+    }
+    if let Some(detect_clones) = overrides.detect_clones {
+        options.detect_clones = detect_clones;
+    }
+    options.validate().map_err(invalid_params)?;
+    Ok(scanner.cloned_with_options(options))
 }
 
 fn parse_no_params(params: jsonrpc_core::Params) -> Result<()> {
@@ -1365,6 +1474,103 @@ async fn write_response<W: tokio::io::AsyncWrite + Unpin>(
 mod tests {
     use super::*;
     use serde_json::json;
+    use crate::protocol::ScanOverrides;
+
+    #[test]
+    fn no_overrides_leaves_the_operated_scanner_untouched() {
+        let scanner = Scanner::new();
+        let merged = apply_scan_overrides(&scanner, None).expect("no overrides merges");
+        assert_eq!(
+            merged.scan_options().severity_threshold,
+            scanner.scan_options().severity_threshold
+        );
+        assert_eq!(
+            merged.scan_options().max_file_size,
+            scanner.scan_options().max_file_size
+        );
+    }
+
+    #[test]
+    fn an_override_replaces_its_field_for_this_scan_only() {
+        let scanner = Scanner::new();
+        let overrides: ScanOverrides = serde_json::from_value(serde_json::json!({
+            "maxFileSize": 4096,
+            "scanBinary": true,
+        }))
+        .expect("overrides parse");
+        let merged = apply_scan_overrides(&scanner, Some(&overrides)).expect("merge");
+        assert_eq!(merged.scan_options().max_file_size, 4096);
+        assert!(merged.scan_options().scan_binary);
+        // The scanner in force is untouched: the override is per-scan.
+        assert_ne!(scanner.scan_options().max_file_size, 4096);
+        assert!(!scanner.scan_options().scan_binary);
+    }
+
+    #[test]
+    fn the_stricter_severity_threshold_wins_when_both_are_set() {
+        let scanner = Scanner::new().with_options(ScanOptions {
+            severity_threshold: Some(String::from("medium")),
+            ..ScanOptions::default()
+        });
+        // Client asks for "low" - below the operator threshold - and is
+        // refused the widening: "medium" stays in force.
+        let overrides: ScanOverrides =
+            serde_json::from_value(serde_json::json!({ "severityThreshold": "low" }))
+                .expect("overrides parse");
+        let merged = apply_scan_overrides(&scanner, Some(&overrides)).expect("merge");
+        assert_eq!(
+            merged.scan_options().severity_threshold.as_deref(),
+            Some("medium")
+        );
+        // Client asks for "critical" - stricter than the operator - and
+        // the scan narrows to it.
+        let overrides: ScanOverrides =
+            serde_json::from_value(serde_json::json!({ "severityThreshold": "critical" }))
+                .expect("overrides parse");
+        let merged = apply_scan_overrides(&scanner, Some(&overrides)).expect("merge");
+        assert_eq!(
+            merged.scan_options().severity_threshold.as_deref(),
+            Some("critical")
+        );
+    }
+
+    #[test]
+    fn a_threshold_override_without_an_operator_threshold_is_taken_whole() {
+        let scanner = Scanner::new();
+        let overrides: ScanOverrides =
+            serde_json::from_value(serde_json::json!({ "severityThreshold": "high" }))
+                .expect("overrides parse");
+        let merged = apply_scan_overrides(&scanner, Some(&overrides)).expect("merge");
+        assert_eq!(
+            merged.scan_options().severity_threshold.as_deref(),
+            Some("high")
+        );
+    }
+
+    #[test]
+    fn an_unparseable_severity_override_fails_the_request() {
+        let scanner = Scanner::new();
+        let overrides: ScanOverrides =
+            serde_json::from_value(serde_json::json!({ "severityThreshold": "banana" }))
+                .expect("overrides parse");
+        let Err(error) = apply_scan_overrides(&scanner, Some(&overrides)) else {
+            panic!("unparseable threshold must fail validation");
+        };
+        assert!(
+            error.message.contains("severity threshold"),
+            "got: {}",
+            error.message
+        );
+    }
+
+    #[test]
+    fn the_operator_baseline_and_path_classes_are_unreachable_from_the_wire() {
+        // The overrides struct has no fields for them: deserializing an
+        // object that names them fails, and the merge helper can never
+        // touch operator-owned options.
+        let raw = serde_json::json!({ "baseline": "/etc/passwd-baseline", "pathClasses": [] });
+        assert!(serde_json::from_value::<ScanOverrides>(raw).is_err());
+    }
 
     #[test]
     fn a_config_with_a_baseline_inside_the_sandbox_carries_it_into_the_options() {
