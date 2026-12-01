@@ -8,7 +8,7 @@ The repo is already unusually mature: 677 enabled patterns in 35 categories; eve
 
 ## Implementation progress
 
-Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`, the CLI fix merged in [PR #223](https://github.com/aliasfoxkde/aegis/pull/223), merge commit `07a7ad4`, and the workflow hardening in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226), merge commit `45152f0`:
+Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`, the CLI fix merged in [PR #223](https://github.com/aliasfoxkde/aegis/pull/223), merge commit `07a7ad4`, workflow hardening in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226), merge commit `45152f0`, and compatible dependency/action refreshes in [PR #228](https://github.com/aliasfoxkde/aegis/pull/228), merge commit `9b831d7`, and [PR #227](https://github.com/aliasfoxkde/aegis/pull/227), merge commit `7f35606`:
 
 - PR #223's CLI mode correction is merged after all required checks passed on Linux, macOS, and Windows. The generated `lcov.info` artifact was removed before merge.
 - The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, workflow command regression tests, and documented `scripts/check-fast.sh` are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). All required checks passed on its refreshed branch before merge. No post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
@@ -16,8 +16,9 @@ Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com
 - PR #208's missing MCP function brace, pattern-state/Arc integration, and strict Clippy issues were fixed. An independent review prompted a stronger bundle-swap assertion. All required checks passed and the PR merged as `1635d1f`. CI confirmed 1011 tests/31 binaries on Linux and macOS and 980/31 on Windows.
 - PR #218's grouped `parking_lot` 0.13 update was closed because it violates the declared Rust 1.88 MSRV. PR #226 adds a Dependabot rule to ignore major `parking_lot` updates while allowing compatible updates.
 - PR #209 was closed as superseded by PR #226, which also fixes the incorrect Criterion target scope and adds regression tests.
+- PR #228's pinned GitHub Action updates passed the full required checks, including macOS, and merged as `9b831d7`. PR #227's compatible production dependency updates and regenerated third-party notices passed the full required checks on the refreshed base, including Linux, macOS, and Windows, and merged as `7f35606`.
 - The latest CI measured and verified 1011 tests/31 binaries on Linux and macOS and 980/31 on Windows; `AGENTS.md` and `docs/PLAN.md` carry the updated counts.
-- PR #222's daemon category endpoint and protocol documentation is refreshed against main including #226; its previous full run was canceled before tests, and a final run against the merged workflow gates is pending.
+- PR #222's daemon category endpoint and protocol documentation is refreshed against main including #226, #228, and #227. Its final full validation on that reconciled head is pending; expected test counts remain 1012 on Linux/macOS and 981 on Windows.
 - Independent MCP protocol review found the source supports handshake revisions only through `2025-06-18`; the official current specification is `2026-07-28` and uses a stateless per-request lifecycle. This is a compatibility and version-policy follow-up, not a safe version-string-only update; see the research note.
 - Remaining items below are not complete merely because the proposed order is recorded; each still requires its listed evidence and a progress update here.
 
@@ -93,7 +94,7 @@ Aegis's protocol module supports `2024-11-05`, `2025-03-26`, and `2025-06-18` th
 
 ### P2 — Open PR queue is stale against main
 
-At the initial audit snapshot, open PRs included #222, #223, #208, #209, and #218. The queue has since changed: #223, #208, and #226 merged; #209 and #218 closed with reasons; #222 is current with main and awaiting final CI. CI verified 1011 Linux/macOS and 980 Windows tests before the additional daemon test.
+At the initial audit snapshot, open PRs included #222, #223, #208, #209, and #218. The queue has since changed: #223, #208, #226, #228, and #227 merged; #209 and #218 closed with reasons; #222 is current with main and awaiting final CI. CI verified 1011 Linux/macOS and 980 Windows tests before the additional daemon test.
 
 **Next:** finish #222's full CI and confirm 1012 Linux/macOS and 981 Windows tests, merge it when green, then run the updated scheduled fuzz and benchmark workflows on main and record their results.
 
@@ -119,4 +120,4 @@ At the audit snapshot, `docs/PLAN.md` still identified current state as 2026-11-
 
 ## Out of scope for this pass
 
-No new pattern was added in this pass: candidate gaps need false-positive analysis and fixtures before shipping. PRs #208, #223, and #226 are merged; #222 awaits final CI. No SLSA level or runtime AI security property is claimed. Hosted fuzz and benchmark runs remain separate runtime evidence to capture.
+No new pattern was added in this pass: candidate gaps need false-positive analysis and fixtures before shipping. PRs #208, #223, #226, #228, and #227 are merged; #222 awaits final CI. No SLSA level or runtime AI security property is claimed. Hosted fuzz and benchmark runs remain separate runtime evidence to capture.
