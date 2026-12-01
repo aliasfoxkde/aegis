@@ -944,9 +944,9 @@ DEALINGS IN THE SOFTWARE.
 - glob 0.3.4 — https://github.com/rust-lang/glob
 - log 0.4.34 — https://github.com/rust-lang/log
 - num-traits 0.2.19 — https://github.com/rust-num/num-traits
-- regex-automata 0.4.18 — https://github.com/rust-lang/regex
-- regex-syntax 0.8.11 — https://github.com/rust-lang/regex
-- regex 1.13.1 — https://github.com/rust-lang/regex
+- regex-automata 0.4.19 — https://github.com/rust-lang/regex
+- regex-syntax 0.8.12 — https://github.com/rust-lang/regex
+- regex 1.13.2 — https://github.com/rust-lang/regex
 
 ```
 Copyright (c) 2014 The Rust Project Developers
@@ -2386,9 +2386,9 @@ DEALINGS IN THE SOFTWARE.
 - anstyle-wincon 3.0.11 — https://github.com/rust-cli/anstyle.git
 - anstyle 1.0.14 — https://github.com/rust-cli/anstyle.git
 - assert_cmd 2.2.2 — https://github.com/assert-rs/assert_cmd.git
-- clap 4.6.7 — https://github.com/clap-rs/clap
-- clap_builder 4.6.7 — https://github.com/clap-rs/clap
-- clap_derive 4.6.7 — https://github.com/clap-rs/clap
+- clap 4.6.10 — https://github.com/clap-rs/clap
+- clap_builder 4.6.10 — https://github.com/clap-rs/clap
+- clap_derive 4.6.9 — https://github.com/clap-rs/clap
 - clap_lex 1.1.0 — https://github.com/clap-rs/clap
 - colorchoice 1.0.5 — https://github.com/rust-cli/anstyle.git
 - is_terminal_polyfill 1.70.2 — https://github.com/polyfill-rs/is_terminal_polyfill
@@ -2889,7 +2889,7 @@ SOFTWARE.
 ### MIT License
 
 - adler2 2.0.1 — https://github.com/oyvindln/adler2
-- anyhow 1.0.104 — https://github.com/dtolnay/anyhow
+- anyhow 1.0.105 — https://github.com/dtolnay/anyhow
 - fastrand 2.5.0 — https://github.com/smol-rs/fastrand
 - itoa 1.0.18 — https://github.com/dtolnay/itoa
 - linux-raw-sys 0.12.1 — https://github.com/sunfishcode/linux-raw-sys
@@ -2905,7 +2905,7 @@ SOFTWARE.
 - serde_json 1.0.154 — https://github.com/serde-rs/json
 - serde_yaml 0.9.34+deprecated — https://github.com/dtolnay/serde-yaml
 - syn 2.0.119 — https://github.com/dtolnay/syn
-- syn 3.0.4 — https://github.com/dtolnay/syn
+- syn 3.0.10 — https://github.com/dtolnay/syn
 - thiserror-impl 2.0.21 — https://github.com/dtolnay/thiserror
 - thiserror 2.0.21 — https://github.com/dtolnay/thiserror
 - unicode-ident 1.0.24 — https://github.com/dtolnay/unicode-ident
@@ -3032,7 +3032,7 @@ SOFTWARE.
 
 - aho-corasick 1.1.5 — https://github.com/BurntSushi/aho-corasick
 - memchr 2.8.3 — https://github.com/BurntSushi/memchr
-- walkdir 2.5.0 — https://github.com/BurntSushi/walkdir
+- walkdir 2.5.1 — https://github.com/BurntSushi/walkdir
 
 ```
 The MIT License (MIT)
