@@ -22,7 +22,7 @@ class BenchTrendTest(unittest.TestCase):
             cargo = bin_dir / "cargo"
             cargo.write_text(
                 "#!/usr/bin/env bash\n"
-                f"printf '%s\\n' \"$@\" > {args_log}\n"
+                f"printf '%s\\n' \"$@\" >> {args_log}\n"
                 f"exit {cargo_status}\n",
                 encoding="utf-8",
             )
@@ -38,14 +38,20 @@ class BenchTrendTest(unittest.TestCase):
     def test_seed_uses_only_core_criterion_benches(self) -> None:
         status, args = self.run_script(baseline=False)
         self.assertEqual(status, 0)
-        self.assertIn("--package\naegis-core\n--benches", args)
+        self.assertEqual(args.count("--bench\n"), 3)
+        for target in ("clone_detection", "pattern_matching", "scanner_init"):
+            self.assertIn(f"--bench\n{target}\n--\n--save-baseline\nprev", args)
+        self.assertNotIn("--benches", args)
         self.assertIn("--save-baseline\nprev", args)
         self.assertNotIn("--workspace", args)
 
     def test_compare_uses_only_core_criterion_benches(self) -> None:
         status, args = self.run_script(baseline=True)
         self.assertEqual(status, 0)
-        self.assertIn("--package\naegis-core\n--benches", args)
+        self.assertEqual(args.count("--bench\n"), 3)
+        for target in ("clone_detection", "pattern_matching", "scanner_init"):
+            self.assertIn(f"--bench\n{target}\n--\n--baseline\nprev", args)
+        self.assertNotIn("--benches", args)
         self.assertIn("--baseline\nprev", args)
         self.assertNotIn("--workspace", args)
 
