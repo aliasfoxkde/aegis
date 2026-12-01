@@ -8,17 +8,18 @@ The repo is already unusually mature: 677 enabled patterns in 35 categories; eve
 
 ## Implementation progress
 
-Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`, the CLI fix merged in [PR #223](https://github.com/aliasfoxkde/aegis/pull/223), merge commit `07a7ad4`, workflow hardening in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226), merge commit `45152f0`, and compatible dependency/action refreshes in [PR #228](https://github.com/aliasfoxkde/aegis/pull/228), merge commit `9b831d7`, and [PR #227](https://github.com/aliasfoxkde/aegis/pull/227), merge commit `7f35606`:
+Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`, the CLI fix in [PR #223](https://github.com/aliasfoxkde/aegis/pull/223), merge commit `07a7ad4`, workflow hardening in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226), merge commit `45152f0`, compatible dependency/action refreshes in [PR #228](https://github.com/aliasfoxkde/aegis/pull/228), merge commit `9b831d7`, and [PR #227](https://github.com/aliasfoxkde/aegis/pull/227), merge commit `7f35606`, daemon protocol work in [PR #222](https://github.com/aliasfoxkde/aegis/pull/222), merge commit `2d9534b`, and the hosted benchmark correction in [PR #229](https://github.com/aliasfoxkde/aegis/pull/229), merge commit `f591245`:
 
 - PR #223's CLI mode correction is merged after all required checks passed on Linux, macOS, and Windows. The generated `lcov.info` artifact was removed before merge.
-- The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, workflow command regression tests, and documented `scripts/check-fast.sh` are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). All required checks passed on its refreshed branch before merge. No post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
+- The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, workflow command regression tests, and documented `scripts/check-fast.sh` are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). A hosted dispatch then exposed one remaining Criterion target-selection bug; [PR #229](https://github.com/aliasfoxkde/aegis/pull/229) fixed it. Fuzz run [46747367829](https://github.com/aliasfoxkde/aegis/actions/runs/46747367829) passed all four fuzz targets at 30 seconds per target. Benchmark run [46750625201](https://github.com/aliasfoxkde/aegis/actions/runs/46750625201) passed, ran all three Criterion targets, seeded the baseline, and uploaded its log artifact.
 - PR #226's first Gate policy job exposed a misspelled action owner (`golang/setup-go`); it was corrected to the pinned `actions/setup-go` repository in commit `c78bf03`.
 - PR #208's missing MCP function brace, pattern-state/Arc integration, and strict Clippy issues were fixed. An independent review prompted a stronger bundle-swap assertion. All required checks passed and the PR merged as `1635d1f`. CI confirmed 1011 tests/31 binaries on Linux and macOS and 980/31 on Windows.
 - PR #218's grouped `parking_lot` 0.13 update was closed because it violates the declared Rust 1.88 MSRV. PR #226 adds a Dependabot rule to ignore major `parking_lot` updates while allowing compatible updates.
 - PR #209 was closed as superseded by PR #226, which also fixes the incorrect Criterion target scope and adds regression tests.
 - PR #228's pinned GitHub Action updates passed the full required checks, including macOS, and merged as `9b831d7`. PR #227's compatible production dependency updates and regenerated third-party notices passed the full required checks on the refreshed base, including Linux, macOS, and Windows, and merged as `7f35606`.
 - The latest CI measured and verified 1011 tests/31 binaries on Linux and macOS and 980/31 on Windows; `AGENTS.md` and `docs/PLAN.md` carry the updated counts.
-- PR #222's daemon category endpoint and protocol documentation is refreshed against main including #226, #228, and #227. Its final full validation on that reconciled head is pending; expected test counts remain 1012 on Linux/macOS and 981 on Windows.
+- PR #222's daemon category endpoint and protocol documentation passed the full required checks after reconciliation with #226, #228, and #227, then merged as `2d9534b`. CI confirmed 1012 tests/31 binaries on Linux and macOS and 981/31 on Windows; `AGENTS.md` and `docs/PLAN.md` now carry those counts.
+- The first post-#226 benchmark dispatch [46747373523](https://github.com/aliasfoxkde/aegis/actions/runs/46747373523) exposed that Cargo's `--benches` selection still included the library test harness. PR #229 selects the three Criterion targets explicitly and adds command-contract assertions for seeding and comparison; its full required CI passed.
 - Independent MCP protocol review found the source supports handshake revisions only through `2025-06-18`; the official current specification is `2026-07-28` and uses a stateless per-request lifecycle. This is a compatibility and version-policy follow-up, not a safe version-string-only update; see the research note.
 - Remaining items below are not complete merely because the proposed order is recorded; each still requires its listed evidence and a progress update here.
 
@@ -26,7 +27,7 @@ Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com
 
 The largest near-term risks are operational and assurance gaps, not a shortage of generic regex signatures:
 
-1. Two scheduled workflows are currently demonstrably broken before they produce their intended evidence: fuzz never starts on its selected musl target, and benchmark seeding sends Criterion flags to the workspace bootstrap harness. The existing-baseline benchmark branch also masks benchmark failure with `|| true`.
+1. At the audit snapshot, the scheduled fuzz and benchmark workflows failed before producing useful evidence. PRs #226 and #229 repaired them; hosted runs now prove all four fuzz targets and all three Criterion targets execute, and benchmark failures remain visible.
 2. DevOps coverage has good baseline indicators, but GitHub Actions security semantics and several Kubernetes/container hardening controls are not evident in the catalog. The current `shift-left` category largely detects marker presence; it does not prove that commands run or pass.
 3. Aegis has strict Rust lints but no repository-level workflow/shell linter discovered (`actionlint`, ShellCheck), and no quick, non-mutating repo-health command. Current “fast” guidance is manual and easy to diverge from CI.
 4. Pattern liveness is strong dead-rule protection, but most rules have limited labeled positive/negative observations. Aggregate corpus quality does not mean each new rule has proven precision in realistic contexts.
@@ -38,15 +39,15 @@ The largest near-term risks are operational and assurance gaps, not a shortage o
 
 ### P1 — Scheduled fuzz job fails before fuzzing
 
-The scheduled fuzz run `46452236064` failed in “Fuzz suppression parser” while cargo-fuzz attempted `x86_64-unknown-linux-musl`; the sanitizer reported static libc incompatibility and Rust could not find `core` for the target. No fuzz target ran and no crash artifact was produced. The workflow installs latest nightly, then invokes `cargo fuzz run` without explicitly choosing a sanitizer-compatible GNU host target. This is a failed assurance signal, not a finding that the target itself is defective.
+The scheduled fuzz run `46452236064` failed in “Fuzz suppression parser” while cargo-fuzz attempted `x86_64-unknown-linux-musl`; the sanitizer reported static libc incompatibility and Rust could not find `core` for the target. No fuzz target ran and no crash artifact was produced. This was an assurance failure, not a finding that the target itself was defective.
 
-**Next:** explicitly select the hosted GNU target for cargo-fuzz (the CLI supports a `--target` triple), make target selection visible in logs, then confirm a scheduled/manual run reaches every target and uploads crash artifacts. Consider pinning or controlled updating of nightly separately; do not conflate that drift risk with the observed failure.
+**Resolution:** PR #226 explicitly selects the hosted GNU target. Manual run [46747367829](https://github.com/aliasfoxkde/aegis/actions/runs/46747367829), dispatched with 30 seconds per target, passed the suppression parser, ignore-rule compiler, baseline parser, and user-pattern config targets. The crash-artifact step was skipped because no crash files existed. Nightly toolchain pinning remains a separate maintenance decision.
 
 ### P1 — Benchmark workflow’s seed path fails; compare path masks errors
 
-The scheduled benchmark run `46434170826` had no prior `target/criterion` baseline and entered the seed branch. `cargo bench --locked --workspace -- --save-baseline prev` also ran the workspace `aegis-bootstrap` harness, which rejected `--save-baseline` (“Unrecognized option”). The workflow comments say it runs `aegis-core` benches, but commands scope the run to `--workspace`. In the baseline-present branch, `|| true` turns a failed benchmark into a successful job.
+The scheduled benchmark run `46434170826` had no prior `target/criterion` baseline and entered the seed branch. It ran the workspace `aegis-bootstrap` harness, which rejected `--save-baseline` (“Unrecognized option”), and its baseline-present branch masked benchmark failure with `|| true`. PR #226 scoped the command to `aegis-core` and preserved failures, but the first hosted dispatch after that change, [46747373523](https://github.com/aliasfoxkde/aegis/actions/runs/46747373523), showed that Cargo's `--benches` selector still ran the library test harness, which also rejected `--save-baseline`.
 
-**Next:** select only Criterion bench targets/packages (verify both seed and compare branches), retain failure status while allowing noisy timing changes to remain informational, and add a small workflow-contract check for target scope and failure propagation. Ensure the “store baseline” step cannot promote incomplete output after failure.
+**Resolution:** PR #229 runs `clone_detection`, `pattern_matching`, and `scanner_init` as separate named bench targets and extends the script regression tests to assert all three targets on both seed and compare paths. Hosted run [46750625201](https://github.com/aliasfoxkde/aegis/actions/runs/46750625201) passed, ran all three targets, promoted the completed results to the `prev` baseline, and uploaded the raw log artifact. The workflow contract tests and failure-propagation tests remain in CI.
 
 ### P1/P2 — Workflow and shell semantics are under-checked
 
@@ -94,13 +95,13 @@ Aegis's protocol module supports `2024-11-05`, `2025-03-26`, and `2025-06-18` th
 
 ### P2 — Open PR queue is stale against main
 
-At the initial audit snapshot, open PRs included #222, #223, #208, #209, and #218. The queue has since changed: #223, #208, #226, #228, and #227 merged; #209 and #218 closed with reasons; #222 is current with main and awaiting final CI. CI verified 1011 Linux/macOS and 980 Windows tests before the additional daemon test.
+At the initial audit snapshot, open PRs included #222, #223, #208, #209, and #218. The queue has since changed: #223, #208, #226, #228, #227, #222, and #229 merged; #209 and #218 closed with reasons. PR #222's final CI verified 1012 Linux/macOS and 981 Windows tests.
 
-**Next:** finish #222's full CI and confirm 1012 Linux/macOS and 981 Windows tests, merge it when green, then run the updated scheduled fuzz and benchmark workflows on main and record their results.
+**Resolution:** the remaining audit PRs are merged. The repaired fuzz and benchmark workflows were dispatched on main and passed; their run IDs and outcomes are recorded above.
 
 ### P3 — Audit and plan freshness has drifted
 
-At the audit snapshot, `docs/PLAN.md` still identified current state as 2026-11-17 / v0.6.5 despite v0.6.6 being released on 2026-11-24. PR #226 refreshed the snapshot and links this audit. The test count ledger now carries 1012 Linux/macOS and 981 Windows for PR #222, pending that branch's CI measurement. The 2026-11-23 gap analysis contains contradictory duplicate status sections and several gaps were changed by later PRs such as #224. The archived expansion plan should not be treated as current inventory.
+At the audit snapshot, `docs/PLAN.md` still identified current state as 2026-11-17 / v0.6.5 despite v0.6.6 being released on 2026-11-24. PR #226 refreshed the snapshot and linked this audit; PR #222 updated daemon docs and test counts. CI confirmed 1012 Linux/macOS and 981 Windows tests. The 2026-11-23 gap analysis contains contradictory duplicate status sections and several gaps were changed by later PRs such as #224. The archived expansion plan should not be treated as current inventory.
 
 **Next:** refresh the plan snapshot and known-defects section from current sources; resolve contradictory audit text; add links to this audit and mark superseded findings explicitly. Keep current facts generated or gated where practical (counts and pattern catalog already have drift checks).
 
@@ -108,16 +109,16 @@ At the audit snapshot, `docs/PLAN.md` still identified current state as 2026-11-
 
 | Order | Work item | Status (2026-12-01) | Completion evidence |
 |---|---|---|---|
-| 0 | Repair fuzz target selection and Criterion target/error handling | Implemented and merged in PR #226; hosted manual runs pending | All fuzz targets run on hosted GNU target; benchmark seed and compare paths use Criterion targets; injected benchmark failure fails the job; run logs/artifacts are recorded |
-| 1 | Reconcile the open PR queue | In progress: #208, #223, and #226 merged; #209 and #218 closed; #222 final CI pending | Remaining branch is green on full required checks; all platform counts match CI |
+| 0 | Repair fuzz target selection and Criterion target/error handling | Complete: #226 and #229 merged; hosted runs 46747367829 and 46750625201 passed | All fuzz targets ran on hosted GNU; all three benchmark targets seeded successfully; command and failure-propagation tests pass; benchmark log artifact is attached to the run |
+| 1 | Reconcile the open PR queue | Complete: #208, #223, #226, #228, #227, #222, and #229 merged; #209 and #218 closed | All implementation PRs passed their required checks; #222 CI measured 1012 Linux/macOS and 981 Windows tests |
 | 2 | Add workflow/shell static checks | Implemented and merged in PR #226; required Gate policy passed | actionlint and ShellCheck run in the required Gate policy job; gate parity passes; fast script fixtures pass |
 | 3 | Create fast local verification command | Implemented and merged in PR #226; required Gate policy passed | `scripts/check-fast.sh` is non-mutating, deterministic, documented, and explicitly excludes Rust compilation/full tests |
 | 4 | Add evidence-based DevOps/Kubernetes/IaC rules | Candidate research only; no new detector shipped | Each selected candidate has a threat statement, scope rationale, positive and negative fixtures, liveness, precision evidence, remediation, and no unresolved duplicate |
 | 5 | Improve corpus coverage and AI rule governance | Open | Rule/category evidence matrix; weak high-risk rules gain realistic negatives; overlap decisions and informational boundaries are documented |
 | 6 | Decide on Gherkin | Deferred: no current cross-surface acceptance need established | Reopen only with a concrete CLI/MCP/daemon use case; adopted scenarios must execute and justify runner maintenance |
-| 7 | Reconcile project docs and assurance map | `PLAN.md` snapshot refreshed in PR #226; PR #222 updates test counts and daemon docs | `PLAN.md` matches current release/gates/defects; old audits clearly superseded; SSDF/SLSA map claims only evidenced controls |
+| 7 | Reconcile project docs and assurance map | `PLAN.md` snapshot refreshed in PR #226; #222 updates test counts and daemon docs; runtime findings recorded here | `PLAN.md` matches current release/gates/defects; old audits clearly superseded; SSDF/SLSA map claims only evidenced controls |
 | 8 | Reconcile MCP protocol compatibility policy | Open; no protocol bump made | State tested legacy versions; add a tested `2025-11-25` handshake path if compatible; separately design and verify `2026-07-28` stateless lifecycle before claiming support |
 
 ## Out of scope for this pass
 
-No new pattern was added in this pass: candidate gaps need false-positive analysis and fixtures before shipping. PRs #208, #223, #226, #228, and #227 are merged; #222 awaits final CI. No SLSA level or runtime AI security property is claimed. Hosted fuzz and benchmark runs remain separate runtime evidence to capture.
+No new pattern was added in this pass: candidate gaps need false-positive analysis and fixtures before shipping. PRs #208, #223, #226, #228, #227, #222, and #229 are merged. Candidate detector gaps, corpus evidence coverage, AI-rule overlap governance, and MCP protocol compatibility remain follow-up work; Gherkin remains deferred without a concrete acceptance-flow need. No SLSA level or runtime AI security property is claimed.
