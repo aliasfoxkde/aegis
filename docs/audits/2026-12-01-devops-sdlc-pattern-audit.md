@@ -12,8 +12,10 @@ Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com
 
 - The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, workflow command regression tests, and a documented fast-check script are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). `scripts/check-fast.sh` passes locally. Full GitHub CI is still running; no post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
 - `docs/PLAN.md` is being refreshed in PR #226 with the current release snapshot and a link to this audit.
-- PR #223 was refreshed against current `main`; its generated `lcov.info` artifact was removed. PR #208 was refreshed and its missing MCP function brace was fixed; a focused independent review found no other merge blocker. Their current full checks still need to finish.
+- PR #226's first Gate policy job exposed a misspelled action owner (`golang/setup-go`); it was corrected to the pinned `actions/setup-go` repository in commit `c78bf03`. The corrected CI run is pending.
+- PR #223 was refreshed against current `main`; its generated `lcov.info` artifact was removed. PR #208 was refreshed, its missing MCP function brace and pattern-state/Arc integration were fixed, and strict Clippy feedback was addressed. An independent review requested a stronger bundle-swap assertion; that was added. Their current full checks still need to finish.
 - PR #218's `parking_lot` 0.13 update fails the declared Rust 1.88 MSRV gate. PR #226 adds a Dependabot rule to ignore major `parking_lot` updates while allowing compatible updates; do not merge #218 unchanged.
+- Independent MCP protocol review found the source supports handshake revisions only through `2025-06-18`; the official current specification is `2026-07-28` and uses a stateless per-request lifecycle. This is a compatibility and version-policy follow-up, not a safe version-string-only update; see the research note.
 - Remaining items below are not complete merely because the proposed order is recorded; each still requires its listed evidence and a progress update here.
 
 ## Executive assessment
@@ -80,6 +82,12 @@ Existing AI-related groups are `ai-detection` 33, `ai-safety` 25, `ai-slop` 7, a
 
 **Next:** maintain a rule map from AI risk → observable source/config signal → known blind spots → required runtime/system control. Review overlap and false-positive evidence, retain informational labels for authorship heuristics, and avoid “AI-generated” verdict language without reliable provenance evidence. Treat runtime threat-model tests as a distinct system assurance layer.
 
+### P2 — MCP protocol support lags the current specification
+
+Aegis's protocol module supports `2024-11-05`, `2025-03-26`, and `2025-06-18` through the initialize handshake. The official MCP specification now includes `2025-11-25` handshake behavior and the `2026-07-28` stateless lifecycle, which uses `server/discover` and self-contained per-request capability/version metadata. This is a potential client interoperability gap; the audit has no production-client failure evidence. The stateless protocol changes transport semantics and cannot be claimed by simply changing `LATEST_PROTOCOL_VERSION`.
+
+**Next:** document the tested compatibility range, compare the existing lifecycle against `2025-11-25`, and build a compatibility/conformance matrix. Assess 2026 stateless support as a separately scoped design with request envelope, discovery, error negotiation, and fixture coverage. ([MCP specification](https://modelcontextprotocol.io/specification/2026-07-28))
+
 ### P2 — Open PR queue is stale against main
 
 At audit time, open PRs include #222 (daemon protocol docs/list_categories), #223 (CLI mode correction), #208 (bounded MCP handling), #209 (benchmark failure masking), and #218 (dependency updates). The audit snapshot indicates all are behind current main; #222’s latest test jobs fail only because its recorded test count expects 988 while the branch measures 989. #223’s latest checks were green but need rebase/refresh. #208 had a Format failure in its latest run. #209’s latest checks were green, but its fix does not address workspace bench target scope. These are triage observations, not automatic merge recommendations.
@@ -104,6 +112,7 @@ At audit time, open PRs include #222 (daemon protocol docs/list_categories), #22
 | 5 | Improve corpus coverage and AI rule governance | Open | Rule/category evidence matrix; weak high-risk rules gain realistic negatives; overlap decisions and informational boundaries are documented |
 | 6 | Decide on Gherkin | Deferred: no current cross-surface acceptance need established | Reopen only with a concrete CLI/MCP/daemon use case; adopted scenarios must execute and justify runner maintenance |
 | 7 | Reconcile project docs and assurance map | `PLAN.md` snapshot refreshed in PR #226; remaining audit cleanup open | `PLAN.md` matches current release/gates/defects; old audits clearly superseded; SSDF/SLSA map claims only evidenced controls |
+| 8 | Reconcile MCP protocol compatibility policy | Open; no protocol bump made | State tested legacy versions; add a tested `2025-11-25` handshake path if compatible; separately design and verify `2026-07-28` stateless lifecycle before claiming support |
 
 ## Out of scope for this pass
 
