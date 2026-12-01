@@ -7,6 +7,42 @@ every release are attached to the matching GitHub release.
 
 ## [Unreleased]
 
+### Added
+
+- Path classification now reaches every finding, not only the ones a
+  file scan produced. `--env`, `--diff`, `--stdin`, `--staged`, and the
+  statistical anomaly pass classify their findings against the same
+  rules as a directory scan, so a `--classify-path` rule applies to
+  content that arrives through any entry point.
+
+### Changed
+
+- **The scan modes are exclusive.** `--file`, `--env`, `--stdin`,
+  `--diff`, and `--staged` may not be combined: doing so is a usage
+  error (exit code 2). The modes used to be picked by a silent
+  precedence chain, so a user who asked for two scans got one of them
+  and no notice that the other was dropped.
+
+- **`--file` refuses a directory.** The flag means "scan this one
+  file"; a directory under it was scanned as a whole tree, which
+  reported work nobody asked for. Drop `--file` to scan the tree.
+
+- **Scanning an empty directory exits 0.** The receipt records the
+  scan root as an analyzed inspection unit, so "nothing to inspect" is
+  reported as a completed inspection rather than as an unproven one.
+  Pipelines that scan an empty build directory no longer fail with
+  exit code 3.
+
+### Removed
+
+- **`aegis update --force`.** Patterns ship inside the binary, so there
+  is nothing for the flag to force. It was accepted and ignored; it is
+  now a usage error.
+
+- **The core `ScanOptions::diff_file` field.** It was set by the CLI
+  and read nowhere in `aegis-core`, because the diff route calls
+  `Scanner::scan_diff` directly.
+
 ## [0.6.6] - 2026-11-24
 
 ### Fixed
@@ -204,6 +240,33 @@ every release are attached to the matching GitHub release.
   The scan renders and persists the evidence, including uninspected units
   in the receipt ledger. Found by the 2026-10-05 audit of
   `run_scan_and_get_exit_code`.
+
+- The `graphql-batch-limit` pattern no longer mistakes the Unix `find
+  -maxdepth` option for a GraphQL depth setting. The scanner's false-positive
+  regression corpus now pins the FireCraft packaging-script shape.
+
+- The MCP server (`aegis-mcp`) no longer serializes request handling.
+  Requests now run as concurrent tasks and responses are written as
+  each completes (matching the reference MCP SDK's delivery model), so
+  a long `scan_dir` no longer blocks a `ping` or other tools; heavy
+  work (directory walks, bundle compilation) moved onto
+  `spawn_blocking` so the async runtime never stalls behind a
+  filesystem-bound scan. At most 32 request handlers run concurrently,
+  and a bounded response queue applies backpressure; excess requests get
+  `-32001`. Clients can now cancel in-flight requests with
+  `notifications/cancelled` (the server stops waiting and emits no
+  response, while already-running blocking work keeps its admission slot
+  until it finishes), every request is walled by a
+  server-side tool timeout (`AEGIS_MCP_TOOL_TIMEOUT_MS`, default
+  600000 ms, `0` disables; timeouts answer `-32000` and leave the
+  session alive), JSON-RPC batch lines are refused with a single
+  `-32600` (MCP stdio is one message per line), and
+  `resources/templates/list` answers with an empty list so probing
+  clients do not misreport the server as broken. `aegis-mcp --version`
+  exists to detect stale installs — a real cause of `-32601 Method not
+  found` storms from MCP clients that launched a pre-lifecycle binary.
+  The wire conformance suite grew cases for all of the above, matching
+  frames by request id in arrival order.
 
 - Release builds: the tarball mtime pin now reads the tag commit's time
   (`git show -s --format=%ct` on the commit, not the tag — on an
