@@ -59,6 +59,8 @@ be claimed.
 | The WASM bindings still compile | `cargo build --target wasm32-unknown-unknown --package aegis-wasm` | CI "WASM" |
 | The declared MSRV | `cargo check --workspace` on 1.88 | CI "MSRV 1.88" |
 | No unused dependencies | `cargo machete` | CI "Unused Dependencies" |
+| GitHub Actions and shell scripts are statically checked | `actionlint` and `shellcheck` over `scripts/*.sh` | CI "Gate policy" |
+| Scheduled fuzz/benchmark commands retain their execution contracts | `scripts/test_fuzz_workflow.py`, `scripts/test_bench_trend.py` | CI "Gate policy" |
 
 Two settings outside the repository's files decide whether these gates can
 report at all:
