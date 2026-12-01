@@ -14,7 +14,7 @@ All of these were verified to pass from the repository root on the current worki
 # Build
 cargo build --workspace --release
 
-# Test (1000 tests across 31 test binaries on Linux and macOS; 969 on Windows — measured 2026-11-26)
+# Test (1011 tests across 31 test binaries on Linux and macOS; 980 on Windows — measured 2026-12-01)
 cargo test --workspace
 
 # Lint (enforced: clean, zero warnings)
