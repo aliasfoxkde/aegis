@@ -273,7 +273,7 @@ impl ServerState {
                 });
             }
         };
-        *self.scanner.write().await = rebuilt;
+        *self.scanner.write().await = Arc::new(rebuilt);
         *self.applied_pattern_state.write().await = disabled;
         Ok(())
     }
@@ -661,8 +661,11 @@ impl AegisRpcImpl {
             // a blocking worker so this request cannot stall the reactor.
             let _guard = state.apply_lock.lock().await;
             let config = state.config.read().await.clone();
-            let prepared =
-                tokio::task::spawn_blocking(move || prepare_bundle(validated, &config)).await;
+            let pattern_state_path = state.pattern_state_path.clone();
+            let prepared = tokio::task::spawn_blocking(move || {
+                prepare_bundle(validated, &config, pattern_state_path)
+            })
+            .await;
             let bundle = spawn_blocking_result(prepared, "bundle update failed")?;
 
             // Update state. The swap flag makes later `ensure_patterns_loaded`
@@ -676,7 +679,7 @@ impl AegisRpcImpl {
             // refresh does not rebuild the rule set for nothing.
             {
                 let mut applied = state.applied_pattern_state.write().await;
-                *applied = disabled;
+                *applied = bundle.disabled_patterns.clone();
             }
             // Keep the installed bundle, so a configuration applied later
             // is built around the same rules instead of silently falling
@@ -729,6 +732,7 @@ fn operator_config_path() -> anyhow::Result<Option<PathBuf>> {
 struct PreparedBundle {
     bundle: Bundle,
     scanner: Scanner,
+    disabled_patterns: BTreeSet<String>,
     version: String,
     checksum: String,
     pattern_count: usize,
@@ -739,6 +743,7 @@ struct PreparedBundle {
 fn prepare_bundle(
     path: Option<PathBuf>,
     config: &Config,
+    pattern_state_path: Option<PathBuf>,
 ) -> std::result::Result<PreparedBundle, String> {
     let bundle = if let Some(path) = path {
         Bundle::load(&path).map_err(|e| format!("Failed to load bundle: {e}"))?
@@ -750,16 +755,19 @@ fn prepare_bundle(
             .collect();
         Bundle::new(patterns)
     };
+    let pattern_state = load_pattern_state(pattern_state_path.as_deref())?;
     bundle
         .validate()
         .map_err(|e| format!("Invalid bundle: {e}"))?;
-    let scanner = scanner_for(&bundle, config)?;
+    let scanner = scanner_for_with_state(&bundle, config, &pattern_state)?;
     let pattern_count = bundle.len();
+    let disabled_patterns = pattern_state.disabled_patterns;
     let version = bundle.metadata().version.to_string();
     let checksum = bundle.metadata().checksum;
     Ok(PreparedBundle {
         bundle,
         scanner,
+        disabled_patterns,
         version,
         checksum,
         pattern_count,
@@ -1478,7 +1486,8 @@ mod tests {
 
     #[test]
     fn prepare_bundle_builds_shipped_patterns() {
-        let prepared = prepare_bundle(None, &Config::default()).expect("shipped bundle compiles");
+        let prepared =
+            prepare_bundle(None, &Config::default(), None).expect("shipped bundle compiles");
         assert!(prepared.pattern_count > 0);
         assert_eq!(prepared.pattern_count, prepared.bundle.len());
         assert_ne!(prepared.version, "");
@@ -2104,6 +2113,37 @@ mod tests {
         assert!(
             error.to_string().contains("pattern-state.json"),
             "the refusal names the file: {error}"
+        );
+    }
+
+    #[tokio::test]
+    async fn bundle_replacement_preserves_persisted_disabled_patterns() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let state_file = dir.path().join("pattern-state.json");
+        let mut document = aegis_core::pattern_state::PatternState::empty();
+        document
+            .disabled_patterns
+            .insert("gitlab-token".to_string());
+        aegis_core::pattern_state::save(&state_file, &document).expect("save pattern state");
+
+        let state = Arc::new(ServerState::new().with_pattern_state(state_file));
+        let rpc = AegisRpcImpl::new(state);
+        let updated = rpc
+            .update_bundle(None, false)
+            .await
+            .expect("the shipped bundle can be reinstalled");
+        assert!(updated.success);
+
+        let response = rpc
+            .scan_string(mixed_category_fixture(), "test.txt".to_string())
+            .await
+            .expect("scan_string must succeed");
+        assert!(
+            response
+                .findings
+                .iter()
+                .all(|finding| finding.pattern != "gitlab-token"),
+            "the disabled pattern remains disabled after the bundle swap"
         );
     }
 
