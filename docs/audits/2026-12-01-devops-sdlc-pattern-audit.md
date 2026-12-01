@@ -6,6 +6,14 @@ Audited the clean `origin/main` snapshot `8707840` (release `v0.6.6`) across pat
 
 The repo is already unusually mature: 677 enabled patterns in 35 categories; every rule has a liveness example; corpus precision/recall, negative silence pins, wire fixtures, strict Clippy/rustdoc/format gates, three-OS tests, coverage, dependency policy, CodeQL, release scripts, and self-scan are present. This audit focuses on whether those controls prove the behaviors they claim and where coverage can improve without duplicating existing checks.
 
+## Implementation progress
+
+Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`:
+
+- The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, and workflow command regression tests are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). Focused Python regression tests, local actionlint, local ShellCheck, and `git diff --check` pass. Full GitHub CI is still running; no post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
+- `docs/PLAN.md` is being refreshed in PR #226 with the current release snapshot and a link to this audit.
+- Remaining items below are not complete merely because the proposed order is recorded; each still requires its listed evidence and a progress update here.
+
 ## Executive assessment
 
 The largest near-term risks are operational and assurance gaps, not a shortage of generic regex signatures:
