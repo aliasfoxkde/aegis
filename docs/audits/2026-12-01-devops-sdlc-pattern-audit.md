@@ -10,8 +10,10 @@ The repo is already unusually mature: 677 enabled patterns in 35 categories; eve
 
 Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`:
 
-- The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, and workflow command regression tests are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). Focused Python regression tests, local actionlint, local ShellCheck, and `git diff --check` pass. Full GitHub CI is still running; no post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
+- The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, workflow command regression tests, and a documented fast-check script are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). `scripts/check-fast.sh` passes locally. Full GitHub CI is still running; no post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
 - `docs/PLAN.md` is being refreshed in PR #226 with the current release snapshot and a link to this audit.
+- PR #223 was refreshed against current `main`; its generated `lcov.info` artifact was removed. PR #208 was refreshed and its missing MCP function brace was fixed; a focused independent review found no other merge blocker. Their current full checks still need to finish.
+- PR #218's `parking_lot` 0.13 update fails the declared Rust 1.88 MSRV gate. PR #226 adds a Dependabot rule to ignore major `parking_lot` updates while allowing compatible updates; do not merge #218 unchanged.
 - Remaining items below are not complete merely because the proposed order is recorded; each still requires its listed evidence and a progress update here.
 
 ## Executive assessment
@@ -32,7 +34,7 @@ The largest near-term risks are operational and assurance gaps, not a shortage o
 
 The scheduled fuzz run `46452236064` failed in “Fuzz suppression parser” while cargo-fuzz attempted `x86_64-unknown-linux-musl`; the sanitizer reported static libc incompatibility and Rust could not find `core` for the target. No fuzz target ran and no crash artifact was produced. The workflow installs latest nightly, then invokes `cargo fuzz run` without explicitly choosing a sanitizer-compatible GNU host target. This is a failed assurance signal, not a finding that the target itself is defective.
 
-**Next:** explicitly set/confirm the hosted GNU target for cargo-fuzz (and install the matching Rust target if needed), make target selection visible in logs, then confirm a scheduled/manual run reaches every target and uploads crash artifacts. Consider pinning or controlled updating of nightly separately; do not conflate that drift risk with the observed failure.
+**Next:** explicitly select the hosted GNU target for cargo-fuzz (the CLI supports a `--target` triple), make target selection visible in logs, then confirm a scheduled/manual run reaches every target and uploads crash artifacts. Consider pinning or controlled updating of nightly separately; do not conflate that drift risk with the observed failure.
 
 ### P1 — Benchmark workflow’s seed path fails; compare path masks errors
 
@@ -92,17 +94,17 @@ At audit time, open PRs include #222 (daemon protocol docs/list_categories), #22
 
 ## Ordered work plan and completion criteria
 
-| Order | Work item | Completion evidence |
-|---|---|---|
-| 0 | Repair fuzz target selection and Criterion target/error handling | Successful manual/scheduled runs reach all fuzz targets; benchmark seed and compare both execute only Criterion targets; deliberate command failure fails the job; logs/artifacts are useful |
-| 1 | Reconcile the open PR queue | Branches current with main; each has current full required checks; #222 count matches measured suite; #209 fixes both scope and error masking |
-| 2 | Add workflow/shell static checks | actionlint and ShellCheck run in CI; safe/unsafe fixtures cover selected security policy; gate parity records the new gates |
-| 3 | Create fast local verification command | Script is non-mutating, deterministic, documented, bounded in runtime, explicitly lists omitted full-CI checks, and has its own command contract test |
-| 4 | Add evidence-based DevOps/Kubernetes/IaC rules | Each candidate has a threat statement, parser/scope rationale, positive and negative fixtures, liveness, precision evidence, remediation, and no unresolved duplicate |
-| 5 | Improve corpus coverage and AI rule governance | Rule/category evidence matrix; weak high-risk rules gain realistic negatives; overlap decisions and informational boundaries are documented |
-| 6 | Decide on Gherkin through a small acceptance prototype | Decision based on one executable cross-surface use case and measured maintenance; no prose-only features |
-| 7 | Reconcile project docs and assurance map | `PLAN.md` matches current release/gates/defects; old audits clearly superseded; SSDF/SLSA map claims only evidenced controls |
+| Order | Work item | Status (2026-12-01) | Completion evidence |
+|---|---|---|---|
+| 0 | Repair fuzz target selection and Criterion target/error handling | Implemented in PR #226; awaiting full CI and hosted manual runs | All fuzz targets run on hosted GNU target; benchmark seed and compare paths use Criterion targets; injected benchmark failure fails the job; run logs/artifacts are recorded |
+| 1 | Reconcile the open PR queue | In progress: #208 and #223 refreshed; #222 needs count reconciliation; #209 is superseded by #226 pending its merge | Branches current with main; each has current full required checks; #222 count matches measured suite; close superseded PRs with a clear reason |
+| 2 | Add workflow/shell static checks | Implemented in PR #226; CI validation pending | actionlint and ShellCheck run in the required Gate policy job; gate parity passes; fast script fixtures pass |
+| 3 | Create fast local verification command | Implemented in PR #226; CI validation pending | `scripts/check-fast.sh` is non-mutating, deterministic, documented, and explicitly excludes Rust compilation/full tests |
+| 4 | Add evidence-based DevOps/Kubernetes/IaC rules | Candidate research only; no new detector shipped | Each selected candidate has a threat statement, scope rationale, positive and negative fixtures, liveness, precision evidence, remediation, and no unresolved duplicate |
+| 5 | Improve corpus coverage and AI rule governance | Open | Rule/category evidence matrix; weak high-risk rules gain realistic negatives; overlap decisions and informational boundaries are documented |
+| 6 | Decide on Gherkin | Deferred: no current cross-surface acceptance need established | Reopen only with a concrete CLI/MCP/daemon use case; adopted scenarios must execute and justify runner maintenance |
+| 7 | Reconcile project docs and assurance map | `PLAN.md` snapshot refreshed in PR #226; remaining audit cleanup open | `PLAN.md` matches current release/gates/defects; old audits clearly superseded; SSDF/SLSA map claims only evidenced controls |
 
 ## Out of scope for this pass
 
-No new pattern was added: candidate gaps need false-positive analysis and fixtures before shipping. No code or workflow was changed, no local test/build was run, no PR was merged, and no SLSA level or runtime AI security property is claimed. Scheduled CI logs were used as evidence of existing failures.
+No new pattern was added in this pass: candidate gaps need false-positive analysis and fixtures before shipping. PR #226 contains workflow/configuration improvements, while #208 and #223 have independent fixes in progress. No SLSA level or runtime AI security property is claimed. Scheduled CI logs and local focused checks are identified separately from pending full CI/runtime evidence.

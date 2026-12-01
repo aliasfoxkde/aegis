@@ -61,6 +61,7 @@ be claimed.
 | No unused dependencies | `cargo machete` | CI "Unused Dependencies" |
 | GitHub Actions and shell scripts are statically checked | `actionlint` and `shellcheck` over `scripts/*.sh` | CI "Gate policy" |
 | Scheduled fuzz/benchmark commands retain their execution contracts | `scripts/test_fuzz_workflow.py`, `scripts/test_bench_trend.py` | CI "Gate policy" |
+| The documented fast workflow/script check stays runnable | `scripts/check-fast.sh` | CI "Gate policy" |
 
 Two settings outside the repository's files decide whether these gates can
 report at all:

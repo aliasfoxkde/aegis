@@ -263,12 +263,8 @@ jobs:
         run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Install ShellCheck
         run: sudo apt-get update && sudo apt-get install --yes shellcheck
-      - name: Check GitHub Actions workflows
-        run: actionlint
-      - name: Check shell scripts
-        run: find scripts -type f -name '*.sh' -print0 | xargs -0 shellcheck
-      - name: Test scheduled workflow command contracts
-        run: python3 scripts/test_bench_trend.py && python3 scripts/test_fuzz_workflow.py
+      - name: Run fast workflow and shell checks
+        run: scripts/check-fast.sh
 
   links:
     name: Links

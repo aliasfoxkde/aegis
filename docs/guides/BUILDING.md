@@ -76,6 +76,16 @@ cargo llvm-cov --workspace --html
 
 ## Code Quality
 
+### Fast Workflow and Script Checks
+
+```bash
+scripts/check-fast.sh
+```
+
+This checks GitHub Actions workflows, shell scripts, and the scheduled
+fuzz/benchmark command contracts. It does not compile Rust or replace the
+full CI checks below. It requires `actionlint`, `shellcheck`, and Python 3.
+
 ### Format Code
 
 ```bash
