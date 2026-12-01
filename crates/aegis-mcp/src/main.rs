@@ -206,8 +206,8 @@ impl ServerState {
                     };
                 match compiled {
                     Ok(scanner) => {
-*self.scanner.write().await = Arc::new(scanner);
-*self.applied_pattern_state.write().await = disabled;
+                        *self.scanner.write().await = Arc::new(scanner);
+                        *self.applied_pattern_state.write().await = disabled;
                         Ok(())
                     }
                     Err(message) => Err(message),
@@ -764,6 +764,8 @@ fn prepare_bundle(
         checksum,
         pattern_count,
     })
+}
+
 /// The persisted pattern state the server honors.
 ///
 /// The environment is read here, at the edge: `AEGIS_PATTERN_STATE` names
