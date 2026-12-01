@@ -5,6 +5,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    ignore:
+      # parking_lot 0.13 raises the MSRV beyond this workspace's enforced 1.88.
+      - dependency-name: parking_lot
+        update-types:
+          - version-update:semver-major
     # Split by dependency type so a production bump is never blocked behind
     # a dev-only churn PR (docs/PLAN.md, "Dependency automation split").
     groups:
