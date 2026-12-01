@@ -8,13 +8,16 @@ The repo is already unusually mature: 677 enabled patterns in 35 categories; eve
 
 ## Implementation progress
 
-Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`:
+Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`, and the CLI fix merged in [PR #223](https://github.com/aliasfoxkde/aegis/pull/223), merge commit `07a7ad4`:
 
-- The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, workflow command regression tests, and a documented fast-check script are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). `scripts/check-fast.sh` passes locally. Full GitHub CI is still running; no post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
-- `docs/PLAN.md` is being refreshed in PR #226 with the current release snapshot and a link to this audit.
-- PR #226's first Gate policy job exposed a misspelled action owner (`golang/setup-go`); it was corrected to the pinned `actions/setup-go` repository in commit `c78bf03`. The corrected CI run is pending.
-- PR #223 was refreshed against current `main`; its generated `lcov.info` artifact was removed. PR #208 was refreshed, its missing MCP function brace and pattern-state/Arc integration were fixed, and strict Clippy feedback was addressed. An independent review requested a stronger bundle-swap assertion; that was added. Their current full checks still need to finish.
-- PR #218's `parking_lot` 0.13 update fails the declared Rust 1.88 MSRV gate. PR #226 adds a Dependabot rule to ignore major `parking_lot` updates while allowing compatible updates; do not merge #218 unchanged.
+- PR #223's CLI mode correction is merged after all required checks passed on Linux, macOS, and Windows. The generated `lcov.info` artifact was removed before merge.
+- The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, workflow command regression tests, and documented `scripts/check-fast.sh` are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). The fast script, Gate policy, and other finished CI checks passed. Its older CI run was canceled because the branch needs refreshing against merged PRs; no post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
+- PR #226's first Gate policy job exposed a misspelled action owner (`golang/setup-go`); it was corrected to the pinned `actions/setup-go` repository in commit `c78bf03`.
+- PR #208's missing MCP function brace, pattern-state/Arc integration, and strict Clippy issues were fixed. An independent review prompted a stronger bundle-swap assertion. All required checks passed and the PR merged as `1635d1f`. CI confirmed 1011 tests/31 binaries on Linux and macOS and 980/31 on Windows.
+- PR #218's grouped `parking_lot` 0.13 update was closed because it violates the declared Rust 1.88 MSRV. PR #226 adds a Dependabot rule to ignore major `parking_lot` updates while allowing compatible updates.
+- PR #209 was closed as superseded by PR #226, which also fixes the incorrect Criterion target scope and adds regression tests.
+- The latest CI measured and verified 1011 tests/31 binaries on Linux and macOS and 980/31 on Windows; `AGENTS.md` and `docs/PLAN.md` carry the updated counts.
+- PR #222's daemon category endpoint and protocol documentation remain open and need current-base reconciliation and full validation.
 - Independent MCP protocol review found the source supports handshake revisions only through `2025-06-18`; the official current specification is `2026-07-28` and uses a stateless per-request lifecycle. This is a compatibility and version-policy follow-up, not a safe version-string-only update; see the research note.
 - Remaining items below are not complete merely because the proposed order is recorded; each still requires its listed evidence and a progress update here.
 
@@ -90,13 +93,13 @@ Aegis's protocol module supports `2024-11-05`, `2025-03-26`, and `2025-06-18` th
 
 ### P2 — Open PR queue is stale against main
 
-At audit time, open PRs include #222 (daemon protocol docs/list_categories), #223 (CLI mode correction), #208 (bounded MCP handling), #209 (benchmark failure masking), and #218 (dependency updates). The audit snapshot indicates all are behind current main; #222’s latest test jobs fail only because its recorded test count expects 988 while the branch measures 989. #223’s latest checks were green but need rebase/refresh. #208 had a Format failure in its latest run. #209’s latest checks were green, but its fix does not address workspace bench target scope. These are triage observations, not automatic merge recommendations.
+At the initial audit snapshot, open PRs included #222, #223, #208, #209, and #218. The queue has since changed: #223 and #208 merged; #209 and #218 closed with reasons; #222 remains behind main; #226 needs refresh against the latest main. CI verified 1011 Linux/macOS and 980 Windows tests.
 
-**Next:** refresh each branch, reproduce/review its current diff and checks, update the #222 test count from CI evidence, fix #208 formatting, and ensure #209 addresses both masked errors and the actual Criterion target scope. Merge only through the documented PR-only, fully green gate process.
+**Next:** finish #208's macOS gate, refresh #226 and #222 against the resulting main, confirm the recorded counts on all platforms, and merge only through the documented PR-only, fully green gate process.
 
 ### P3 — Audit and plan freshness has drifted
 
-`docs/PLAN.md` still identifies current state as 2026-11-17 / v0.6.5 despite v0.6.6 being released on 2026-11-24 and CI now reporting 988/31 Linux/macOS and 957/31 Windows tests. It also mentions a Codecov upload failure “for lack of a token”; verify whether this remains current before carrying it forward. The 2026-11-23 gap analysis contains contradictory duplicate status sections and several gaps were changed by later PRs such as #224. The archived expansion plan should not be treated as current inventory.
+At the audit snapshot, `docs/PLAN.md` still identified current state as 2026-11-17 / v0.6.5 despite v0.6.6 being released on 2026-11-24. PR #226 refreshes the snapshot and links this audit; the current count ledger is 1011 Linux/macOS and 980 Windows, measured in CI on 2026-12-01. The 2026-11-23 gap analysis contains contradictory duplicate status sections and several gaps were changed by later PRs such as #224. The archived expansion plan should not be treated as current inventory.
 
 **Next:** refresh the plan snapshot and known-defects section from current sources; resolve contradictory audit text; add links to this audit and mark superseded findings explicitly. Keep current facts generated or gated where practical (counts and pattern catalog already have drift checks).
 
@@ -105,7 +108,7 @@ At audit time, open PRs include #222 (daemon protocol docs/list_categories), #22
 | Order | Work item | Status (2026-12-01) | Completion evidence |
 |---|---|---|---|
 | 0 | Repair fuzz target selection and Criterion target/error handling | Implemented in PR #226; awaiting full CI and hosted manual runs | All fuzz targets run on hosted GNU target; benchmark seed and compare paths use Criterion targets; injected benchmark failure fails the job; run logs/artifacts are recorded |
-| 1 | Reconcile the open PR queue | In progress: #208 and #223 refreshed; #222 needs count reconciliation; #209 is superseded by #226 pending its merge | Branches current with main; each has current full required checks; #222 count matches measured suite; close superseded PRs with a clear reason |
+| 1 | Reconcile the open PR queue | In progress: #208 and #223 merged; #209 and #218 closed with reasons; #226 and #222 need refresh against current main | Remaining branches current with main and green on full required checks; all platform counts match CI |
 | 2 | Add workflow/shell static checks | Implemented in PR #226; CI validation pending | actionlint and ShellCheck run in the required Gate policy job; gate parity passes; fast script fixtures pass |
 | 3 | Create fast local verification command | Implemented in PR #226; CI validation pending | `scripts/check-fast.sh` is non-mutating, deterministic, documented, and explicitly excludes Rust compilation/full tests |
 | 4 | Add evidence-based DevOps/Kubernetes/IaC rules | Candidate research only; no new detector shipped | Each selected candidate has a threat statement, scope rationale, positive and negative fixtures, liveness, precision evidence, remediation, and no unresolved duplicate |
@@ -116,4 +119,4 @@ At audit time, open PRs include #222 (daemon protocol docs/list_categories), #22
 
 ## Out of scope for this pass
 
-No new pattern was added in this pass: candidate gaps need false-positive analysis and fixtures before shipping. PR #226 contains workflow/configuration improvements, while #208 and #223 have independent fixes in progress. No SLSA level or runtime AI security property is claimed. Scheduled CI logs and local focused checks are identified separately from pending full CI/runtime evidence.
+No new pattern was added in this pass: candidate gaps need false-positive analysis and fixtures before shipping. PRs #208 and #223 are merged; #226 contains workflow/quality-gate fixes awaiting refreshed CI; #222 remains to be reconciled. No SLSA level or runtime AI security property is claimed. Scheduled CI logs and local focused checks are identified separately from pending full CI/runtime evidence.
