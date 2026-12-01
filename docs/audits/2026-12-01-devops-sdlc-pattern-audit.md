@@ -6,6 +6,21 @@ Audited the clean `origin/main` snapshot `8707840` (release `v0.6.6`) across pat
 
 The repo is already unusually mature: 677 enabled patterns in 35 categories; every rule has a liveness example; corpus precision/recall, negative silence pins, wire fixtures, strict Clippy/rustdoc/format gates, three-OS tests, coverage, dependency policy, CodeQL, release scripts, and self-scan are present. This audit focuses on whether those controls prove the behaviors they claim and where coverage can improve without duplicating existing checks.
 
+## Implementation progress
+
+Updated 2026-12-01 after the audit report merged in [PR #225](https://github.com/aliasfoxkde/aegis/pull/225), merge commit `8b5ef4e`, the CLI fix merged in [PR #223](https://github.com/aliasfoxkde/aegis/pull/223), merge commit `07a7ad4`, and the workflow hardening in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226), merge commit `45152f0`:
+
+- PR #223's CLI mode correction is merged after all required checks passed on Linux, macOS, and Windows. The generated `lcov.info` artifact was removed before merge.
+- The scheduled fuzz target, benchmark scoping/failure propagation, benchmark baseline promotion, actionlint/ShellCheck gates, workflow command regression tests, and documented `scripts/check-fast.sh` are implemented in [PR #226](https://github.com/aliasfoxkde/aegis/pull/226). All required checks passed on its refreshed branch before merge. No post-fix scheduled fuzz/benchmark run has yet verified hosted behavior.
+- PR #226's first Gate policy job exposed a misspelled action owner (`golang/setup-go`); it was corrected to the pinned `actions/setup-go` repository in commit `c78bf03`.
+- PR #208's missing MCP function brace, pattern-state/Arc integration, and strict Clippy issues were fixed. An independent review prompted a stronger bundle-swap assertion. All required checks passed and the PR merged as `1635d1f`. CI confirmed 1011 tests/31 binaries on Linux and macOS and 980/31 on Windows.
+- PR #218's grouped `parking_lot` 0.13 update was closed because it violates the declared Rust 1.88 MSRV. PR #226 adds a Dependabot rule to ignore major `parking_lot` updates while allowing compatible updates.
+- PR #209 was closed as superseded by PR #226, which also fixes the incorrect Criterion target scope and adds regression tests.
+- The latest CI measured and verified 1011 tests/31 binaries on Linux and macOS and 980/31 on Windows; `AGENTS.md` and `docs/PLAN.md` carry the updated counts.
+- PR #222's daemon category endpoint and protocol documentation is refreshed against main including #226; its previous full run was canceled before tests, and a final run against the merged workflow gates is pending.
+- Independent MCP protocol review found the source supports handshake revisions only through `2025-06-18`; the official current specification is `2026-07-28` and uses a stateless per-request lifecycle. This is a compatibility and version-policy follow-up, not a safe version-string-only update; see the research note.
+- Remaining items below are not complete merely because the proposed order is recorded; each still requires its listed evidence and a progress update here.
+
 ## Executive assessment
 
 The largest near-term risks are operational and assurance gaps, not a shortage of generic regex signatures:
@@ -24,7 +39,7 @@ The largest near-term risks are operational and assurance gaps, not a shortage o
 
 The scheduled fuzz run `46452236064` failed in “Fuzz suppression parser” while cargo-fuzz attempted `x86_64-unknown-linux-musl`; the sanitizer reported static libc incompatibility and Rust could not find `core` for the target. No fuzz target ran and no crash artifact was produced. The workflow installs latest nightly, then invokes `cargo fuzz run` without explicitly choosing a sanitizer-compatible GNU host target. This is a failed assurance signal, not a finding that the target itself is defective.
 
-**Next:** explicitly set/confirm the hosted GNU target for cargo-fuzz (and install the matching Rust target if needed), make target selection visible in logs, then confirm a scheduled/manual run reaches every target and uploads crash artifacts. Consider pinning or controlled updating of nightly separately; do not conflate that drift risk with the observed failure.
+**Next:** explicitly select the hosted GNU target for cargo-fuzz (the CLI supports a `--target` triple), make target selection visible in logs, then confirm a scheduled/manual run reaches every target and uploads crash artifacts. Consider pinning or controlled updating of nightly separately; do not conflate that drift risk with the observed failure.
 
 ### P1 — Benchmark workflow’s seed path fails; compare path masks errors
 
@@ -70,31 +85,38 @@ Existing AI-related groups are `ai-detection` 33, `ai-safety` 25, `ai-slop` 7, a
 
 **Next:** maintain a rule map from AI risk → observable source/config signal → known blind spots → required runtime/system control. Review overlap and false-positive evidence, retain informational labels for authorship heuristics, and avoid “AI-generated” verdict language without reliable provenance evidence. Treat runtime threat-model tests as a distinct system assurance layer.
 
+### P2 — MCP protocol support lags the current specification
+
+Aegis's protocol module supports `2024-11-05`, `2025-03-26`, and `2025-06-18` through the initialize handshake. The official MCP specification now includes `2025-11-25` handshake behavior and the `2026-07-28` stateless lifecycle, which uses `server/discover` and self-contained per-request capability/version metadata. This is a potential client interoperability gap; the audit has no production-client failure evidence. The stateless protocol changes transport semantics and cannot be claimed by simply changing `LATEST_PROTOCOL_VERSION`.
+
+**Next:** document the tested compatibility range, compare the existing lifecycle against `2025-11-25`, and build a compatibility/conformance matrix. Assess 2026 stateless support as a separately scoped design with request envelope, discovery, error negotiation, and fixture coverage. ([MCP specification](https://modelcontextprotocol.io/specification/2026-07-28))
+
 ### P2 — Open PR queue is stale against main
 
-At audit time, open PRs include #222 (daemon protocol docs/list_categories), #223 (CLI mode correction), #208 (bounded MCP handling), #209 (benchmark failure masking), and #218 (dependency updates). The audit snapshot indicates all are behind current main; #222’s latest test jobs fail only because its recorded test count expects 988 while the branch measures 989. #223’s latest checks were green but need rebase/refresh. #208 had a Format failure in its latest run. #209’s latest checks were green, but its fix does not address workspace bench target scope. These are triage observations, not automatic merge recommendations.
+At the initial audit snapshot, open PRs included #222, #223, #208, #209, and #218. The queue has since changed: #223, #208, and #226 merged; #209 and #218 closed with reasons; #222 is current with main and awaiting final CI. CI verified 1011 Linux/macOS and 980 Windows tests before the additional daemon test.
 
-**Next:** refresh each branch, reproduce/review its current diff and checks, update the #222 test count from CI evidence, fix #208 formatting, and ensure #209 addresses both masked errors and the actual Criterion target scope. Merge only through the documented PR-only, fully green gate process.
+**Next:** finish #222's full CI and confirm 1012 Linux/macOS and 981 Windows tests, merge it when green, then run the updated scheduled fuzz and benchmark workflows on main and record their results.
 
 ### P3 — Audit and plan freshness has drifted
 
-`docs/PLAN.md` still identifies current state as 2026-11-17 / v0.6.5 despite v0.6.6 being released on 2026-11-24 and CI now reporting 988/31 Linux/macOS and 957/31 Windows tests. It also mentions a Codecov upload failure “for lack of a token”; verify whether this remains current before carrying it forward. The 2026-11-23 gap analysis contains contradictory duplicate status sections and several gaps were changed by later PRs such as #224. The archived expansion plan should not be treated as current inventory.
+At the audit snapshot, `docs/PLAN.md` still identified current state as 2026-11-17 / v0.6.5 despite v0.6.6 being released on 2026-11-24. PR #226 refreshed the snapshot and links this audit. The test count ledger now carries 1012 Linux/macOS and 981 Windows for PR #222, pending that branch's CI measurement. The 2026-11-23 gap analysis contains contradictory duplicate status sections and several gaps were changed by later PRs such as #224. The archived expansion plan should not be treated as current inventory.
 
 **Next:** refresh the plan snapshot and known-defects section from current sources; resolve contradictory audit text; add links to this audit and mark superseded findings explicitly. Keep current facts generated or gated where practical (counts and pattern catalog already have drift checks).
 
 ## Ordered work plan and completion criteria
 
-| Order | Work item | Completion evidence |
-|---|---|---|
-| 0 | Repair fuzz target selection and Criterion target/error handling | Successful manual/scheduled runs reach all fuzz targets; benchmark seed and compare both execute only Criterion targets; deliberate command failure fails the job; logs/artifacts are useful |
-| 1 | Reconcile the open PR queue | Branches current with main; each has current full required checks; #222 count matches measured suite; #209 fixes both scope and error masking |
-| 2 | Add workflow/shell static checks | actionlint and ShellCheck run in CI; safe/unsafe fixtures cover selected security policy; gate parity records the new gates |
-| 3 | Create fast local verification command | Script is non-mutating, deterministic, documented, bounded in runtime, explicitly lists omitted full-CI checks, and has its own command contract test |
-| 4 | Add evidence-based DevOps/Kubernetes/IaC rules | Each candidate has a threat statement, parser/scope rationale, positive and negative fixtures, liveness, precision evidence, remediation, and no unresolved duplicate |
-| 5 | Improve corpus coverage and AI rule governance | Rule/category evidence matrix; weak high-risk rules gain realistic negatives; overlap decisions and informational boundaries are documented |
-| 6 | Decide on Gherkin through a small acceptance prototype | Decision based on one executable cross-surface use case and measured maintenance; no prose-only features |
-| 7 | Reconcile project docs and assurance map | `PLAN.md` matches current release/gates/defects; old audits clearly superseded; SSDF/SLSA map claims only evidenced controls |
+| Order | Work item | Status (2026-12-01) | Completion evidence |
+|---|---|---|---|
+| 0 | Repair fuzz target selection and Criterion target/error handling | Implemented and merged in PR #226; hosted manual runs pending | All fuzz targets run on hosted GNU target; benchmark seed and compare paths use Criterion targets; injected benchmark failure fails the job; run logs/artifacts are recorded |
+| 1 | Reconcile the open PR queue | In progress: #208, #223, and #226 merged; #209 and #218 closed; #222 final CI pending | Remaining branch is green on full required checks; all platform counts match CI |
+| 2 | Add workflow/shell static checks | Implemented and merged in PR #226; required Gate policy passed | actionlint and ShellCheck run in the required Gate policy job; gate parity passes; fast script fixtures pass |
+| 3 | Create fast local verification command | Implemented and merged in PR #226; required Gate policy passed | `scripts/check-fast.sh` is non-mutating, deterministic, documented, and explicitly excludes Rust compilation/full tests |
+| 4 | Add evidence-based DevOps/Kubernetes/IaC rules | Candidate research only; no new detector shipped | Each selected candidate has a threat statement, scope rationale, positive and negative fixtures, liveness, precision evidence, remediation, and no unresolved duplicate |
+| 5 | Improve corpus coverage and AI rule governance | Open | Rule/category evidence matrix; weak high-risk rules gain realistic negatives; overlap decisions and informational boundaries are documented |
+| 6 | Decide on Gherkin | Deferred: no current cross-surface acceptance need established | Reopen only with a concrete CLI/MCP/daemon use case; adopted scenarios must execute and justify runner maintenance |
+| 7 | Reconcile project docs and assurance map | `PLAN.md` snapshot refreshed in PR #226; PR #222 updates test counts and daemon docs | `PLAN.md` matches current release/gates/defects; old audits clearly superseded; SSDF/SLSA map claims only evidenced controls |
+| 8 | Reconcile MCP protocol compatibility policy | Open; no protocol bump made | State tested legacy versions; add a tested `2025-11-25` handshake path if compatible; separately design and verify `2026-07-28` stateless lifecycle before claiming support |
 
 ## Out of scope for this pass
 
-No new pattern was added: candidate gaps need false-positive analysis and fixtures before shipping. No code or workflow was changed, no local test/build was run, no PR was merged, and no SLSA level or runtime AI security property is claimed. Scheduled CI logs were used as evidence of existing failures.
+No new pattern was added in this pass: candidate gaps need false-positive analysis and fixtures before shipping. PRs #208, #223, and #226 are merged; #222 awaits final CI. No SLSA level or runtime AI security property is claimed. Hosted fuzz and benchmark runs remain separate runtime evidence to capture.

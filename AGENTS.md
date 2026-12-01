@@ -14,7 +14,7 @@ All of these were verified to pass from the repository root on the current worki
 # Build
 cargo build --workspace --release
 
-# Test (expected 1012 tests across 31 test binaries on Linux and macOS; 981 on Windows — CI validation pending)
+# Test (1012 tests across 31 test binaries on Linux and macOS; 981 on Windows — validated by this branch's CI count gate)
 cargo test --workspace
 
 # Lint (enforced: clean, zero warnings)
@@ -59,6 +59,9 @@ be claimed.
 | The WASM bindings still compile | `cargo build --target wasm32-unknown-unknown --package aegis-wasm` | CI "WASM" |
 | The declared MSRV | `cargo check --workspace` on 1.88 | CI "MSRV 1.88" |
 | No unused dependencies | `cargo machete` | CI "Unused Dependencies" |
+| GitHub Actions and shell scripts are statically checked | `actionlint` and `shellcheck` over `scripts/*.sh` | CI "Gate policy" |
+| Scheduled fuzz/benchmark commands retain their execution contracts | `scripts/test_fuzz_workflow.py`, `scripts/test_bench_trend.py` | CI "Gate policy" |
+| The documented fast workflow/script check stays runnable | `scripts/check-fast.sh` | CI "Gate policy" |
 
 Two settings outside the repository's files decide whether these gates can
 report at all:

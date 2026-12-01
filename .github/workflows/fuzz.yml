@@ -39,16 +39,16 @@ jobs:
           tool: cargo-fuzz
 
       - name: Fuzz suppression parser
-        run: cargo fuzz run fuzz_suppression_parse -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_suppression_parse -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
 
       - name: Fuzz ignore-rule compiler
-        run: cargo fuzz run fuzz_ignore_rules_compile -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_ignore_rules_compile -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
 
       - name: Fuzz baseline parser
-        run: cargo fuzz run fuzz_baseline_parse -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_baseline_parse -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
 
       - name: Fuzz user patterns config
-        run: cargo fuzz run fuzz_user_patterns_config -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_user_patterns_config -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
 
       - name: Upload crash artifacts
         if: failure()

@@ -48,27 +48,11 @@ jobs:
           restore-keys: |
             criterion-prev-
 
-      - name: Compare against previous baseline
-        # criterion errors out when `--baseline prev` names a baseline that
-        # does not exist (cache miss or first run); in that case this run
-        # only seeds the baseline for the next one.
-        run: |
-          set -o pipefail
-          if find target/criterion -type d -name prev | head -1 | grep -q .; then
-            echo "### Benchmark trend vs previous run" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            cargo bench --locked --workspace -- --baseline prev 2>&1 \
-              | tee bench.log \
-              | grep -E "^(\w|time:|change:)" >> "$GITHUB_STEP_SUMMARY" || true
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No stored baseline (first run or cache miss) — seeding." \
-              >> "$GITHUB_STEP_SUMMARY"
-            cargo bench --locked --workspace -- --save-baseline prev 2>&1 | tee bench.log
-          fi
+      - name: Compare against previous baseline or seed it
+        run: scripts/bench-trend.sh
 
       - name: Store this run as next week's baseline
-        if: always()
+        if: success()
         run: |
           # criterion keeps the current run under `new/` and named baselines
           # under `<name>/`; promote this run's data to `prev` so the next
