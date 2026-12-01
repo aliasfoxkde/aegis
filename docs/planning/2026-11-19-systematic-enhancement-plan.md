@@ -1,7 +1,7 @@
 # Aegis Systematic Enhancement Audit and Plan
 
 **Prepared:** 2026-11-20
-**Status (refreshed 2026-12-01):** The source findings and phased roadmap below are the 2026-11-20 audit snapshot; current queue and follow-up status live in the [2026-12-01 DevOps/SDLC audit](../audits/2026-12-01-devops-sdlc-pattern-audit.md). The MCP hardening in PR #208 merged as `1635d1f` after full required CI passed. PR #209 was closed as superseded by PR #226, which includes the benchmark failure propagation and target-scope corrections. PR #223's CLI mode correction merged as `07a7ad4`. Workflow hardening and the remaining daemon endpoint are tracked in PRs #226 and #222.
+**Status (refreshed 2026-12-01):** The source findings and phased roadmap below are the 2026-11-20 audit snapshot; current queue and follow-up status live in the [2026-12-01 DevOps/SDLC audit](../audits/2026-12-01-devops-sdlc-pattern-audit.md). The MCP hardening in PR #208 merged as `1635d1f` after full required CI passed. PR #209 was closed as superseded by PR #226, which merged as `45152f0` with benchmark failure propagation and target-scope corrections. PR #223's CLI mode correction merged as `07a7ad4`. The daemon categories endpoint in PR #222 is refreshed on current main and undergoing final CI validation.
 
 ## Executive assessment
 

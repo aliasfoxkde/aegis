@@ -14,7 +14,7 @@ and quality phases. Status is updated as phases land.
 | Patterns | 677 across 35 categories, per-extension dispatch, entropy + exclude gates; five false-positive-prone rules regex-corrected in the Phase 11 audit, each pinned by a negative-corpus regression fixture (Phase 12) |
 | Engine | Suppression directives (line/range/file/reason), baseline filtering (baseline artifact excluded from rescans), `.aegisignore`, custom user patterns (`.aegis.yml`), `--staged` pre-commit mode, persisted pattern state (`enable`/`disable` → `pattern-state.json`), `ScanOptions::workers` sizes the actual scan pool; path classes (`--classify-path`), inline `aegis:synthetic` annotations, and secret-triage verdicts (all three shipped in #185) |
 | Rule liveness | Every shipped rule has a provably firing example; `crates/aegis-core/tests/pattern_liveness.rs` runs in CI |
-| Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1011 on Linux/macOS and 980 on Windows — measured 2026-12-01), `--locked` everywhere, multi-OS test matrix, native coverage floor 97.0% and patch floor 90%, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins). actionlint, ShellCheck, scheduled-workflow regression checks, and a non-mutating quick-check script are implemented on PR #226 and awaiting refreshed full CI. |
+| Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1012 on Linux/macOS and 981 on Windows; #222 CI validates these values), `--locked` everywhere, multi-OS test matrix, native coverage floor 97.0% and patch floor 90%, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, and the non-mutating `scripts/check-fast.sh` (all implemented in PR #226). |
 | Surfaces | CLI (human/json/sarif; `-c/--config` presets and profile files), MCP server (full MCP lifecycle discovery plus the custom JSON-RPC method set; handshake support through `2025-06-18`, with newer protocol compatibility tracked in the 2026-12-01 audit), Unix-socket daemon, wasm build, 5-platform release tarballs, verified container image, k8s scan CronJob; both wire surfaces pinned by conformance fixture suites (Phase 15) with 10 MiB frame caps |
 | Release | v0.6.6 published 2026-11-24; **GitForge-first** — the `.gitforce.yml` pipeline builds assets and `scripts/release/publish.sh` mirrors them to GitHub; the GitHub workflow-dispatch path uses the same scripts. The end-to-end GitForge release receipt for v0.6.5 remains available at [progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md](progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md); it is historical evidence for that release, not a fresh v0.6.6 verification. |
 | Known defects | See the [2026-12-01 DevOps/SDLC audit](audits/2026-12-01-devops-sdlc-pattern-audit.md) for current candidate gaps, observed scheduled-workflow failures, and the ordered follow-up plan. The 2026-11-16 and 2026-11-23 audits are historical snapshots; confirm any item against current source and CI before acting. Main self-scan passed on 2026-11-30. |
@@ -702,7 +702,13 @@ shortlist rather than a fresh audit.
   at 97.0% lines against the CI-generated report (measured 97.61% over
   the counted set on 2026-09-24), with `codecov.yml` synced; only the
   CI report is authoritative, since locally generated reports map the
-  same executed code to different line counts. See Phase 17C.
+  same executed code to different line counts. See Phase 17C. The
+  GitHub `Safeguards` ruleset's `code_coverage` rule (minimum 70,
+  max drop 10) is **unevaluated**: no integration reports coverage to
+  GitHub while the `CODECOV_TOKEN` is unset, so the rule enforces
+  nothing — including `max_coverage_drop`, the one protection the CI
+  floors do not carry. Do not read the ruleset as a 70% floor until
+  coverage data reaches GitHub.
 - **MCP/daemon protocol conformance tests** — *delivered 2026-09-23*
   (#131); see Phase 15.
 - **Benchmark trend tracking** — *delivered 2026-09-23, deliberately
@@ -760,14 +766,15 @@ is a straight weighted sum (`aegis-core::risk`).
   executed code to different instrumented-line counts; see Phase 17C
   for the Codecov upload state)
 - The suite is platform-dependent — some tests are Unix-only — so the
-  counts are recorded per platform. Measured on CI at `53970ea` on
-  2026-12-01:
+  counts are recorded per platform. The values below carry forward the
+  CI-measured totals from PR #208 plus the `list_categories` test added
+  here; this branch's test-count gate confirms them:
 
   | Platform | Tests | Test binaries |
   | --- | --- | --- |
-  | Linux | 1011 | 31 |
-  | macOS | 1011 | 31 |
-  | Windows | 980 | 31 |
+  | Linux | 1012 | 31 |
+  | macOS | 1012 | 31 |
+  | Windows | 981 | 31 |
 
   `scripts/check-test-count.py` re-measures the count from each lane's
   own test log and fails when this table no longer matches, so the
