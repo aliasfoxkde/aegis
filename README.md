@@ -7,7 +7,7 @@
 
 ## Features
 
-- **[676 Detection Patterns](docs/patterns/README.md)** across 35 categories
+- **[683 Detection Patterns](docs/patterns/README.md)** across 36 categories
 - **High Performance** - Built in Rust with category-based regex pre-filtering
 - **CI/CD Integration** - GitHub Actions, GitLab CI, Jenkins, Azure DevOps
 - **MCP Server** - Model Context Protocol server for AI tool integration
@@ -85,7 +85,7 @@ More examples in the [Quick Start Guide](docs/guides/QUICK_START.md).
 
 ## Pattern Categories
 
-Aegis includes **676 patterns** across **35 categories** (counts generated
+Aegis includes **683 patterns** across **36 categories** (counts generated
 from source; see the full catalog for every rule):
 
 | Category | Patterns | Description |
@@ -124,15 +124,17 @@ from source; see the full catalog for every rule):
 | [metadata](docs/patterns/README.md#metadata) | 4 | Metadata and editor leaks |
 | [git-ops](docs/patterns/README.md#git-ops) | 3 | GitOps workflows |
 | [cloudformation](docs/patterns/README.md#cloudformation) | 3 | CloudFormation templates |
+| [formal-verification](docs/patterns/README.md#formal-verification) | 3 | Lean proof-integrity signals; not theorem verification |
 | [arm](docs/patterns/README.md#arm) | 2 | Azure Resource Manager |
 
-Browse all [676 detection patterns](docs/patterns/README.md).
+Browse all [683 detection patterns](docs/patterns/README.md).
 
 ## Documentation
 
 - [Installation](docs/guides/INSTALLATION.md) - Binary releases, Docker, package managers
 - [Quick Start](docs/guides/QUICK_START.md) - Basic usage and common workflows
 - [CLI Reference](docs/guides/CLI.md) - All available commands
+- [Lean formal-verification signals](docs/guides/LEAN_FORMAL_VERIFICATION.md) - Static Lean source markers and their limits
 - [Configuration](docs/guides/CONFIGURATION.md) - Profiles and options
 - [CI/CD Integration](docs/guides/CICD_INTEGRATION.md) - GitHub, GitLab, Jenkins, Azure
 - [MCP Server](docs/guides/MCP.md) - AI tool integration

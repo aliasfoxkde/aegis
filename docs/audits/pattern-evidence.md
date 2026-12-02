@@ -12,9 +12,9 @@ Confidence calibration requires 3 observations (`high` ≥ 0.95, `medium` ≥
 passing. Info-severity rules are exempt from precision floors because their
 contract is informational; they are excluded from corpus precision stats.
 
-Registry: 680 enabled rules; corpus: 9 vulnerable, 3 clean, and 14 negative fixtures.
+Registry: 683 enabled rules; corpus: 9 vulnerable, 3 clean, and 14 negative fixtures.
 
-Evidence reach: 26 rules have at least one positive fixture; 14 have a negative pin. Of 216 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
+Evidence reach: 26 rules have at least one positive fixture; 14 have a negative pin. Of 217 high/critical rules, 7 meet the minimum sample for per-rule precision and 201 lack a positive fixture.
 
 
 | Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |
@@ -645,6 +645,9 @@ Evidence reach: 26 rules have at least one positive fixture; 14 have a negative 
 | `spring-deserialization-read-object` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `vue-v-html-xss` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `vue-template-injection` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `lean-incomplete-proof` | `formal-verification` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `lean-explicit-axiom` | `formal-verification` | info | high | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
+| `lean-native-decide` | `formal-verification` | info | high | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
 | `graphql-debug-mode` | `graphql` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `graphql-field-cost-undefined` | `graphql` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `graphql-introspection-enabled` | `graphql` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |

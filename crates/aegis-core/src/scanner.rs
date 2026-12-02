@@ -1196,17 +1196,35 @@ impl Scanner {
     ) -> Vec<Finding> {
         let mut findings = Vec::new();
 
+        // Lean proof-integrity markers are code signals: a `sorry` example in
+        // documentation or a string should not look like an unfinished
+        // theorem. Keep all other categories scanning the original content,
+        // since secrets and unsafe examples in comments still matter.
+        let masked_lean_source;
+        let pattern_content = if scanner.category() == "formal-verification"
+            && Self::extension_of_source(source).as_deref() == Some("lean")
+        {
+            masked_lean_source = crate::lean::mask_comments_and_strings(content);
+            masked_lean_source.as_str()
+        } else {
+            content
+        };
+
         // Fast pre-filter: if combined regex doesn't match, skip entire category
-        if !scanner.might_match(content) {
+        if !scanner.might_match(pattern_content) {
             return findings;
         }
 
         // Find matches using individual patterns; each match carries the
         // pattern that produced it
-        let matches = scanner.find_matches(content);
+        let matches = scanner.find_matches(pattern_content);
 
         for m in matches {
             let pattern = m.pattern;
+            // The Lean trivia mask preserves byte offsets. Recover the exact
+            // matched spelling from the original UTF-8 source for findings,
+            // suppression identity, entropy and exclusion checks.
+            let matched_text = content.get(m.start..m.end).unwrap_or(m.matched_text);
 
             // Dockerfile rules are line-oriented and must be scoped by
             // basename: extension-less source files otherwise share the
@@ -1218,7 +1236,7 @@ impl Scanner {
 
             // Entropy gate
             if let Some(min_entropy) = pattern.min_entropy() {
-                let entropy = shannon_entropy(m.matched_text);
+                let entropy = shannon_entropy(matched_text);
                 if entropy < min_entropy {
                     continue;
                 }
@@ -1226,7 +1244,7 @@ impl Scanner {
 
             // Exclude gate: suppress when the matched span also fits the
             // pattern's exclude regex (e.g. an <img> tag that does have alt)
-            if pattern.is_excluded(m.matched_text) {
+            if pattern.is_excluded(matched_text) {
                 continue;
             }
 
@@ -1236,14 +1254,14 @@ impl Scanner {
                 continue;
             }
 
-            let location = Location::new(source, line, column, m.matched_text.to_string());
+            let location = Location::new(source, line, column, matched_text.to_string());
             let mut finding = Finding::new(
                 pattern.name(),
                 pattern.category(),
                 pattern.severity().to_string(),
                 pattern.confidence().to_string(),
                 location,
-                m.matched_text,
+                matched_text,
                 pattern.description(),
             )
             .with_kind(FindingKind::Pattern);

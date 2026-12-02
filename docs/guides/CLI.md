@@ -56,6 +56,9 @@ values. See [Configuration](CONFIGURATION.md) for the profile schema.
 # Scan current directory
 aegis scan .
 
+# Review Lean proof-integrity and trust-policy markers
+aegis scan . --categories formal-verification
+
 # Scan with JSON output
 aegis -f json scan .
 

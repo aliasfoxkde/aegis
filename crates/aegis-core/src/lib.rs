@@ -32,6 +32,7 @@ pub mod control_center_adapter;
 pub mod entropy;
 pub mod finding;
 pub mod ignore;
+pub(crate) mod lean;
 pub mod path_class;
 pub mod pattern;
 pub mod pattern_state;

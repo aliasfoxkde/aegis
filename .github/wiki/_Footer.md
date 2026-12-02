@@ -8,7 +8,7 @@
 | GitHub Repository | [aliasfoxkde/aegis](https://github.com/aliasfoxkde/aegis) |
 | Issue Tracker | [Report Issues](https://github.com/aliasfoxkde/aegis/issues) |
 | Discussions | [GitHub Discussions](https://github.com/aliasfoxkde/aegis/discussions) |
-| Pattern Catalog | [680 patterns across 35 categories](https://github.com/aliasfoxkde/aegis/blob/main/docs/patterns/README.md) |
+| Pattern Catalog | [683 patterns across 36 categories](https://github.com/aliasfoxkde/aegis/blob/main/docs/patterns/README.md) |
 
 ## Project Info
 
