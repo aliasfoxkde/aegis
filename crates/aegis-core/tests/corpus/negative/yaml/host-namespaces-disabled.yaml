@@ -1,0 +1,13 @@
+# aegis:expect-none hostnetwork hostpid
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: restricted-agent
+spec:
+  template:
+    spec:
+      hostNetwork: false
+      hostPID: false
+      containers:
+        - name: restricted-agent
+          image: registry.example.com/restricted-agent:1.2.3

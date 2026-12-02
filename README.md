@@ -7,7 +7,7 @@
 
 ## Features
 
-- **[677 Detection Patterns](docs/patterns/README.md)** across 35 categories
+- **[676 Detection Patterns](docs/patterns/README.md)** across 35 categories
 - **High Performance** - Built in Rust with category-based regex pre-filtering
 - **CI/CD Integration** - GitHub Actions, GitLab CI, Jenkins, Azure DevOps
 - **MCP Server** - Model Context Protocol server for AI tool integration
@@ -85,7 +85,7 @@ More examples in the [Quick Start Guide](docs/guides/QUICK_START.md).
 
 ## Pattern Categories
 
-Aegis includes **677 patterns** across **35 categories** (counts generated
+Aegis includes **676 patterns** across **35 categories** (counts generated
 from source; see the full catalog for every rule):
 
 | Category | Patterns | Description |
@@ -126,7 +126,7 @@ from source; see the full catalog for every rule):
 | [cloudformation](docs/patterns/README.md#cloudformation) | 3 | CloudFormation templates |
 | [arm](docs/patterns/README.md#arm) | 2 | Azure Resource Manager |
 
-Browse all [677 detection patterns](docs/patterns/README.md).
+Browse all [676 detection patterns](docs/patterns/README.md).
 
 ## Documentation
 
@@ -216,14 +216,14 @@ aegis/
 │   ├── aegis-daemon/     # Daemon mode
 │   ├── aegis-bundler/    # Pattern bundler
 │   ├── aegis-wasm/       # WebAssembly binding
-│   └── aegis-patterns/    # 677 pattern definitions
+│   └── aegis-patterns/    # 676 pattern definitions
 ├── config/profiles/       # Configuration profiles
 └── docs/                  # Documentation
 ```
 
 ## Contributing Patterns
 
-The 677 shipped patterns live as Rust definitions in
+The 676 shipped patterns live as Rust definitions in
 `crates/aegis-patterns/src/` and are compiled into every binary. For
 one-off organization rules without a code change, a `.aegis.yml` /
 `.aegis.yaml` at the scan root accepts custom patterns (fail-loud

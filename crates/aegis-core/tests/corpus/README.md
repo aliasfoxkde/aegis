@@ -56,6 +56,9 @@ fixtures.
   (e.g. `resource` for the old substring `rce`, `runAsNonRoot: true` for
   the old value-blind alternation). A negative fixture that the old regex
   also ignored pins nothing.
+- A retired rule may remain in a negative directive when the fixture guards
+  against accidentally reintroducing that identifier. Such tombstone pins are
+  not counted as evidence coverage for currently enabled rules.
 
 ## Per-rule gates
 

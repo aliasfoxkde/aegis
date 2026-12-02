@@ -577,11 +577,15 @@ contract is informational; they are excluded from corpus precision stats.\n\n",
         .iter()
         .filter(|pattern| !positive_fixture_counts.contains_key(&pattern.name))
         .count();
+    let active_negative_pins = enabled
+        .iter()
+        .filter(|pattern| negative_counts.contains_key(&pattern.name))
+        .count();
     let _ = writeln!(
         report,
         "Evidence reach: {} rules have at least one positive fixture; {} have a negative pin. Of {} high/critical rules, {} meet the minimum sample for per-rule precision and {} lack a positive fixture.\n",
         positive_fixture_counts.len(),
-        negative_counts.len(),
+        active_negative_pins,
         high_critical.len(),
         high_critical_measured,
         high_critical_without_positive,

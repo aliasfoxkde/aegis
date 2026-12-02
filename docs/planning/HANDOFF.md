@@ -23,7 +23,7 @@ be verified locally, it says so.
 
 ## Project Overview
 
-Aegis is a Rust security scanner: 677 compiled-in detection patterns across
+Aegis is a Rust security scanner: 676 compiled-in detection patterns across
 35 categories (secrets, PII, AI/LLM safety, supply chain, Kubernetes,
 Terraform, code quality, and more), with entropy gates, per-extension
 dispatch, suppression directives, baseline filtering, and a
@@ -49,7 +49,7 @@ aegis-mcp/        — `aegis-mcp` binary: JSON-RPC 2.0 over stdio
 aegis-daemon/     — `aegis-daemon` binary: long-running server on a local
                     Unix socket with peer-credential allowlisting (no HTTP)
 aegis-bundler/    — packs YAML pattern sets into SHA-256-verified bundles
-aegis-patterns/   — the 677 patterns as Rust source, compiled in
+aegis-patterns/   — the 676 patterns as Rust source, compiled in
 aegis-wasm/       — WebAssembly target (`scan_content` → JSON findings)
 ```
 
@@ -275,7 +275,7 @@ workspace suite intentionally not run in the worktree closeout.
    `confidence` labels demote-only (`high` ≥ 0.95, `medium` ≥ 0.80 at
    ≥ 3 observations), and the five rules fixed by the 2026-09-22 audit
    are pinned silent by `tests/corpus/negative/` fixtures. But most of
-   the 677 rules have too few corpus observations to measure at all —
+   the 676 rules have too few corpus observations to measure at all —
    coverage grows only as fixtures are added.
 5. **ML/regex hybrid detection** and **AST-level API-call verification**
    remain unshipped roadmap items (Phase 14). Near-miss clone detection

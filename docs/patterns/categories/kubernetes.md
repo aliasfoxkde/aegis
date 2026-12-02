@@ -2,7 +2,7 @@
 
 Kubernetes manifest hardening
 
-**11 patterns** in this category. Return to the
+**10 patterns** in this category. Return to the
 [pattern index](../README.md) for the other categories and scoring
 reference.
 
@@ -10,11 +10,10 @@ reference.
 
 | Pattern | Severity | Confidence | Description |
 |----------|----------|------------|-------------|
-| [`hostnetwork`](#hostnetwork) | high | high | Pod uses host network |
-| [`hostpid`](#hostpid) | high | high | Pod uses host PID namespace |
+| [`hostnetwork`](#hostnetwork) | high | high | Pod enables host networking; disable it unless the workload requires node network access |
+| [`hostpid`](#hostpid) | high | high | Pod enables the host PID namespace; disable it unless the workload requires node process visibility |
 | [`k8s-allow-privilege-escalation`](#k8s-allow-privilege-escalation) | high | high | Container allows privilege escalation |
 | [`k8s-empty-dir-memory-backed`](#k8s-empty-dir-memory-backed) | medium | high | EmptyDir volume uses memory-backed storage |
-| [`k8s-missing-capability-drop`](#k8s-missing-capability-drop) | medium | medium | Security context defined but missing capability drop |
 | [`k8s-no-network-policy`](#k8s-no-network-policy) | medium | high | No network policy defined for namespace |
 | [`k8s-run-as-non-root`](#k8s-run-as-non-root) | high | high | Manifest explicitly sets runAsNonRoot: false (container runs as root) |
 | [`kubernetes-latest-tag`](#kubernetes-latest-tag) | medium | high | Container image uses latest tag |
@@ -26,58 +25,56 @@ reference.
 
 ### hostnetwork
 
-Pod uses host network
+Pod enables host networking; disable it unless the workload requires node network access
 
 | Field | Value |
 |-------|-------|
 | Severity | `high` |
 | Confidence | `high` |
 | Scope | `file content` |
-| Applies to | every text file |
+| Applies to | `.yaml`, `.yml` |
 | Binary files | skipped |
 | Tags | `kubernetes`, `security`, `network` |
 
 **Match pattern** (Rust `regex` syntax):
 
 ```regex
-(?i)securityContext:\s*\n\s*hostNetwork:\s*true
+(?m)^\s*hostNetwork:\s*true\b
 ```
 
-**Input that fires** (verified by the liveness test; long
-token-shaped runs are elided here — the exact input is compiled into
-`crates/aegis-patterns/src/examples.rs`):
+**Reference**: <https://kubernetes.io/docs/concepts/security/pod-security-standards/>
+
+**Input that fires** (verified by the liveness test):
 
 ```text
-security…xt: 
- hostNetwork: true
+hostNetwork: true
 ```
 
 ### hostpid
 
-Pod uses host PID namespace
+Pod enables the host PID namespace; disable it unless the workload requires node process visibility
 
 | Field | Value |
 |-------|-------|
 | Severity | `high` |
 | Confidence | `high` |
 | Scope | `file content` |
-| Applies to | every text file |
+| Applies to | `.yaml`, `.yml` |
 | Binary files | skipped |
 | Tags | `kubernetes`, `security`, `process` |
 
 **Match pattern** (Rust `regex` syntax):
 
 ```regex
-(?i)securityContext:\s*\n\s*hostPID:\s*true
+(?m)^\s*hostPID:\s*true\b
 ```
 
-**Input that fires** (verified by the liveness test; long
-token-shaped runs are elided here — the exact input is compiled into
-`crates/aegis-patterns/src/examples.rs`):
+**Reference**: <https://kubernetes.io/docs/concepts/security/pod-security-standards/>
+
+**Input that fires** (verified by the liveness test):
 
 ```text
-security…xt: 
- hostPID: true
+hostPID: true
 ```
 
 ### k8s-allow-privilege-escalation
@@ -131,33 +128,6 @@ emptyDir:\s*\n\s*medium:\s*Memory
 ```text
 emptyDir: 
  medium: Memory
-```
-
-### k8s-missing-capability-drop
-
-Security context defined but missing capability drop
-
-| Field | Value |
-|-------|-------|
-| Severity | `medium` |
-| Confidence | `medium` |
-| Scope | `file content` |
-| Applies to | every text file |
-| Binary files | skipped |
-| Tags | `kubernetes`, `security`, `capabilities` |
-
-**Match pattern** (Rust `regex` syntax):
-
-```regex
-securityContext
-```
-
-**Input that fires** (verified by the liveness test; long
-token-shaped runs are elided here — the exact input is compiled into
-`crates/aegis-patterns/src/examples.rs`):
-
-```text
-security…xt
 ```
 
 ### k8s-no-network-policy

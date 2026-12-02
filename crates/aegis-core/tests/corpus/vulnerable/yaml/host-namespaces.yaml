@@ -1,0 +1,12 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: diagnostics-agent
+spec:
+  template:
+    spec:
+      hostNetwork: true # aegis:expect hostnetwork
+      hostPID: true # aegis:expect hostpid
+      containers:
+        - name: diagnostics-agent
+          image: registry.example.com/diagnostics-agent:1.2.3
