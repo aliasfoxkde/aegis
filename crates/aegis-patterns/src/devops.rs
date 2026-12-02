@@ -59,10 +59,10 @@ pub fn get() -> Vec<Pattern> {
         Pattern {
             name: "github-actions-mutable-ref".to_string(),
             category: "devops".to_string(),
-            // GitHub recommends full commit SHAs. Match refs containing a
-            // letter outside hex or a separator, which excludes SHA-shaped
-            // pins without requiring unsupported regex look-around.
-            match_pattern: r"(?m)^\s*uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^\s@]+)?@(?:[A-Fa-f0-9]{0,39}[G-Zg-z][A-Za-z0-9._/-]*|[A-Fa-f0-9]*[._/-][A-Za-z0-9._/-]*)".to_string(),
+            // GitHub recommends full commit SHAs. Match selectors that are
+            // visibly not exactly 40 hexadecimal characters without relying
+            // on unsupported regex look-around.
+            match_pattern: r"(?m)^\s*uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^\s@]+)?@(?:[A-Fa-f0-9]{0,39}[G-Zg-z][A-Za-z0-9._/-]*|[A-Fa-f0-9]*[._/-][A-Za-z0-9._/-]*|[A-Fa-f0-9]{1,39}(?:[ \t]|#|$))".to_string(),
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
