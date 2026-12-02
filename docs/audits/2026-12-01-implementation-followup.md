@@ -50,7 +50,7 @@ approval is required.
 | 2 | Audit and plan freshness | Complete: PR #235, merge `85adb55` | Resolved actionlint/fast-check work is closed; historical Phase 18 is closed; coverage claims match CI scripts. |
 | 3 | Per-rule corpus evidence (#231) | Complete: [PR #238](https://github.com/aliasfoxkde/aegis/pull/238), merge `c0725d1` | Generated report covers all 677 enabled rules with liveness-example presence, distinct positive/negative fixture counts, TP/FP and precision sample status, explicit exemptions/unknowns, and AI-category co-fires. Freshness and corpus gates passed on Linux, macOS, and Windows; strict Clippy, coverage, CodeQL, security scans, and link checks passed. |
 | 4 | DevOps/Kubernetes candidate validation (#232) | First slice complete: [PR #239](https://github.com/aliasfoxkde/aegis/pull/239), merge `2158ee6`; broader issue remains open | `hostnetwork`/`hostpid` now match their PodSpec fields only in `.yaml`/`.yml`, reference the Kubernetes Pod Security Standards, and have vulnerable and negative fixtures. High severity reflects node network/process namespace sharing and the standard's hardening baseline. `k8s-missing-capability-drop` matched every `securityContext` and could not prove the absence of a nested `capabilities.drop` field; it was removed and pinned as a regression until structural YAML analysis is available. Workflow permissions, expression flows, and other IaC candidates remain open pending evidence. |
-| 5 | MCP compatibility (#233) | In progress: add the `2025-11-25` handshake version with wire fixtures; `2026-07-28` stateless lifecycle remains unsupported | Publish the tested compatibility matrix; test each handshake version and the counter-offer behavior; separately design and fixture-test stateless discovery, per-request metadata, and errors before claiming modern support. |
+| 5 | MCP compatibility (#233) | Handshake support merged in PR #240 (`7fd203a`); stateless `2026-07-28` implementation is in review | Publish and fixture-test the dual-era matrix: handshake negotiation, modern discovery, required request metadata, modern response envelopes, and `-32022` counter-offers. |
 | 6 | Ruleset and coverage integration | Squash-only merge methods enforced; coverage report verification open in [#236](https://github.com/aliasfoxkde/aegis/issues/236) | Repo settings and active ruleset allow squash only. Determine whether native GitHub coverage evaluates; preserve the required CI 97%/90% floors. |
 | 7 | Cross-surface acceptance testing | Deferred | Adopt Gherkin only if a concrete CLI/MCP/daemon scenario is materially clearer and maintainable as executable acceptance coverage. |
 
@@ -68,10 +68,11 @@ approval is required.
   further candidates remain gated on duplicate review and corpus evidence.
 - The active ruleset requires zero approving reviews. It still protects main
   with required PRs, linear history, no bypass actors, and 22 status checks.
-- MCP currently supports handshake-era revisions only. The `2025-11-25`
-  addition is under validation; the modern stateless lifecycle remains out
-  of scope until `server/discover`, per-request metadata, and error
-  negotiation have independent fixtures.
+- MCP compatibility has two protocol eras. PR #240 added the latest
+  handshake-era revision; the current implementation adds the modern
+  per-request protocol behind transport-level validation and wire fixtures.
+  Keep issue #233 open until CI and review pass and the published matrix is
+  verified against the official specification.
 
 ## Validation record
 

@@ -6,11 +6,8 @@
 //! that: the `initialize` handshake, `notifications/initialized`,
 //! `tools/list` discovery, `tools/call` dispatch, and `ping`.
 //!
-//! Version negotiation supports the handshake-era MCP revisions through
-//! 2025-11-25: the server echoes a client-requested version it supports,
-//! otherwise it answers with its latest supported handshake version and
-//! lets the client decide whether that is compatible. The stateless
-//! 2026-07-28 lifecycle is not implemented by this server.
+//! The stdio transport supports handshake-era revisions through 2025-11-25
+//! and the stateless 2026-07-28 per-request protocol.
 //!
 //! Tool failures are reported inside the `tools/call` result with
 //! `isError: true` (sandbox rejections, unreadable files, unknown tools),
@@ -31,6 +28,9 @@ pub const SUPPORTED_PROTOCOL_VERSIONS: [&str; 4] =
 
 /// The handshake version answered when the client requests nothing we support.
 pub const LATEST_PROTOCOL_VERSION: &str = "2025-11-25";
+
+/// The modern stateless protocol revision supported per request.
+pub const STATELESS_PROTOCOL_VERSION: &str = "2026-07-28";
 
 /// Per-request wall-clock guard, in milliseconds, applied when the client
 /// does not configure one. Chosen below any plausible hang threshold yet
@@ -394,6 +394,25 @@ async fn dispatch_tool(rpc: &AegisRpcImpl, name: &str, arguments: Option<Value>)
 /// tracks requests with; the `notifications/cancelled` handler wakes
 /// through it.
 pub fn register(io: &mut IoHandler, rpc: Arc<AegisRpcImpl>, registry: CancelRegistry) {
+    io.add_method("server/discover", |_params: Params| {
+        Box::pin(async move {
+            Ok(json!({
+                "resultType": "complete",
+                "supportedVersions": [STATELESS_PROTOCOL_VERSION],
+                "capabilities": { "tools": { "listChanged": false } },
+                "_meta": { "io.modelcontextprotocol/serverInfo": {
+                    "name": env!("CARGO_PKG_NAME"),
+                    "version": env!("CARGO_PKG_VERSION")
+                } },
+                "instructions": format!(
+                    "Aegis security scanner. {} Scan paths must stay under the server's working directory; anything else is rejected as a sandbox violation.",
+                    server_description()
+                ),
+                "ttlMs": 300_000,
+                "cacheScope": "public"
+            }))
+        })
+    });
     io.add_method("initialize", |params: Params| {
         Box::pin(async move {
             let params: InitializeParams = parse_params(params)?;
@@ -451,6 +470,99 @@ pub fn register(io: &mut IoHandler, rpc: Arc<AegisRpcImpl>, registry: CancelRegi
     io.add_method("resources/templates/list", |_params: Params| {
         Box::pin(async move { Ok(json!({ "resourceTemplates": [] })) })
     });
+}
+
+/// Dispatch one stdio request with modern per-request negotiation when its
+/// metadata identifies the stateless protocol. Legacy requests retain the
+/// existing JSON-RPC behavior.
+pub async fn handle_request(
+    io: &IoHandler,
+    line: &str,
+    legacy_initialized: bool,
+) -> Option<String> {
+    let Ok(mut request) = serde_json::from_str::<Value>(line) else {
+        return io.handle_request(line).await;
+    };
+    let Some(method) = request.get("method").and_then(Value::as_str) else {
+        return io.handle_request(line).await;
+    };
+    let id = request.get("id").cloned();
+    let params = request.get("params");
+    let meta = params.and_then(|value| value.get("_meta"));
+    let Some(metadata) = meta else {
+        let requires_protocol_metadata = matches!(
+            method,
+            "server/discover"
+                | "tools/list"
+                | "tools/call"
+                | "ping"
+                | "prompts/list"
+                | "resources/list"
+                | "resources/templates/list"
+        );
+        if legacy_initialized || !requires_protocol_metadata {
+            return io.handle_request(line).await;
+        }
+        return id.map(|id| {
+            serde_json::json!({
+            "jsonrpc": "2.0", "id": id,
+            "error": { "code": -32602, "message": "Request is missing required protocol metadata" }
+        }).to_string()
+        });
+    };
+    let Some(version) = metadata
+        .get("io.modelcontextprotocol/protocolVersion")
+        .and_then(Value::as_str)
+    else {
+        return id.map(|id| serde_json::json!({
+            "jsonrpc": "2.0", "id": id,
+            "error": { "code": -32602, "message": "Modern requests require protocolVersion metadata" }
+        }).to_string());
+    };
+
+    if version != STATELESS_PROTOCOL_VERSION {
+        return id.map(|id| {
+            serde_json::json!({
+                "jsonrpc": "2.0", "id": id,
+                "error": {
+                    "code": -32022,
+                    "message": "Unsupported protocol version",
+                    "data": { "supported": [STATELESS_PROTOCOL_VERSION], "requested": version }
+                }
+            })
+            .to_string()
+        });
+    }
+
+    if !metadata
+        .get("io.modelcontextprotocol/clientCapabilities")
+        .is_some_and(Value::is_object)
+    {
+        return id.map(|id| serde_json::json!({
+            "jsonrpc": "2.0", "id": id,
+            "error": { "code": -32602, "message": "Modern requests require clientCapabilities metadata" }
+        }).to_string());
+    }
+    if method == "server/discover" {
+        if let Some(params) = request.get_mut("params").and_then(Value::as_object_mut) {
+            params.clear();
+        }
+    }
+    let response = io.handle_request(&request.to_string()).await?;
+    let mut response: Value = serde_json::from_str(&response).ok()?;
+    if let Some(result) = response.get_mut("result").and_then(Value::as_object_mut) {
+        result
+            .entry("resultType")
+            .or_insert_with(|| Value::String("complete".into()));
+        result.entry("_meta").or_insert_with(|| {
+            serde_json::json!({
+                "io.modelcontextprotocol/serverInfo": {
+                    "name": env!("CARGO_PKG_NAME"), "version": env!("CARGO_PKG_VERSION")
+                }
+            })
+        });
+    }
+    Some(response.to_string())
 }
 
 fn parse_params<T: serde::de::DeserializeOwned>(params: Params) -> Result<T> {

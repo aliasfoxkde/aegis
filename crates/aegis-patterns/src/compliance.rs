@@ -452,7 +452,7 @@ pub fn get() -> Vec<Pattern> {
             confidence: "high".to_string(),
             min_entropy: None,
             description: "GLBA (Gramm-Leach-Bliley Act) reference detected".to_string(),
-            reference: Some("https://www.congress.gov/106/plaws/publ102/PLAW-106publ102.pdf".to_string()),
+            reference: Some("https://www.govinfo.gov/content/pkg/PLAW-106publ102/html/PLAW-106publ102.htm".to_string()),
             tags: vec!["compliance".to_string(), "glba".to_string(), "finance".to_string()],
             env_var: false,
             binary: false,

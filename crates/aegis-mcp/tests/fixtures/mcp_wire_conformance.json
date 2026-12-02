@@ -51,7 +51,7 @@
     {
       "name": "notifications/initialized produces no response frame",
       "requests": [
-        "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\"},\"id\":3}",
+        "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"conformance\",\"version\":\"0.0.1\"}},\"id\":3}",
         "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"
       ],
       "frames": [
@@ -235,6 +235,84 @@
         "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":14,\"reason\":\"client timeout\"}}"
       ],
       "frames": []
+    },
+    {
+      "name": "stateless discovery reports supported version, tools and identity",
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"server/discover\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"conformance\",\"version\":\"0.0.1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}},\"id\":15}"
+      ],
+      "frames": [
+        { "id": 15, "error_code": null, "match": {
+          "result.resultType": "complete",
+          "result.supportedVersions.0": "2026-07-28",
+          "result.capabilities.tools.listChanged": false,
+          "result._meta.io.modelcontextprotocol/serverInfo.name": "aegis-mcp",
+          "result.cacheScope": "public"
+        }}
+      ]
+    },
+    {
+      "name": "stateless tools list includes modern response metadata",
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\",\"io.modelcontextprotocol/clientCapabilities\":{}}},\"id\":16}"
+      ],
+      "frames": [
+        { "id": 16, "error_code": null, "match": {
+          "result.resultType": "complete",
+          "result._meta.io.modelcontextprotocol/serverInfo.name": "aegis-mcp",
+          "result.tools.0.name": "scan_string"
+        }}
+      ]
+    },
+    {
+      "name": "stateless request without required capabilities is invalid params",
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2026-07-28\"}},\"id\":18}"
+      ],
+      "frames": [
+        { "id": 18, "error_code": -32602, "match": {
+          "error.message": "Modern requests require clientCapabilities metadata"
+        }}
+      ]
+    },
+    {
+      "name": "malformed legacy initialization does not enable metadata-free calls",
+      "skip_legacy_initialize": true,
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{}},\"id\":20}",
+        "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{},\"id\":21}"
+      ],
+      "frames": [
+        { "id": 20, "error_code": null, "match": { "result.protocolVersion": "2025-11-25" } },
+        { "id": 21, "error_code": -32602, "match": {
+          "error.message": "Request is missing required protocol metadata"
+        }}
+      ]
+    },
+    {
+      "name": "MCP request without handshake or per-request metadata is invalid",
+      "skip_legacy_initialize": true,
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{},\"id\":19}"
+      ],
+      "frames": [
+        { "id": 19, "error_code": -32602, "match": {
+          "error.message": "Request is missing required protocol metadata"
+        }}
+      ]
+    },
+    {
+      "name": "stateless unsupported version returns a counter-offer error",
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2027-01-01\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"conformance\",\"version\":\"0.0.1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}},\"id\":17}"
+      ],
+      "frames": [
+        { "id": 17, "error_code": -32022, "match": {
+          "error.message": "Unsupported protocol version",
+          "error.data.supported.0": "2026-07-28",
+          "error.data.requested": "2027-01-01"
+        }}
+      ]
     }
   ]
 }

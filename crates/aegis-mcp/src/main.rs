@@ -1008,9 +1008,10 @@ async fn serve() -> anyhow::Result<()> {
     // stdout is the JSON-RPC transport; startup diagnostics must not corrupt
     // the protocol stream consumed by MCP clients.
     eprintln!(
-        "Aegis MCP Server {} starting (handshake protocol versions: {})",
+        "Aegis MCP Server {} starting (handshake protocol versions: {}; stateless version: {})",
         env!("CARGO_PKG_VERSION"),
-        protocol::SUPPORTED_PROTOCOL_VERSIONS.join(", ")
+        protocol::SUPPORTED_PROTOCOL_VERSIONS.join(", "),
+        protocol::STATELESS_PROTOCOL_VERSION
     );
     eprintln!("Listening on stdin/stdout");
 
@@ -1077,6 +1078,7 @@ where
     R: tokio::io::AsyncBufRead + Unpin,
 {
     let mut line = String::new();
+    let mut legacy_initialized = false;
     loop {
         match read_bounded_line(&mut reader, MAX_FRAME_BYTES, &mut line).await {
             Ok(FrameRead::Line) => {}
@@ -1134,6 +1136,32 @@ where
 
         let is_cancel_notification =
             request.get("method").and_then(Value::as_str) == Some("notifications/cancelled");
+        let params = request.get("params");
+        let valid_legacy_initialize = request.get("method").and_then(Value::as_str)
+            == Some("initialize")
+            && request.get("jsonrpc").and_then(Value::as_str) == Some("2.0")
+            && request.get("id").is_some_and(|id| {
+                id.as_str().is_some() || id.as_i64().is_some() || id.as_u64().is_some()
+            })
+            && params.and_then(|value| value.get("_meta")).is_none()
+            && params
+                .and_then(|value| value.get("protocolVersion"))
+                .and_then(Value::as_str)
+                .is_some()
+            && params
+                .and_then(|value| value.get("capabilities"))
+                .is_some_and(Value::is_object)
+            && params
+                .and_then(|value| value.get("clientInfo"))
+                .is_some_and(|client| {
+                    client.get("name").and_then(Value::as_str).is_some()
+                        && client.get("version").and_then(Value::as_str).is_some()
+                });
+        if valid_legacy_initialize {
+            // A legacy initialize selects handshake-era behavior for the
+            // remaining stdio process, as required by the dual-era spec.
+            legacy_initialized = true;
+        }
         let permit = if is_cancel_notification {
             // Cancellation must remain serviceable when the scan slots are
             // saturated; its handler only wakes a waiter and does no scan.
@@ -1167,13 +1195,14 @@ where
         let io = io.clone();
         let cancellations = cancellations.clone();
         let request_id = request.get("id").cloned();
+        let legacy_initialized = legacy_initialized;
         let line = line.trim().to_owned();
         // The worker owns the admission permit. If the client cancels or
         // times out, dropping its JoinHandle detaches this worker, so the
         // permit still bounds blocking work until that work actually ends.
         let work = tokio::spawn(async move {
             let _permit = permit;
-            io.handle_request(&line).await
+            protocol::handle_request(&io, &line, legacy_initialized).await
         });
         let handle = tokio::spawn(async move {
             // Notifications carry no id: they get no cancellation handle

@@ -412,7 +412,7 @@ GLBA (Gramm-Leach-Bliley Act) reference detected
 (?i)glba|gramm[-_]?leach[-_]?bliley
 ```
 
-**Reference**: <https://www.congress.gov/106/plaws/publ102/PLAW-106publ102.pdf>
+**Reference**: <https://www.govinfo.gov/content/pkg/PLAW-106publ102/html/PLAW-106publ102.htm>
 
 **Input that fires** (verified by the liveness test):
 
