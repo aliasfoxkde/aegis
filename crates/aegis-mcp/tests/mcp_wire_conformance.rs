@@ -145,7 +145,7 @@ fn run_session_in(
             });
         if needs_legacy_initialize {
             stdin
-                .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\"},\"id\":-1}\n")
+                .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"0\"}},\"id\":-1}\n")
                 .expect("write synthetic legacy initialize");
         }
         for line in requests {

@@ -51,7 +51,7 @@
     {
       "name": "notifications/initialized produces no response frame",
       "requests": [
-        "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\"},\"id\":3}",
+        "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"conformance\",\"version\":\"0.0.1\"}},\"id\":3}",
         "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}"
       ],
       "frames": [

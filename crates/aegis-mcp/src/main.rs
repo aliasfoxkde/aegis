@@ -1136,12 +1136,21 @@ where
 
         let is_cancel_notification =
             request.get("method").and_then(Value::as_str) == Some("notifications/cancelled");
-        if request.get("method").and_then(Value::as_str) == Some("initialize")
-            && request
-                .get("params")
-                .and_then(|params| params.get("_meta"))
-                .is_none()
-        {
+        let params = request.get("params");
+        let valid_legacy_initialize = request.get("method").and_then(Value::as_str)
+            == Some("initialize")
+            && params.and_then(|value| value.get("_meta")).is_none()
+            && params
+                .and_then(|value| value.get("protocolVersion"))
+                .and_then(Value::as_str)
+                .is_some()
+            && params
+                .and_then(|value| value.get("capabilities"))
+                .is_some_and(Value::is_object)
+            && params
+                .and_then(|value| value.get("clientInfo"))
+                .is_some_and(Value::is_object);
+        if valid_legacy_initialize {
             // A legacy initialize selects handshake-era behavior for the
             // remaining stdio process, as required by the dual-era spec.
             legacy_initialized = true;
