@@ -71,6 +71,8 @@ pub enum FindingKind {
     Taint,
     /// Statistical anomaly over repository-wide file metrics
     Statistical,
+    /// Structural relationship between multiple repository configuration fields
+    Structural,
 }
 
 impl fmt::Display for FindingKind {
@@ -83,6 +85,7 @@ impl fmt::Display for FindingKind {
             FindingKind::Entropy => write!(f, "entropy"),
             FindingKind::Taint => write!(f, "taint"),
             FindingKind::Statistical => write!(f, "statistical"),
+            FindingKind::Structural => write!(f, "structural"),
         }
     }
 }
@@ -644,6 +647,8 @@ mod tests {
         assert_eq!(format!("{}", FindingKind::Cfg), "cfg");
         assert_eq!(format!("{}", FindingKind::Entropy), "entropy");
         assert_eq!(format!("{}", FindingKind::Taint), "taint");
+        assert_eq!(format!("{}", FindingKind::Statistical), "statistical");
+        assert_eq!(format!("{}", FindingKind::Structural), "structural");
     }
 
     #[test]

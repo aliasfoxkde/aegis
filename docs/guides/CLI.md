@@ -31,6 +31,13 @@ aegis scan [path] [options]
 | `--detect-clones` | Also detect copy-paste code clones (Type 1–3) within each scanned file. Pairs render in a `Code clones` section (human) and under `stats.clones` (JSON) with kind, description, similarity, token count, and line ranges. Pairing stops at 256 pairs per file, so pathological minified or generated files stay bounded. SARIF omits them; they never affect findings or the exit code | `false` |
 | `--classify-path` | Classify a path so findings below it are reported at low severity; repeat the flag for more rules. The value is `GLOB=KIND`, where KIND is `docs` or `fixture`. Secret findings keep their severity and carry the class as a tag. See [Triage](TRIAGE.md) | none |
 
+File and directory scans also run relationship-aware structural checks over
+selected repository configuration. The initial check evaluates a complete
+GitHub Actions `pull_request_target` workflow; it is reported in the existing
+`devops` category and is included by default. Use `--categories devops` to
+focus on it. It does not run for staged or diff scans. See
+[Structural analysis](STRUCTURAL_ANALYSIS.md) for scope and limitations.
+
 **Global flags:** `-f, --format <human|json|sarif>` is a top-level
 option, so it must come **before** the subcommand
 (`aegis --format json scan .`). `-c, --config <profile>`, `-q, --quiet`,
