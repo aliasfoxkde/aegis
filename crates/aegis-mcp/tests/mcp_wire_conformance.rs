@@ -197,10 +197,23 @@ fn wait_with_deadline(child: &mut Child) {
 /// assertion reports the full frame instead of panicking mid-resolve.
 fn resolve<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
     let mut current = value;
-    for segment in path.split('.') {
+    let segments = path.split('.').collect::<Vec<_>>();
+    let mut index = 0;
+    while index < segments.len() {
         current = match current {
-            Value::Object(map) => map.get(segment)?,
-            Value::Array(items) => items.get(segment.parse::<usize>().ok()?)?,
+            Value::Object(map) => {
+                let (key, next_index) = (index + 1..=segments.len()).rev().find_map(|end| {
+                    let key = segments[index..end].join(".");
+                    map.contains_key(&key).then_some((key, end))
+                })?;
+                index = next_index;
+                map.get(&key)?
+            }
+            Value::Array(items) => {
+                let item = items.get(segments[index].parse::<usize>().ok()?)?;
+                index += 1;
+                item
+            }
             _ => return None,
         };
     }
