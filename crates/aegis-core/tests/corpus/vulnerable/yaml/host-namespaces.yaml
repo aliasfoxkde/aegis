@@ -7,6 +7,11 @@ spec:
     spec:
       hostNetwork: true # aegis:expect hostnetwork
       hostPID: true # aegis:expect hostpid
+      volumes:
+        - name: node-logs
+          hostPath: # aegis:expect k8s-hostpath-volume
+            path: /var/log
+            type: Directory
       containers:
         - name: diagnostics-agent
           image: registry.example.com/diagnostics-agent:1.2.3

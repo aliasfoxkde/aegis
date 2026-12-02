@@ -12,9 +12,9 @@ Confidence calibration requires 3 observations (`high` ≥ 0.95, `medium` ≥
 passing. Info-severity rules are exempt from precision floors because their
 contract is informational; they are excluded from corpus precision stats.
 
-Registry: 676 enabled rules; corpus: 6 vulnerable, 3 clean, and 10 negative fixtures.
+Registry: 677 enabled rules; corpus: 6 vulnerable, 3 clean, and 11 negative fixtures.
 
-Evidence reach: 19 rules have at least one positive fixture; 10 have a negative pin. Of 213 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
+Evidence reach: 20 rules have at least one positive fixture; 11 have a negative pin. Of 214 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
 
 
 | Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |
@@ -460,6 +460,7 @@ Evidence reach: 19 rules have at least one positive fixture; 10 have a negative 
 | `k8s-empty-dir-memory-backed` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `hostnetwork` | `kubernetes` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `hostpid` | `kubernetes` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `k8s-hostpath-volume` | `kubernetes` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `kubernetes-latest-tag` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `k8s-no-network-policy` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `no-resource-limits` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |

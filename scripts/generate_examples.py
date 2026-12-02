@@ -76,6 +76,7 @@ OVERRIDES: dict[str, str] = {
     "password-field": "password : 'j4zRQT'",
     "hostnetwork": "hostNetwork: true",
     "hostpid": "hostPID: true",
+    "k8s-hostpath-volume": "hostPath:",
 }
 
 

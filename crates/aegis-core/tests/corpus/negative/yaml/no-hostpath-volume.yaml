@@ -1,0 +1,17 @@
+# Negative corpus: ordinary Pod volume and a comment mentioning hostPath.
+# aegis:expect-none k8s-hostpath-volume
+apiVersion: v1
+kind: Pod
+metadata:
+  name: scratch-worker
+spec:
+  volumes:
+    - name: scratch
+      emptyDir: {}
+  containers:
+    - name: worker
+      image: registry.example.com/worker:1.0.0
+      volumeMounts:
+        - name: scratch
+          mountPath: /tmp
+          # hostPath: /var/run/containerd.sock would grant node access.
