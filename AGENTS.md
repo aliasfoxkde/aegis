@@ -148,5 +148,5 @@ Apache-2.0 (see `LICENSE`; `Cargo.toml` declares `license = "Apache-2.0"`)
 - All tests must pass (`cargo test --workspace`)
 - Clippy must be clean (`-D warnings`) — enforced by CI
 - Format must be clean (`cargo fmt --all -- --check`)
-- Coverage gate is 95% project / 90% patch per `codecov.yml` (ratcheted to just below measured reality; never lowered to make a regression pass); `cargo llvm-cov --workspace --summary-only` measures ~96.9% lines and ~97.5% regions, with the wasm crate and the root placeholder binary excluded from the gate
+- Coverage gate is 97% project / 90% patch, enforced by `scripts/coverage-floor.sh` and `scripts/patch-coverage-floor.py` in CI; `codecov.yml` is reporting configuration, not the authoritative gate. The most recent measured coverage is recorded by CI; do not treat a historical local measurement as current.
 - `cargo deny check` and `cargo audit` must pass
