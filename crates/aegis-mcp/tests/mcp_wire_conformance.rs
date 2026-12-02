@@ -145,7 +145,7 @@ fn run_session_in(
             });
         if needs_legacy_initialize {
             stdin
-                .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"0\"}},\"id\":-1}\n")
+                .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{\"name\":\"fixture\",\"version\":\"0\"}},\"id\":\"legacy-init-fixture\"}\n")
                 .expect("write synthetic legacy initialize");
         }
         for line in requests {
@@ -172,7 +172,7 @@ fn run_session_in(
     output
         .lines()
         .filter(|line| !line.trim().is_empty())
-        .filter(|line| !line.contains("\"id\":-1"))
+        .filter(|line| !line.contains("\"id\":\"legacy-init-fixture\""))
         .map(str::to_string)
         .collect()
 }
