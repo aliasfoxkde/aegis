@@ -66,7 +66,7 @@ Evidence reach: 26 rules have at least one positive fixture; 14 have a negative 
 | `print-statement` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `excess-line-length` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `commented-code` | `code-quality` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `magic-number` | `code-quality` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `magic-number` | `code-quality` | low | medium | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `empty-catch-block` | `code-quality` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `nested-callbacks` | `code-quality` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `hardcoded-date` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
@@ -77,7 +77,7 @@ Evidence reach: 26 rules have at least one positive fixture; 14 have a negative 
 | `loose-equality` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `ci-bypass` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `github-actions-write-all-permissions` | `devops` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `github-actions-mutable-ref` | `devops` | medium | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `github-actions-mutable-ref` | `devops` | medium | high | yes | 1 | 2 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `hardcoded-ip` | `devops` | medium | medium | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `debug-endpoint` | `devops` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `docker-socket` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |

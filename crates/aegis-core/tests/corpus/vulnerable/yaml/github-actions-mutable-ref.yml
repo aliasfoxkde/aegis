@@ -3,3 +3,8 @@ on: push
 jobs:
   build:
     uses: example/ci/.github/workflows/build.yml@main # aegis:expect github-actions-mutable-ref
+  checkout:
+    runs-on: ubuntu-latest
+    # A hexadecimal selector shorter than a full commit SHA is still a ref.
+    steps:
+      - uses: actions/checkout@01234567 # aegis:expect github-actions-mutable-ref

@@ -251,7 +251,7 @@ GitHub Actions dependency uses a tag or branch ref instead of a full commit SHA
 **Match pattern** (Rust `regex` syntax):
 
 ```regex
-(?m)^\s*uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^\s@]+)?@(?:[A-Fa-f0-9]{0,39}[G-Zg-z][A-Za-z0-9._/-]*|[A-Fa-f0-9]*[._/-][A-Za-z0-9._/-]*)
+(?m)^\s*uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^\s@]+)?@(?:[A-Fa-f0-9]{0,39}[G-Zg-z][A-Za-z0-9._/-]*|[A-Fa-f0-9]*[._/-][A-Za-z0-9._/-]*|[A-Fa-f0-9]{1,39}(?:[ \t]|#|$))
 ```
 
 **Reference**: <https://docs.github.com/en/actions/reference/security/secure-use>
