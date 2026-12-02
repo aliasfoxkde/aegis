@@ -383,6 +383,7 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "jwt-token" => Some(concat!("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0N", "TY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U")),
         "k8s-allow-privilege-escalation" => Some(concat!("allowPrivilegeE", "scalation: true")),
         "k8s-empty-dir-memory-backed" => Some(concat!("emptyDir: ", "\n", " medium: Memory")),
+        "k8s-hostpath-volume" => Some("hostPath:"),
         "k8s-no-network-policy" => Some(concat!("NetworkPolicyeEBE", "CqSiL4PhX3: | - {")),
         "k8s-run-as-non-root" => Some(concat!("runAsNonR", "oot: false")),
         "kubeconfig-reference" => Some(".kube/config"),

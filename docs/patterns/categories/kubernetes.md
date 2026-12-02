@@ -2,7 +2,7 @@
 
 Kubernetes manifest hardening
 
-**10 patterns** in this category. Return to the
+**11 patterns** in this category. Return to the
 [pattern index](../README.md) for the other categories and scoring
 reference.
 
@@ -14,6 +14,7 @@ reference.
 | [`hostpid`](#hostpid) | high | high | Pod enables the host PID namespace; disable it unless the workload requires node process visibility |
 | [`k8s-allow-privilege-escalation`](#k8s-allow-privilege-escalation) | high | high | Container allows privilege escalation |
 | [`k8s-empty-dir-memory-backed`](#k8s-empty-dir-memory-backed) | medium | high | EmptyDir volume uses memory-backed storage |
+| [`k8s-hostpath-volume`](#k8s-hostpath-volume) | high | high | Pod mounts a path from the node filesystem; avoid hostPath unless node access is required |
 | [`k8s-no-network-policy`](#k8s-no-network-policy) | medium | high | No network policy defined for namespace |
 | [`k8s-run-as-non-root`](#k8s-run-as-non-root) | high | high | Manifest explicitly sets runAsNonRoot: false (container runs as root) |
 | [`kubernetes-latest-tag`](#kubernetes-latest-tag) | medium | high | Container image uses latest tag |
@@ -128,6 +129,33 @@ emptyDir:\s*\n\s*medium:\s*Memory
 ```text
 emptyDir: 
  medium: Memory
+```
+
+### k8s-hostpath-volume
+
+Pod mounts a path from the node filesystem; avoid hostPath unless node access is required
+
+| Field | Value |
+|-------|-------|
+| Severity | `high` |
+| Confidence | `high` |
+| Scope | `file content` |
+| Applies to | `.yaml`, `.yml` |
+| Binary files | skipped |
+| Tags | `kubernetes`, `security`, `filesystem` |
+
+**Match pattern** (Rust `regex` syntax):
+
+```regex
+(?m)^\s*hostPath\s*:
+```
+
+**Reference**: <https://kubernetes.io/docs/reference/storage/volume-types/#hostpath>
+
+**Input that fires** (verified by the liveness test):
+
+```text
+hostPath:
 ```
 
 ### k8s-no-network-policy
