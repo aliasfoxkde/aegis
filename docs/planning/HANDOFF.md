@@ -23,7 +23,7 @@ be verified locally, it says so.
 
 ## Project Overview
 
-Aegis is a Rust security scanner: 679 compiled-in detection patterns across
+Aegis is a Rust security scanner: 680 compiled-in detection patterns across
 35 categories (secrets, PII, AI/LLM safety, supply chain, Kubernetes,
 Terraform, code quality, and more), with entropy gates, per-extension
 dispatch, suppression directives, baseline filtering, and a
@@ -49,7 +49,7 @@ aegis-mcp/        — `aegis-mcp` binary: JSON-RPC 2.0 over stdio
 aegis-daemon/     — `aegis-daemon` binary: long-running server on a local
                     Unix socket with peer-credential allowlisting (no HTTP)
 aegis-bundler/    — packs YAML pattern sets into SHA-256-verified bundles
-aegis-patterns/   — the 679 patterns as Rust source, compiled in
+aegis-patterns/   — the 680 patterns as Rust source, compiled in
 aegis-wasm/       — WebAssembly target (`scan_content` → JSON findings)
 ```
 

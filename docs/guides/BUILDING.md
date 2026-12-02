@@ -169,7 +169,7 @@ aegis/
 │   ├── aegis-daemon/      # Daemon mode (Unix sockets)
 │   ├── aegis-bundler/     # Pattern bundler
 │   ├── aegis-wasm/        # WebAssembly binding
-│   └── aegis-patterns/    # 679 pattern definitions
+│   └── aegis-patterns/    # 680 pattern definitions
 │       └── src/
 │           ├── secrets.rs
 │           ├── pii.rs

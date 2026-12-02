@@ -279,6 +279,7 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "gitattributes-entry" => Some(concat!(".gitatt", "ributes")),
         "github-actions-workflow" => Some(concat!(".github/w", "orkflows/")),
         "github-actions-write-all-permissions" => Some("permissions: write-all"),
+        "github-actions-mutable-ref" => Some("uses: actions/checkout@v4"),
         "github-advisory" => Some(concat!("github.com", "/advisories")),
         "github-issue-reference" => Some(concat!("fixes #695", "57752548244")),
         "github-oauth-token" => Some(concat!("gho_5qdqjvZWCG5gtsZU", "JoQriTSgc8fjU7d7LL7R")),

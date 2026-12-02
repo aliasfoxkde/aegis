@@ -1,0 +1,9 @@
+# aegis:expect-none github-actions-mutable-ref
+name: pinned dependencies
+on: push
+jobs:
+  build:
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - uses: ./local-action
+      - uses: docker://alpine:3.20
