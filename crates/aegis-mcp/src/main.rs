@@ -1008,9 +1008,10 @@ async fn serve() -> anyhow::Result<()> {
     // stdout is the JSON-RPC transport; startup diagnostics must not corrupt
     // the protocol stream consumed by MCP clients.
     eprintln!(
-        "Aegis MCP Server {} starting (handshake protocol versions: {})",
+        "Aegis MCP Server {} starting (handshake protocol versions: {}; stateless version: {})",
         env!("CARGO_PKG_VERSION"),
-        protocol::SUPPORTED_PROTOCOL_VERSIONS.join(", ")
+        protocol::SUPPORTED_PROTOCOL_VERSIONS.join(", "),
+        protocol::STATELESS_PROTOCOL_VERSION
     );
     eprintln!("Listening on stdin/stdout");
 
@@ -1173,7 +1174,7 @@ where
         // permit still bounds blocking work until that work actually ends.
         let work = tokio::spawn(async move {
             let _permit = permit;
-            io.handle_request(&line).await
+            protocol::handle_request(&io, &line).await
         });
         let handle = tokio::spawn(async move {
             // Notifications carry no id: they get no cancellation handle

@@ -8,8 +8,16 @@ Protocol lifecycle and discovery methods — `initialize`,
 `notifications/initialized`, `tools/list`, `tools/call`, and `ping` —
 across handshake-era protocol revisions `2024-11-05`, `2025-03-26`,
 `2025-06-18`, and `2025-11-25` (the client-requested version is echoed
-when supported, otherwise the server answers with `2025-11-25`). The
-stateless `2026-07-28` lifecycle is not supported. Only the `tools`
+when supported, otherwise the server answers with `2025-11-25`). It also
+supports the stateless `2026-07-28` lifecycle: every modern request carries
+protocol version, client identity, and client capabilities in `_meta`, and
+`server/discover` reports the modern version and server identity. Modern
+results include `resultType: "complete"` and server identity metadata;
+unsupported modern versions receive `-32022` with the supported-version
+list, while missing required metadata receives `-32602`. See the MCP
+[versioning rules](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
+and [discovery contract](https://modelcontextprotocol.io/specification/2026-07-28/server/discover).
+Only the `tools`
 capability is advertised: `resources/list`, `resources/templates/list`, and
 `prompts/list` answer with empty lists so clients that probe them do
 not misreport the server as broken; everything else unadvertised
@@ -24,7 +32,7 @@ dispatch to the same implementations.
 | `2025-03-26` | `initialize` handshake | Supported |
 | `2025-06-18` | `initialize` handshake | Supported |
 | `2025-11-25` | `initialize` handshake | Supported |
-| `2026-07-28` | Stateless, per-request metadata | Not supported |
+| `2026-07-28` | Stateless, per-request metadata and `server/discover` | Supported |
 
 Wire behaviour is pinned by a conformance suite
 (`crates/aegis-mcp/tests/fixtures/mcp_wire_conformance.json`, replayed
