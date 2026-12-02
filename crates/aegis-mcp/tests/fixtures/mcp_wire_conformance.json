@@ -276,6 +276,20 @@
       ]
     },
     {
+      "name": "malformed legacy initialization does not enable metadata-free calls",
+      "skip_legacy_initialize": true,
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\",\"capabilities\":{},\"clientInfo\":{}},\"id\":20}",
+        "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{},\"id\":21}"
+      ],
+      "frames": [
+        { "id": 20, "error_code": null, "match": { "result.protocolVersion": "2025-11-25" } },
+        { "id": 21, "error_code": -32602, "match": {
+          "error.message": "Request is missing required protocol metadata"
+        }}
+      ]
+    },
+    {
       "name": "MCP request without handshake or per-request metadata is invalid",
       "skip_legacy_initialize": true,
       "requests": [
