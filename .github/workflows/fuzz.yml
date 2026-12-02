@@ -22,6 +22,8 @@ jobs:
   fuzz:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      SECONDS_PER_TARGET: ${{ inputs.seconds_per_target || '120' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -38,17 +40,24 @@ jobs:
         with:
           tool: cargo-fuzz
 
+      - name: Validate fuzz duration
+        run: |
+          if [[ ! "$SECONDS_PER_TARGET" =~ ^[1-9][0-9]{0,2}$ ]] || (( SECONDS_PER_TARGET > 600 )); then
+            printf 'seconds_per_target must be an integer from 1 to 600\n' >&2
+            exit 1
+          fi
+
       - name: Fuzz suppression parser
-        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_suppression_parse -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_suppression_parse -- -max_total_time="$SECONDS_PER_TARGET"
 
       - name: Fuzz ignore-rule compiler
-        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_ignore_rules_compile -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_ignore_rules_compile -- -max_total_time="$SECONDS_PER_TARGET"
 
       - name: Fuzz baseline parser
-        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_baseline_parse -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_baseline_parse -- -max_total_time="$SECONDS_PER_TARGET"
 
       - name: Fuzz user patterns config
-        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_user_patterns_config -- -max_total_time=${{ github.event.inputs.seconds_per_target || '120' }}
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu fuzz_user_patterns_config -- -max_total_time="$SECONDS_PER_TARGET"
 
       - name: Upload crash artifacts
         if: failure()

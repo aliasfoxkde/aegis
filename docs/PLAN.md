@@ -17,7 +17,7 @@ and quality phases. Status is updated as phases land.
 | Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1012 on Linux/macOS and 981 on Windows; #222 CI validates these values), `--locked` everywhere, multi-OS test matrix, native coverage floor 97.0% and patch floor 90%, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, and the non-mutating `scripts/check-fast.sh` (all implemented in PR #226). |
 | Surfaces | CLI (human/json/sarif; `-c/--config` presets and profile files), MCP server (full MCP lifecycle discovery plus the custom JSON-RPC method set; handshake support through `2025-06-18`, with newer protocol compatibility tracked in the 2026-12-01 audit), Unix-socket daemon, wasm build, 5-platform release tarballs, verified container image, k8s scan CronJob; both wire surfaces pinned by conformance fixture suites (Phase 15) with 10 MiB frame caps |
 | Release | v0.6.6 published 2026-11-24; **GitForge-first** — the `.gitforce.yml` pipeline builds assets and `scripts/release/publish.sh` mirrors them to GitHub; the GitHub workflow-dispatch path uses the same scripts. The end-to-end GitForge release receipt for v0.6.5 remains available at [progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md](progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md); it is historical evidence for that release, not a fresh v0.6.6 verification. |
-| Known defects | See the [2026-12-01 DevOps/SDLC audit](audits/2026-12-01-devops-sdlc-pattern-audit.md) for current candidate gaps, resolved scheduled-workflow failures, and the ordered follow-up plan. The 2026-11-16 and 2026-11-23 audits are historical snapshots; confirm any item against current source and CI before acting. Main self-scan passed on 2026-11-30. |
+| Known defects | See the [2026-12-01 implementation follow-up](audits/2026-12-01-implementation-followup.md) for active phases and current evidence. The 2026-12-01 DevOps/SDLC audit is the source research snapshot; the 2026-11-16 and 2026-11-23 audits are historical. Verify status against source and CI before acting. Main self-scan passed on 2026-11-30. |
 
 Crate responsibilities: [docs/MODULES.md](MODULES.md) and
 [docs/architecture/OVERVIEW.md](architecture/OVERVIEW.md). Per-category
@@ -659,7 +659,7 @@ and a numbered ADR register (six real decisions already live in the
 phase history above; backfill into `docs/decisions/` only if a decision
 needs to be cited independently).
 
-### Phase 18 — Gap analysis and systematic work order (opened 2026-11-16)
+### Phase 18 — Gap analysis and systematic work order (opened 2026-11-16; completed)
 
 The full analysis lives in
 [docs/audits/2026-11-16-gap-analysis.md](audits/2026-11-16-gap-analysis.md):
@@ -667,7 +667,7 @@ every claim names the file, gate, or run it came from. This phase
 records the order the work is done in, so the sequence is written down
 rather than re-derived each time.
 
-1. **Land the triage-reason fix** (PR #195) — a triage reason named the
+1. **Land the triage-reason fix** (PR #195) — completed; a triage reason named the
    placeholder marker it matched, which the verdict contract forbids.
 2. **Reject an invalid path-class rule in `Scanner::from_config`**
    (PR #197) — the matcher dropped a glob it could not compile, so the
@@ -677,14 +677,18 @@ rather than re-derived each time.
    never read. Apply it or delete it; a write-only handle is a trap.
 4. **Release the 24 unreleased commits as v0.6.5**, with the changelog
    entries the merged feature set never got.
-5. **Enforce patch coverage** — only the project-wide floor is
+5. **Enforce patch coverage** — completed; the 90% patch floor is
    enforced, so a pull request can add uncovered lines and stay green.
-6. **Pin the triage ergonomics on the wire surfaces** — conformance
+6. **Pin the triage ergonomics on the wire surfaces** — completed; conformance
    fixtures for path classes, the synthetic annotation, and a triage
    verdict, once step 3 makes them reachable.
-7. **Documentation cleanups** — Phase 17F's first bullet (corrected
+7. **Documentation cleanups** — completed across later phases and PRs; Phase 17F's first bullet (corrected
    above), the branch-sync rule in `CONTRIBUTING.md`, and the
    current-state block (refreshed above).
+
+The ordered list above is historical work, not the current queue. Current
+audit findings and their evidence are maintained in
+[the 2026-12-01 audit and implementation follow-up](audits/2026-12-01-implementation-followup.md).
 
 ---
 
