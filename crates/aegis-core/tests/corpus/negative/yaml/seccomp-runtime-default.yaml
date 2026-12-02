@@ -1,0 +1,14 @@
+# Negative corpus: the runtime default profile keeps syscall filtering active.
+# aegis:expect-none k8s-seccomp-unconfined
+apiVersion: v1
+kind: Pod
+metadata:
+  name: syscall-restricted
+spec:
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: app
+      image: registry.example.com/app:1.0.0
+      # seccompProfile: {type: Unconfined} is intentionally only mentioned here.

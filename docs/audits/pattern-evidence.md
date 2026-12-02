@@ -12,9 +12,9 @@ Confidence calibration requires 3 observations (`high` ≥ 0.95, `medium` ≥
 passing. Info-severity rules are exempt from precision floors because their
 contract is informational; they are excluded from corpus precision stats.
 
-Registry: 678 enabled rules; corpus: 7 vulnerable, 3 clean, and 12 negative fixtures.
+Registry: 679 enabled rules; corpus: 8 vulnerable, 3 clean, and 13 negative fixtures.
 
-Evidence reach: 21 rules have at least one positive fixture; 12 have a negative pin. Of 215 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
+Evidence reach: 25 rules have at least one positive fixture; 13 have a negative pin. Of 216 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
 
 
 | Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |
@@ -279,7 +279,7 @@ Evidence reach: 21 rules have at least one positive fixture; 12 have a negative 
 | `container-liveness-probe` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `container-readiness-probe` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `container-resources` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `container-security-context` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `container-security-context` | `cloud-native` | medium | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `pod-security-policy` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `container-privileged` | `cloud-native` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `container-capabilities` | `cloud-native` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
@@ -373,12 +373,12 @@ Evidence reach: 21 rules have at least one positive fixture; 12 have a negative 
 | `terraform-dynamic-block` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `terraform-for-each` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `terraform-count` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-deployment` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 1 | 0.000 | unmeasured: fewer than 2 observations |
+| `kubernetes-deployment` | `infrastructure` | low | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `kubernetes-service` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `kubernetes-configmap` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `kubernetes-secret` | `infrastructure` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `kubernetes-ingress` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-pod` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-pod` | `infrastructure` | low | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `kubernetes-statefulset` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `kubernetes-daemonset` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `kubernetes-job` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
@@ -462,6 +462,7 @@ Evidence reach: 21 rules have at least one positive fixture; 12 have a negative 
 | `hostnetwork` | `kubernetes` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `hostpid` | `kubernetes` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `k8s-hostpath-volume` | `kubernetes` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `k8s-seccomp-unconfined` | `kubernetes` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `kubernetes-latest-tag` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `k8s-no-network-policy` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `no-resource-limits` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
@@ -554,7 +555,7 @@ Evidence reach: 21 rules have at least one positive fixture; 12 have a negative 
 | `copyright-material` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `trademark-reference` | `llm-guardrails` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `precommit-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pr-review-marker` | `shift-left` | low | medium | yes | 0 | 0 | 0 | 0 | 1 | 0.000 | unmeasured: fewer than 2 observations |
+| `pr-review-marker` | `shift-left` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `shift-left-github-actions-workflow` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `gitlab-ci-pipeline` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `jenkinsfile` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |

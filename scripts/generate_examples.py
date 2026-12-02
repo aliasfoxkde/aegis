@@ -78,6 +78,7 @@ OVERRIDES: dict[str, str] = {
     "hostpid": "hostPID: true",
     "k8s-hostpath-volume": "hostPath:",
     "github-actions-write-all-permissions": "permissions: write-all",
+    "k8s-seccomp-unconfined": "seccompProfile:\n  type: Unconfined",
 }
 
 

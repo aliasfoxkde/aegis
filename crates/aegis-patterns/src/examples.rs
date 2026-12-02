@@ -387,6 +387,7 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "k8s-hostpath-volume" => Some("hostPath:"),
         "k8s-no-network-policy" => Some(concat!("NetworkPolicyeEBE", "CqSiL4PhX3: | - {")),
         "k8s-run-as-non-root" => Some(concat!("runAsNonR", "oot: false")),
+        "k8s-seccomp-unconfined" => Some("seccompProfile:\n  type: Unconfined"),
         "kubeconfig-reference" => Some(".kube/config"),
         "kubernetes-clusterrole" => Some(concat!("kind: Cl", "usterRole")),
         "kubernetes-configmap" => Some(concat!("kind: C", "onfigMap")),
