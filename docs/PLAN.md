@@ -7,17 +7,17 @@ and quality phases. Status is updated as phases land.
 
 ---
 
-## Current state (snapshot 2026-12-01; v0.6.6 published 2026-11-24)
+## Current state (snapshot 2026-12-02; v0.6.6 published 2026-11-24)
 
 | Dimension | State |
 | --- | --- |
 | Patterns | 676 across 35 categories, per-extension dispatch, entropy + exclude gates; five false-positive-prone rules regex-corrected in the Phase 11 audit, each pinned by a negative-corpus regression fixture (Phase 12) |
 | Engine | Suppression directives (line/range/file/reason), baseline filtering (baseline artifact excluded from rescans), `.aegisignore`, custom user patterns (`.aegis.yml`), `--staged` pre-commit mode, persisted pattern state (`enable`/`disable` → `pattern-state.json`), `ScanOptions::workers` sizes the actual scan pool; path classes (`--classify-path`), inline `aegis:synthetic` annotations, and secret-triage verdicts (all three shipped in #185) |
 | Rule liveness | Every shipped rule has a provably firing example; `crates/aegis-core/tests/pattern_liveness.rs` runs in CI |
-| Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1013 on Linux/macOS and 982 on Windows; #238 CI validates these values), `--locked` everywhere, multi-OS test matrix, native coverage floor 97.0% and patch floor 90%, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, and the non-mutating `scripts/check-fast.sh` (all implemented in PR #226). |
-| Surfaces | CLI (human/json/sarif; `-c/--config` presets and profile files), MCP server (tested handshake lifecycle through `2025-11-25` plus the custom JSON-RPC method set; stateless `2026-07-28` compatibility remains open in the 2026-12-01 audit), Unix-socket daemon, wasm build, 5-platform release tarballs, verified container image, k8s scan CronJob; both wire surfaces pinned by conformance fixture suites (Phase 15) with 10 MiB frame caps |
+| Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1013 on Linux/macOS and 982 on Windows; #238 CI validates these values), `--locked` everywhere, multi-OS test matrix, CI coverage floors of 97.0% project and 90% patch, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, and the non-mutating `scripts/check-fast.sh` (all implemented in PR #226). |
+| Surfaces | CLI (human/json/sarif; `-c/--config` presets and profile files), MCP server (handshake lifecycle through `2025-11-25`, stateless `2026-07-28` lifecycle, and the custom JSON-RPC method set), Unix-socket daemon, wasm build, 5-platform release tarballs, verified container image, k8s scan CronJob; both wire surfaces pinned by conformance fixture suites (Phase 15) with 10 MiB frame caps |
 | Release | v0.6.6 published 2026-11-24; **GitForge-first** — the `.gitforce.yml` pipeline builds assets and `scripts/release/publish.sh` mirrors them to GitHub; the GitHub workflow-dispatch path uses the same scripts. The end-to-end GitForge release receipt for v0.6.5 remains available at [progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md](progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md); it is historical evidence for that release, not a fresh v0.6.6 verification. |
-| Known defects | See the [2026-12-01 implementation follow-up](audits/2026-12-01-implementation-followup.md) for active phases and current evidence. Workflow input hardening and merge-policy alignment landed in PR #235; per-rule corpus evidence landed in PR #238; Kubernetes host namespace detector corrections and removal of the unsound capability-drop rule are in progress under issue #232. MCP compatibility and native coverage reporting remain tracked follow-ups. The older audits are historical; verify status against source and CI before acting. Main self-scan passed on 2026-11-30. |
+| Known defects | See the [2026-12-01 implementation follow-up](audits/2026-12-01-implementation-followup.md) for active phases and current evidence. Workflow input hardening and merge-policy alignment landed in PR #235; per-rule corpus evidence landed in PR #238; Kubernetes host namespace detector corrections landed in PR #239, with broader candidates tracked under issue #232. MCP compatibility landed in PR #241. The unsupported native GitHub coverage ruleset rule was removed; project and patch floors remain enforced in CI. The older audits are historical; verify status against source and CI before acting. Main self-scan passed on 2026-11-30. |
 
 Crate responsibilities: [docs/MODULES.md](MODULES.md) and
 [docs/architecture/OVERVIEW.md](architecture/OVERVIEW.md). Per-category
@@ -707,12 +707,12 @@ shortlist rather than a fresh audit.
   the counted set on 2026-09-24), with `codecov.yml` synced; only the
   CI report is authoritative, since locally generated reports map the
   same executed code to different line counts. See Phase 17C. The
-  GitHub `Safeguards` ruleset's `code_coverage` rule (minimum 70,
-  max drop 10) is **unevaluated**: no integration reports coverage to
-  GitHub while the `CODECOV_TOKEN` is unset, so the rule enforces
-  nothing — including `max_coverage_drop`, the one protection the CI
-  floors do not carry. Do not read the ruleset as a 70% floor until
-  coverage data reaches GitHub.
+  GitHub `Safeguards` ruleset's `code_coverage` rule was removed on
+  2026-12-02 after verification found no GitHub coverage upload
+  integration. The GitHub rule requires Code Quality and uploaded
+  coverage data; this repository's job emits LCOV and its Codecov upload
+  is non-blocking. The active controls are the CI project and patch floors.
+  See the [coverage verification record](audits/2026-12-01-implementation-followup.md#validation-record).
 - **MCP/daemon protocol conformance tests** — *delivered 2026-09-23*
   (#131); see Phase 15.
 - **Benchmark trend tracking** — *delivered 2026-09-23, deliberately

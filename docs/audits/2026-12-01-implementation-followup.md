@@ -51,7 +51,7 @@ approval is required.
 | 3 | Per-rule corpus evidence (#231) | Complete: [PR #238](https://github.com/aliasfoxkde/aegis/pull/238), merge `c0725d1` | Generated report covers all 677 enabled rules with liveness-example presence, distinct positive/negative fixture counts, TP/FP and precision sample status, explicit exemptions/unknowns, and AI-category co-fires. Freshness and corpus gates passed on Linux, macOS, and Windows; strict Clippy, coverage, CodeQL, security scans, and link checks passed. |
 | 4 | DevOps/Kubernetes candidate validation (#232) | First slice complete: [PR #239](https://github.com/aliasfoxkde/aegis/pull/239), merge `2158ee6`; broader issue remains open | `hostnetwork`/`hostpid` now match their PodSpec fields only in `.yaml`/`.yml`, reference the Kubernetes Pod Security Standards, and have vulnerable and negative fixtures. High severity reflects node network/process namespace sharing and the standard's hardening baseline. `k8s-missing-capability-drop` matched every `securityContext` and could not prove the absence of a nested `capabilities.drop` field; it was removed and pinned as a regression until structural YAML analysis is available. Workflow permissions, expression flows, and other IaC candidates remain open pending evidence. |
 | 5 | MCP compatibility (#233) | Complete: [PR #240](https://github.com/aliasfoxkde/aegis/pull/240) added the `2025-11-25` handshake; [PR #241](https://github.com/aliasfoxkde/aegis/pull/241), merge `2808f9c`, added stateless `2026-07-28` support | Wire fixtures cover each handshake version, legacy counter-offers, modern discovery and server identity, required per-request metadata, modern result envelopes, malformed handshakes, and `-32022` unsupported-version responses. Format, Clippy, build, rustdoc, MSRV, CodeQL, coverage, security and dependency checks, links, and all three OS test lanes passed. |
-| 6 | Ruleset and coverage integration | Squash-only merge methods enforced; coverage report verification open in [#236](https://github.com/aliasfoxkde/aegis/issues/236) | Repo settings and active ruleset allow squash only. Determine whether native GitHub coverage evaluates; preserve the required CI 97%/90% floors. |
+| 6 | Ruleset and coverage integration (#236) | Complete: verified `Safeguards` ruleset `20411250`; removed its unevaluated `code_coverage` rule on 2026-12-02 | The coverage job emits LCOV and uploads only to Codecov with failures non-blocking; no `CODECOV_TOKEN` is configured and no GitHub coverage upload exists. PR check-runs expose only the CI `Coverage` job, not GitHub Code Quality coverage. The native rule's documented prerequisites are therefore unmet. Removed the misleading rule; the independent 97% project and 90% patch CI floors remain enforced. |
 | 7 | Cross-surface acceptance testing | Deferred | Adopt Gherkin only if a concrete CLI/MCP/daemon scenario is materially clearer and maintainable as executable acceptance coverage. |
 
 ## Known risks and decisions
@@ -74,6 +74,13 @@ approval is required.
   The [MCP versioning rules](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)
   and [discovery contract](https://modelcontextprotocol.io/specification/2026-07-28/server/discover)
   informed the compatibility matrix and fixtures.
+- The GitHub `code_coverage` ruleset rule was not backed by a GitHub coverage
+  upload and did not represent an enforced gate. It was removed after checking
+  the live ruleset and recent PR check-runs; CI's project and patch floors
+  remain the enforcement source. GitHub documents that the rule requires Code
+  Quality and uploaded coverage, and does not wait for upload completion:
+  [coverage rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets),
+  [coverage setup](https://docs.github.com/en/code-security/how-tos/maintain-quality-code/set-up-code-coverage).
 
 ## Validation record
 
@@ -89,3 +96,14 @@ scans, dependency policy, Gate policy, WASM, and link checks. The wire suite
 replayed modern discovery, metadata validation, result decoration, and
 unsupported-version behavior alongside the existing legacy lifecycle.
 Squash merge: `2808f9c3e5294b10c44d40b99cbac50f0d3df11e`.
+
+Coverage ruleset verification: on 2026-12-02, repository API returned active
+`Safeguards` ruleset `20411250` with `code_coverage` configured at minimum
+70% and maximum drop 10 points. The CI workflow had no GitHub coverage
+uploader or `code-quality: write` permission; repository Actions secrets
+contained no `CODECOV_TOKEN`; the sampled PR check-runs included the Actions
+`Coverage` job only. GitHub's documented uploader and Code Quality
+prerequisites were not met. The rule was removed through the ruleset API;
+read-back confirmed the remaining pull request, CodeQL, code quality, required
+status, and other rules stayed active. `scripts/coverage-floor.sh` (97%) and
+`scripts/patch-coverage-floor.py` (90%) remain unchanged.
