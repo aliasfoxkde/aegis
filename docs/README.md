@@ -11,13 +11,14 @@ Comprehensive security scanning tool for DevOps, CI/CD pipelines, and AI systems
 ## Usage
 
 - [CLI Reference](guides/CLI.md) - All available commands
+- [Lean formal-verification signals](guides/LEAN_FORMAL_VERIFICATION.md) - Static Lean source markers and their limits
 - [Triage](guides/TRIAGE.md) - Path classes, synthetic values, and secret verdicts
 - [CI/CD Integration](guides/CICD_INTEGRATION.md) - GitHub, GitLab, Jenkins, Azure
 - [MCP Server](guides/MCP.md) - Model Context Protocol integration
 
 ## Patterns
 
-- [Detection Patterns](patterns/README.md) - Index of 679 patterns across 35 categories
+- [Detection Patterns](patterns/README.md) - Index of 683 patterns across 36 categories
 - [Category pages](patterns/categories/) - Per-category detail: regex, scoping, and verified examples for every pattern
 - [Pattern Specification](PATTERNS.md) - How patterns work
 - [Adding Patterns](guides/ADDING_PATTERNS.md) - Contribute new patterns

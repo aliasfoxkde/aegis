@@ -256,10 +256,12 @@ GitHub Actions dependency uses a tag or branch ref instead of a full commit SHA
 
 **Reference**: <https://docs.github.com/en/actions/reference/security/secure-use>
 
-**Input that fires** (verified by the liveness test):
+**Input that fires** (verified by the liveness test; long
+token-shaped runs are elided here — the exact input is compiled into
+`crates/aegis-patterns/src/examples.rs`):
 
 ```text
-uses: actions/checkout@v4
+ uses: dDSDNdg6…ah/3o4d7PqF/Y9UZ-+hRKEbJ39@FbFd235d…7w
 ```
 
 ### github-actions-write-all-permissions

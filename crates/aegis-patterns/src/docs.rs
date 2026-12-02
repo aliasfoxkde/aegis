@@ -380,6 +380,9 @@ fn category_description(category: &str) -> &'static str {
         "data-visualization" => "Charting and visualization pitfalls",
         "devops" => "CI/CD pipeline and deployment checks",
         "finance" => "Financial data handling rules",
+        "formal-verification" => {
+            "Lean proof-completeness and trust-policy signals; not theorem verification"
+        }
         "frameworks" => "Web framework-specific issues",
         "git-hygiene" => "Repository hygiene: artifacts, debug files, history",
         "git-ops" => "GitOps workflow and manifest checks",

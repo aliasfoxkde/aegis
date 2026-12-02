@@ -11,8 +11,7 @@
 /// legitimately share the same example text; merging arms would desync this
 /// file from `scripts/generate_examples.py`.
 #[must_use]
-#[allow(clippy::match_same_arms)]
-// aegis-allow: the generator emits one arm per pattern name, so unrelated names legitimately share an example | expires=2027-12-31 | approver=maintainers
+#[allow(clippy::match_same_arms)] // aegis-allow: generated one-arm-per-rule lookup keeps registry order explicit | expires=2027-12-31 | approver=maintainers
 pub fn example_for(name: &str) -> Option<&'static str> {
     match name {
         "aba-routing-number" => Some(concat!("routing_ -_ -- _no", ": =:= : = 735982468")),
@@ -277,9 +276,9 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "git-stash" => Some("git stash"),
         "git-worktree" => Some("git worktree"),
         "gitattributes-entry" => Some(concat!(".gitatt", "ributes")),
+        "github-actions-mutable-ref" => Some(concat!(" uses: dDSDNdg6X4t9Eah/3o4d7PqF/Y9UZ-+hRKE", "bJ39@FbFd235d534D8EdA4eA4a4b392F59kVtppk7w")),
         "github-actions-workflow" => Some(concat!(".github/w", "orkflows/")),
-        "github-actions-write-all-permissions" => Some("permissions: write-all"),
-        "github-actions-mutable-ref" => Some("uses: actions/checkout@v4"),
+        "github-actions-write-all-permissions" => Some(concat!("permissions", ": write-all")),
         "github-advisory" => Some(concat!("github.com", "/advisories")),
         "github-issue-reference" => Some(concat!("fixes #695", "57752548244")),
         "github-oauth-token" => Some(concat!("gho_5qdqjvZWCG5gtsZU", "JoQriTSgc8fjU7d7LL7R")),
@@ -347,8 +346,8 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "hipaa-reference" => Some("hipaa"),
         "hipaa-safeguards" => Some(concat!("hipaa sa", "feguards")),
         "hitrust" => Some("hitrust"),
-        "hostnetwork" => Some("hostNetwork: true"),
-        "hostpid" => Some("hostPID: true"),
+        "hostnetwork" => Some(concat!("hostNetw", "ork: true")),
+        "hostpid" => Some(concat!("hostPI", "D: true")),
         "hsts-missing" => Some(concat!("Strict-Trans", "port-Security")),
         "huggingface-api-key" => Some(concat!("hf_cMmYwERUQvXxoFYGpmTD8", "gXNjVoyDWiywAZsg5yRh37UP")),
         "human-approval-required" => Some(concat!("requireMzu", "rj zc4human")),
@@ -388,7 +387,7 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "k8s-hostpath-volume" => Some("hostPath:"),
         "k8s-no-network-policy" => Some(concat!("NetworkPolicyeEBE", "CqSiL4PhX3: | - {")),
         "k8s-run-as-non-root" => Some(concat!("runAsNonR", "oot: false")),
-        "k8s-seccomp-unconfined" => Some("seccompProfile:\n  type: Unconfined"),
+        "k8s-seccomp-unconfined" => Some(concat!("seccompProfile:", "\n", "  type: Unconfined")),
         "kubeconfig-reference" => Some(".kube/config"),
         "kubernetes-clusterrole" => Some(concat!("kind: Cl", "usterRole")),
         "kubernetes-configmap" => Some(concat!("kind: C", "onfigMap")),
@@ -418,6 +417,9 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "laravel-raw-db-query" => Some(concat!("DB::select (X6A8J@8", "QC_8\"9Cz-k8MjxPs_ %s")),
         "latest-tag" => Some(":latest"),
         "ldap-injection" => Some(concat!("ldapT9H2 UMb", "7H2+5request")),
+        "lean-explicit-axiom" => Some("axiom"),
+        "lean-incomplete-proof" => Some("sorry"),
+        "lean-native-decide" => Some(concat!("native", "_decide")),
         "legal-advice-request" => Some("legal advice"),
         "lgpd" => Some("lgpd"),
         "linkerd-service-profile" => Some(concat!("kind: Serv", "iceProfile")),
