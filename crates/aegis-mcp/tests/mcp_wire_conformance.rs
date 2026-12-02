@@ -330,7 +330,7 @@ fn wire_conformance_cases_replay() {
 #[test]
 fn full_mcp_client_lifecycle_in_one_session() {
     let requests = vec![
-        r#"{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"conformance","version":"0.0.1"}},"id":1}"#.to_string(),
+        r#"{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"conformance","version":"0.0.1"}},"id":1}"#.to_string(),
         r#"{"jsonrpc":"2.0","method":"notifications/initialized"}"#.to_string(),
         r#"{"jsonrpc":"2.0","method":"tools/list","params":{},"id":2}"#.to_string(),
     ];
@@ -350,7 +350,7 @@ fn full_mcp_client_lifecycle_in_one_session() {
         .find(|frame| frame.get("id") == Some(&Value::from(1)))
         .expect("initialize response has id 1");
     assert_eq!(initialize["id"], 1);
-    assert_eq!(initialize["result"]["protocolVersion"], "2025-03-26");
+    assert_eq!(initialize["result"]["protocolVersion"], "2025-11-25");
     assert_eq!(initialize["result"]["serverInfo"]["name"], "aegis-mcp");
 
     let tools = frames

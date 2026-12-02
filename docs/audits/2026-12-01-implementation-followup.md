@@ -49,8 +49,8 @@ approval is required.
 | 1 | Workflow dispatch input safety | Complete: PR #235, merge `85adb55` | Release tag and fuzz duration are environment data, validated, regression-tested, and passed actionlint plus required CI on all three OSes. |
 | 2 | Audit and plan freshness | Complete: PR #235, merge `85adb55` | Resolved actionlint/fast-check work is closed; historical Phase 18 is closed; coverage claims match CI scripts. |
 | 3 | Per-rule corpus evidence (#231) | Complete: [PR #238](https://github.com/aliasfoxkde/aegis/pull/238), merge `c0725d1` | Generated report covers all 677 enabled rules with liveness-example presence, distinct positive/negative fixture counts, TP/FP and precision sample status, explicit exemptions/unknowns, and AI-category co-fires. Freshness and corpus gates passed on Linux, macOS, and Windows; strict Clippy, coverage, CodeQL, security scans, and link checks passed. |
-| 4 | DevOps/Kubernetes candidate validation (#232) | In progress: host namespace corrections and removal of an unsound capability-drop rule in the current branch | `hostnetwork`/`hostpid` matched `securityContext` instead of their PodSpec fields, so valid manifests were missed. Corrected field-level matches are limited to `.yaml`/`.yml`, reference the Kubernetes Pod Security Standards, and have vulnerable and negative fixtures. High severity reflects node network/process namespace sharing and the standard's hardening baseline. `k8s-missing-capability-drop` matched every `securityContext` and could not prove the absence of a nested `capabilities.drop` field; it is removed and pinned as a regression until structural YAML analysis is available. Workflow permissions, expression flows, and other IaC candidates remain open pending evidence. |
-| 5 | MCP compatibility (#233) | Open | Publish tested protocol matrix; validate the legacy handshake behavior; separately design and fixture-test 2026 stateless lifecycle before claiming support. |
+| 4 | DevOps/Kubernetes candidate validation (#232) | First slice complete: [PR #239](https://github.com/aliasfoxkde/aegis/pull/239), merge `2158ee6`; broader issue remains open | `hostnetwork`/`hostpid` now match their PodSpec fields only in `.yaml`/`.yml`, reference the Kubernetes Pod Security Standards, and have vulnerable and negative fixtures. High severity reflects node network/process namespace sharing and the standard's hardening baseline. `k8s-missing-capability-drop` matched every `securityContext` and could not prove the absence of a nested `capabilities.drop` field; it was removed and pinned as a regression until structural YAML analysis is available. Workflow permissions, expression flows, and other IaC candidates remain open pending evidence. |
+| 5 | MCP compatibility (#233) | In progress: add the `2025-11-25` handshake version with wire fixtures; `2026-07-28` stateless lifecycle remains unsupported | Publish the tested compatibility matrix; test each handshake version and the counter-offer behavior; separately design and fixture-test stateless discovery, per-request metadata, and errors before claiming modern support. |
 | 6 | Ruleset and coverage integration | Squash-only merge methods enforced; coverage report verification open in [#236](https://github.com/aliasfoxkde/aegis/issues/236) | Repo settings and active ruleset allow squash only. Determine whether native GitHub coverage evaluates; preserve the required CI 97%/90% floors. |
 | 7 | Cross-surface acceptance testing | Deferred | Adopt Gherkin only if a concrete CLI/MCP/daemon scenario is materially clearer and maintainable as executable acceptance coverage. |
 
@@ -68,8 +68,10 @@ approval is required.
   further candidates remain gated on duplicate review and corpus evidence.
 - The active ruleset requires zero approving reviews. It still protects main
   with required PRs, linear history, no bypass actors, and 22 status checks.
-- No protocol version is claimed or changed for MCP. Issue #233 owns that
-  compatibility work.
+- MCP currently supports handshake-era revisions only. The `2025-11-25`
+  addition is under validation; the modern stateless lifecycle remains out
+  of scope until `server/discover`, per-request metadata, and error
+  negotiation have independent fixtures.
 
 ## Validation record
 

@@ -28,7 +28,22 @@
           "id": 2,
           "error_code": null,
           "match": {
-            "result.protocolVersion": "2025-06-18"
+            "result.protocolVersion": "2025-11-25"
+          }
+        }
+      ]
+    },
+    {
+      "name": "initialize counters the stateless version with latest handshake version",
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2026-07-28\",\"capabilities\":{},\"clientInfo\":{\"name\":\"conformance\",\"version\":\"0.0.1\"}},\"id\":14}"
+      ],
+      "frames": [
+        {
+          "id": 14,
+          "error_code": null,
+          "match": {
+            "result.protocolVersion": "2025-11-25"
           }
         }
       ]
