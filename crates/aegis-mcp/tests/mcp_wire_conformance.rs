@@ -91,6 +91,8 @@ struct ConformanceCase {
     frames: Vec<ExpectedFrame>,
     #[serde(default)]
     text: Option<ExpectedText>,
+    #[serde(default)]
+    skip_legacy_initialize: bool,
 }
 
 /// Root of the fixture file: prose plus the replayed cases.
@@ -106,7 +108,7 @@ struct FixtureFile {
 /// collect all stdout produced before the server exits. Panics if the
 /// server outlives the deadline.
 fn run_session(requests: &[String]) -> Vec<String> {
-    run_session_in(requests, None, None)
+    run_session_in(requests, None, None, true)
 }
 
 /// Run one server session with the environment a case needs: a working
@@ -116,6 +118,7 @@ fn run_session_in(
     requests: &[String],
     working_dir: Option<&std::path::Path>,
     operator_config: Option<&std::path::Path>,
+    add_legacy_initialize: bool,
 ) -> Vec<String> {
     let mut command = Command::new(mcp_binary());
     command
@@ -132,6 +135,19 @@ fn run_session_in(
 
     {
         let mut stdin = child.stdin.take().expect("stdin piped");
+        // Standalone legacy MCP method fixtures run after a synthetic
+        // initialize so they exercise negotiated handshake-era behavior.
+        // Metadata-bearing fixtures are kept untouched to test modern
+        // validation, including malformed metadata cases.
+        let needs_legacy_initialize = add_legacy_initialize
+            && !requests.iter().any(|request| {
+                request.contains("\"method\":\"initialize\"") || request.contains("\"_meta\"")
+            });
+        if needs_legacy_initialize {
+            stdin
+                .write_all(b"{\"jsonrpc\":\"2.0\",\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-11-25\"},\"id\":-1}\n")
+                .expect("write synthetic legacy initialize");
+        }
         for line in requests {
             stdin
                 .write_all(line.as_bytes())
@@ -156,6 +172,7 @@ fn run_session_in(
     output
         .lines()
         .filter(|line| !line.trim().is_empty())
+        .filter(|line| !line.contains("\"id\":-1"))
         .map(str::to_string)
         .collect()
 }
@@ -280,7 +297,7 @@ fn wire_conformance_cases_replay() {
     );
 
     for case in &cases {
-        let raw_frames = run_session(&case.requests);
+        let raw_frames = run_session_in(&case.requests, None, None, !case.skip_legacy_initialize);
         let mut frames = Vec::new();
         for line in &raw_frames {
             frames.push(serde_json::from_str::<Value>(line).unwrap_or_else(|error| {
@@ -444,7 +461,7 @@ fn scan_payload_in(
     working_dir: Option<&std::path::Path>,
     operator_config: Option<&std::path::Path>,
 ) -> Value {
-    let lines = run_session_in(&[request.to_string()], working_dir, operator_config);
+    let lines = run_session_in(&[request.to_string()], working_dir, operator_config, true);
     assert_eq!(lines.len(), 1, "one response frame: {lines:?}");
     let frame: Value = serde_json::from_str(&lines[0]).expect("frame is JSON");
     assert_eq!(frame["result"]["isError"], false, "{frame}");

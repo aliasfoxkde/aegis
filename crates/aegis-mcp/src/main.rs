@@ -1078,6 +1078,7 @@ where
     R: tokio::io::AsyncBufRead + Unpin,
 {
     let mut line = String::new();
+    let mut legacy_initialized = false;
     loop {
         match read_bounded_line(&mut reader, MAX_FRAME_BYTES, &mut line).await {
             Ok(FrameRead::Line) => {}
@@ -1135,6 +1136,16 @@ where
 
         let is_cancel_notification =
             request.get("method").and_then(Value::as_str) == Some("notifications/cancelled");
+        if request.get("method").and_then(Value::as_str) == Some("initialize")
+            && request
+                .get("params")
+                .and_then(|params| params.get("_meta"))
+                .is_none()
+        {
+            // A legacy initialize selects handshake-era behavior for the
+            // remaining stdio process, as required by the dual-era spec.
+            legacy_initialized = true;
+        }
         let permit = if is_cancel_notification {
             // Cancellation must remain serviceable when the scan slots are
             // saturated; its handler only wakes a waiter and does no scan.
@@ -1168,13 +1179,14 @@ where
         let io = io.clone();
         let cancellations = cancellations.clone();
         let request_id = request.get("id").cloned();
+        let legacy_initialized = legacy_initialized;
         let line = line.trim().to_owned();
         // The worker owns the admission permit. If the client cancels or
         // times out, dropping its JoinHandle detaches this worker, so the
         // permit still bounds blocking work until that work actually ends.
         let work = tokio::spawn(async move {
             let _permit = permit;
-            protocol::handle_request(&io, &line).await
+            protocol::handle_request(&io, &line, legacy_initialized).await
         });
         let handle = tokio::spawn(async move {
             // Notifications carry no id: they get no cancellation handle

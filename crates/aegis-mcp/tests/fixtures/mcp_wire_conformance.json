@@ -276,6 +276,18 @@
       ]
     },
     {
+      "name": "MCP request without handshake or per-request metadata is invalid",
+      "skip_legacy_initialize": true,
+      "requests": [
+        "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{},\"id\":19}"
+      ],
+      "frames": [
+        { "id": 19, "error_code": -32602, "match": {
+          "error.message": "Request is missing required protocol metadata"
+        }}
+      ]
+    },
+    {
       "name": "stateless unsupported version returns a counter-offer error",
       "requests": [
         "{\"jsonrpc\":\"2.0\",\"method\":\"tools/list\",\"params\":{\"_meta\":{\"io.modelcontextprotocol/protocolVersion\":\"2027-01-01\",\"io.modelcontextprotocol/clientInfo\":{\"name\":\"conformance\",\"version\":\"0.0.1\"},\"io.modelcontextprotocol/clientCapabilities\":{}}},\"id\":17}"

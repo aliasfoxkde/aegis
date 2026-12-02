@@ -475,7 +475,11 @@ pub fn register(io: &mut IoHandler, rpc: Arc<AegisRpcImpl>, registry: CancelRegi
 /// Dispatch one stdio request with modern per-request negotiation when its
 /// metadata identifies the stateless protocol. Legacy requests retain the
 /// existing JSON-RPC behavior.
-pub async fn handle_request(io: &IoHandler, line: &str) -> Option<String> {
+pub async fn handle_request(
+    io: &IoHandler,
+    line: &str,
+    legacy_initialized: bool,
+) -> Option<String> {
     let Ok(mut request) = serde_json::from_str::<Value>(line) else {
         return io.handle_request(line).await;
     };
@@ -486,7 +490,25 @@ pub async fn handle_request(io: &IoHandler, line: &str) -> Option<String> {
     let params = request.get("params");
     let meta = params.and_then(|value| value.get("_meta"));
     let Some(metadata) = meta else {
-        return io.handle_request(line).await;
+        let requires_protocol_metadata = matches!(
+            method,
+            "server/discover"
+                | "tools/list"
+                | "tools/call"
+                | "ping"
+                | "prompts/list"
+                | "resources/list"
+                | "resources/templates/list"
+        );
+        if legacy_initialized || !requires_protocol_metadata {
+            return io.handle_request(line).await;
+        }
+        return id.map(|id| {
+            serde_json::json!({
+            "jsonrpc": "2.0", "id": id,
+            "error": { "code": -32602, "message": "Request is missing required protocol metadata" }
+        }).to_string()
+        });
     };
     let Some(version) = metadata
         .get("io.modelcontextprotocol/protocolVersion")
