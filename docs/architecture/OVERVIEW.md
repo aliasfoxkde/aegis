@@ -145,6 +145,17 @@ disabling the layer entirely, and the `anomaly_detectors` field in a
 `-c/--config` profile JSON all select which of the four detectors run.
 Unknown detector names fail loudly with the valid list.
 
+### Structural Repository Checks
+
+File and directory scans also inspect selected repository configuration for
+relationship-aware analysis. The first structural rule parses GitHub Actions
+workflow YAML and reports a `devops` finding when a `pull_request_target` job
+checks out a pull-request head and executes code from that checkout. It is
+reported with `kind: structural` and passes through the existing category,
+severity, baseline, and path-class filters. It is not run for staged or diff
+scans. See [Structural analysis](../guides/STRUCTURAL_ANALYSIS.md)
+for its scope and known limitations.
+
 ### Code Clone Detection
 
 `aegis-core::clone` is a token-based intra-file duplicate detector. Each

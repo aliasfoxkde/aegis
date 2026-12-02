@@ -41,6 +41,7 @@ pub mod risk;
 pub mod sbom;
 pub mod scanner;
 pub mod secret_triage;
+pub mod structure;
 pub mod suppression;
 #[cfg(feature = "tokio")]
 pub mod transport;
