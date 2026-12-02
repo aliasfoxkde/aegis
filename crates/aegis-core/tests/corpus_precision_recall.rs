@@ -477,8 +477,9 @@ fn corpus_evidence_report_is_current() {
     if std::env::var_os("UPDATE_CORPUS_EVIDENCE").is_some() {
         std::fs::write(report_path, report).expect("write generated evidence report");
     } else {
+        let checked_in = EVIDENCE_REPORT.replace("\r\n", "\n");
         assert_eq!(
-            EVIDENCE_REPORT, report,
+            checked_in, report,
             "regenerate with UPDATE_CORPUS_EVIDENCE=1"
         );
     }
