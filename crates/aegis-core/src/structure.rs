@@ -32,7 +32,13 @@ pub fn is_workflow_path(path: &str) -> bool {
         return false;
     };
     let name = &normalized[workflows + ".github/workflows/".len()..];
-    !name.is_empty() && !name.contains('/') && (name.ends_with(".yml") || name.ends_with(".yaml"))
+    let supported_extension = std::path::Path::new(name)
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| {
+            extension.eq_ignore_ascii_case("yml") || extension.eq_ignore_ascii_case("yaml")
+        });
+    !name.is_empty() && !name.contains('/') && supported_extension
 }
 
 /// Analyze one workflow document for untrusted pull-request code execution.
@@ -143,7 +149,7 @@ fn contains_code_execution_command(command: &str) -> bool {
 mod tests {
     use super::*;
 
-    const UNSAFE: &str = r#"
+    const UNSAFE: &str = r"
 name: test
 on:
   pull_request_target:
@@ -155,11 +161,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
       - run: npm install && npm test
-"#;
+";
 
     #[test]
     fn recognizes_only_workflow_paths() {
         assert!(is_workflow_path("repo/.github/workflows/ci.yml"));
+        assert!(is_workflow_path("repo/.github/workflows/CI.YAML"));
         assert!(is_workflow_path("C:\\repo\\.github\\workflows\\ci.yaml"));
         assert!(!is_workflow_path("repo/.github/workflows/nested/ci.yml"));
         assert!(!is_workflow_path("repo/config/ci.yml"));
@@ -185,36 +192,41 @@ jobs:
     #[test]
     fn ignores_event_alone_and_safe_checkout_refs() {
         let event_only = "name: CI\non:\n  pull_request_target:\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n";
-        assert!(analyze_workflow("ci.yml", &event_only).is_empty());
+        assert_eq!(analyze_workflow("ci.yml", event_only), Vec::new());
         let base_ref = UNSAFE.replace(
             "github.event.pull_request.head.sha",
             "github.event.pull_request.base.sha",
         );
-        assert!(analyze_workflow("ci.yml", &base_ref).is_empty());
+        assert_eq!(analyze_workflow("ci.yml", &base_ref), Vec::new());
         for reference in [
             "${{ github.event.pull_request.head.ref }}",
             "${{ github.head_ref }}",
         ] {
             assert!(is_pull_request_head_ref(reference));
         }
-        assert!(analyze_workflow("ci.yml", "on: pull_request_target\n").is_empty());
-        assert!(analyze_workflow(
-            "ci.yml",
-            "on: pull_request_target\njobs:\n  build:\n    runs-on: ubuntu-latest\n"
-        )
-        .is_empty());
+        assert_eq!(
+            analyze_workflow("ci.yml", "on: pull_request_target\n"),
+            Vec::new()
+        );
+        assert_eq!(
+            analyze_workflow(
+                "ci.yml",
+                "on: pull_request_target\njobs:\n  build:\n    runs-on: ubuntu-latest\n"
+            ),
+            Vec::new()
+        );
     }
 
     #[test]
     fn ignores_non_executable_steps_after_untrusted_checkout() {
         let workflow = UNSAFE.replace("npm install && npm test", "echo inspected");
-        assert!(analyze_workflow("ci.yml", &workflow).is_empty());
+        assert_eq!(analyze_workflow("ci.yml", &workflow), Vec::new());
     }
 
     #[test]
     fn ignores_invalid_yaml() {
-        assert!(analyze_workflow("ci.yml", "on: [broken").is_empty());
-        assert!(analyze_workflow("ci.yml", "[]").is_empty());
-        assert!(analyze_workflow("ci.yml", "jobs: {}\n").is_empty());
+        assert_eq!(analyze_workflow("ci.yml", "on: [broken"), Vec::new());
+        assert_eq!(analyze_workflow("ci.yml", "[]"), Vec::new());
+        assert_eq!(analyze_workflow("ci.yml", "jobs: {}\n"), Vec::new());
     }
 }
