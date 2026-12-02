@@ -17,7 +17,7 @@ Comprehensive security scanning tool for DevOps, CI/CD pipelines, and AI systems
 
 ## Patterns
 
-- [Detection Patterns](patterns/README.md) - Index of 677 patterns across 35 categories
+- [Detection Patterns](patterns/README.md) - Index of 676 patterns across 35 categories
 - [Category pages](patterns/categories/) - Per-category detail: regex, scoping, and verified examples for every pattern
 - [Pattern Specification](PATTERNS.md) - How patterns work
 - [Adding Patterns](guides/ADDING_PATTERNS.md) - Contribute new patterns

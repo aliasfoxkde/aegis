@@ -48,8 +48,8 @@ approval is required.
 |---|---|---|---|
 | 1 | Workflow dispatch input safety | Complete: PR #235, merge `85adb55` | Release tag and fuzz duration are environment data, validated, regression-tested, and passed actionlint plus required CI on all three OSes. |
 | 2 | Audit and plan freshness | Complete: PR #235, merge `85adb55` | Resolved actionlint/fast-check work is closed; historical Phase 18 is closed; coverage claims match CI scripts. |
-| 3 | Per-rule corpus evidence (#231) | Implemented in [PR #238](https://github.com/aliasfoxkde/aegis/pull/238); hosted CI pending | Generated 677-rule report includes liveness-example presence, positive/negative fixture counts, TP/FP and precision sample status, explicit exemptions/unknowns, and AI-category co-fires; corpus test rejects stale output. Targeted corpus tests and Clippy pass locally. |
-| 4 | DevOps/Kubernetes candidate validation (#232) | Open | Each candidate has reviewed duplicates, parser fit, positive and negative fixtures, remediation, severity rationale, and false-positive evidence before any new detector ships. |
+| 3 | Per-rule corpus evidence (#231) | Complete: [PR #238](https://github.com/aliasfoxkde/aegis/pull/238), merge `c0725d1` | Generated report covers all 677 enabled rules with liveness-example presence, distinct positive/negative fixture counts, TP/FP and precision sample status, explicit exemptions/unknowns, and AI-category co-fires. Freshness and corpus gates passed on Linux, macOS, and Windows; strict Clippy, coverage, CodeQL, security scans, and link checks passed. |
+| 4 | DevOps/Kubernetes candidate validation (#232) | In progress: host namespace corrections and removal of an unsound capability-drop rule in the current branch | `hostnetwork`/`hostpid` matched `securityContext` instead of their PodSpec fields, so valid manifests were missed. Corrected field-level matches are limited to `.yaml`/`.yml`, reference the Kubernetes Pod Security Standards, and have vulnerable and negative fixtures. High severity reflects node network/process namespace sharing and the standard's hardening baseline. `k8s-missing-capability-drop` matched every `securityContext` and could not prove the absence of a nested `capabilities.drop` field; it is removed and pinned as a regression until structural YAML analysis is available. Workflow permissions, expression flows, and other IaC candidates remain open pending evidence. |
 | 5 | MCP compatibility (#233) | Open | Publish tested protocol matrix; validate the legacy handshake behavior; separately design and fixture-test 2026 stateless lifecycle before claiming support. |
 | 6 | Ruleset and coverage integration | Squash-only merge methods enforced; coverage report verification open in [#236](https://github.com/aliasfoxkde/aegis/issues/236) | Repo settings and active ruleset allow squash only. Determine whether native GitHub coverage evaluates; preserve the required CI 97%/90% floors. |
 | 7 | Cross-surface acceptance testing | Deferred | Adopt Gherkin only if a concrete CLI/MCP/daemon scenario is materially clearer and maintainable as executable acceptance coverage. |
@@ -63,8 +63,9 @@ approval is required.
 - `workflow_dispatch` access is restricted to repository collaborators with
   appropriate permissions, which lowers exposure but does not make unsafe
   shell interpolation acceptable.
-- No detector scope or severity was changed. Issues #231 and #232 require
-  corpus evidence before pattern additions.
+- No new detector categories were added. Phase 4 corrects the scope of the
+  existing host namespace rules and pins the behavior with realistic fixtures;
+  further candidates remain gated on duplicate review and corpus evidence.
 - The active ruleset requires zero approving reviews. It still protects main
   with required PRs, linear history, no bypass actors, and 22 status checks.
 - No protocol version is claimed or changed for MCP. Issue #233 owns that

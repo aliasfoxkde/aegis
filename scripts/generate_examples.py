@@ -74,6 +74,8 @@ OVERRIDES: dict[str, str] = {
     # mixed-quote output.
     "hardcoded-credential": "username = 'CiXXMh-p8Fj4X'",
     "password-field": "password : 'j4zRQT'",
+    "hostnetwork": "hostNetwork: true",
+    "hostpid": "hostPID: true",
 }
 
 

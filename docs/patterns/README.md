@@ -1,6 +1,6 @@
 # Detection Patterns
 
-Aegis ships **677 detection patterns** across **35 categories**.
+Aegis ships **676 detection patterns** across **35 categories**.
 Every pattern is compiled into every Aegis surface (CLI, MCP server,
 daemon, WASM) from the source in `crates/aegis-patterns/src/`.
 
@@ -41,7 +41,7 @@ example enforced by the liveness test (`pattern_liveness.rs` in CI).
 |----------|----------|
 | critical | 68 |
 | high | 145 |
-| medium | 188 |
+| medium | 187 |
 | low | 269 |
 
 ## Categories
@@ -69,7 +69,7 @@ example enforced by the liveness test (`pattern_liveness.rs` in CI).
 | [graphql](./categories/graphql.md) | 4 | GraphQL API security and usage |
 | [healthcare](./categories/healthcare.md) | 17 | Clinical data and HIPAA-adjacent rules |
 | [infrastructure](./categories/infrastructure.md) | 55 | Infrastructure as code security |
-| [kubernetes](./categories/kubernetes.md) | 11 | Kubernetes manifest hardening |
+| [kubernetes](./categories/kubernetes.md) | 10 | Kubernetes manifest hardening |
 | [llm-guardrails](./categories/llm-guardrails.md) | 25 | Prompt-injection and LLM guardrail checks |
 | [metadata](./categories/metadata.md) | 4 | Metadata and editor configuration leaks |
 | [performance](./categories/performance.md) | 20 | Performance anti-patterns |
