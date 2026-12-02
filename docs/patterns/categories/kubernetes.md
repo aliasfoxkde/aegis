@@ -2,7 +2,7 @@
 
 Kubernetes manifest hardening
 
-**11 patterns** in this category. Return to the
+**12 patterns** in this category. Return to the
 [pattern index](../README.md) for the other categories and scoring
 reference.
 
@@ -17,6 +17,7 @@ reference.
 | [`k8s-hostpath-volume`](#k8s-hostpath-volume) | high | high | Pod mounts a path from the node filesystem; avoid hostPath unless node access is required |
 | [`k8s-no-network-policy`](#k8s-no-network-policy) | medium | high | No network policy defined for namespace |
 | [`k8s-run-as-non-root`](#k8s-run-as-non-root) | high | high | Manifest explicitly sets runAsNonRoot: false (container runs as root) |
+| [`k8s-seccomp-unconfined`](#k8s-seccomp-unconfined) | high | high | Pod or container explicitly disables seccomp syscall filtering with Unconfined |
 | [`kubernetes-latest-tag`](#kubernetes-latest-tag) | medium | high | Container image uses latest tag |
 | [`kubernetes-privileged-container`](#kubernetes-privileged-container) | critical | high | Container runs in privileged mode |
 | [`no-resource-limits`](#no-resource-limits) | medium | high | Container has no resource limits defined |
@@ -208,6 +209,36 @@ runAsNonRoot:\s*false
 
 ```text
 runAsNonRoot: false
+```
+
+### k8s-seccomp-unconfined
+
+Pod or container explicitly disables seccomp syscall filtering with Unconfined
+
+| Field | Value |
+|-------|-------|
+| Severity | `high` |
+| Confidence | `high` |
+| Scope | `file content` |
+| Applies to | `.yaml`, `.yml` |
+| Binary files | skipped |
+| Tags | `kubernetes`, `security`, `seccomp` |
+
+**Match pattern** (Rust `regex` syntax):
+
+```regex
+(?m)^\s*seccompProfile:\s*(?:#.*)?(?:\n\s*type:\s*Unconfined\b|\{\s*type:\s*Unconfined\b)
+```
+
+**Reference**: <https://kubernetes.io/docs/concepts/security/pod-security-standards/#seccomp>
+
+**Input that fires** (verified by the liveness test; long
+token-shaped runs are elided here — the exact input is compiled into
+`crates/aegis-patterns/src/examples.rs`):
+
+```text
+seccompP…le:
+  type: Unconfined
 ```
 
 ### kubernetes-latest-tag

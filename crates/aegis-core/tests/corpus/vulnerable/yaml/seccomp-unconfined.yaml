@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod # aegis:expect kubernetes-pod
+metadata:
+  name: syscall-unconfined
+spec:
+  securityContext: # aegis:expect container-security-context
+    seccompProfile: # aegis:expect k8s-seccomp-unconfined
+      type: Unconfined
+  containers:
+    - name: app
+      image: registry.example.com/app:1.0.0
