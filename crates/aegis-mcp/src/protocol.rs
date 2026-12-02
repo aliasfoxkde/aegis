@@ -408,7 +408,7 @@ pub fn register(io: &mut IoHandler, rpc: Arc<AegisRpcImpl>, registry: CancelRegi
                     "Aegis security scanner. {} Scan paths must stay under the server's working directory; anything else is rejected as a sandbox violation.",
                     server_description()
                 ),
-                "ttlMs": 300000,
+                "ttlMs": 300_000,
                 "cacheScope": "public"
             }))
         })
