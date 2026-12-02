@@ -1008,7 +1008,7 @@ async fn serve() -> anyhow::Result<()> {
     // stdout is the JSON-RPC transport; startup diagnostics must not corrupt
     // the protocol stream consumed by MCP clients.
     eprintln!(
-        "Aegis MCP Server {} starting (protocol versions: {})",
+        "Aegis MCP Server {} starting (handshake protocol versions: {})",
         env!("CARGO_PKG_VERSION"),
         protocol::SUPPORTED_PROTOCOL_VERSIONS.join(", ")
     );
@@ -1260,7 +1260,7 @@ fn timeout_frame(request_id: &Value, timeout: &str) -> String {
 
 /// Deliver frames to the writer as request tasks complete, in completion
 /// order — the same behaviour as the reference MCP server SDK. Clients
-/// correlate responses by request id, and the 2025-06-18 stdio transport
+/// correlate responses by request id, and the 2025-11-25 stdio transport
 /// imposes no ordering requirement, so a slow scan never delays an
 /// in-flight `ping`.
 async fn write_frames<W>(

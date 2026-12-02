@@ -6,10 +6,11 @@
 //! that: the `initialize` handshake, `notifications/initialized`,
 //! `tools/list` discovery, `tools/call` dispatch, and `ping`.
 //!
-//! Version negotiation follows the MCP revision of 2025-06-18: the server
-//! echoes a client-requested protocol version it supports, otherwise it
-//! answers with its own latest supported version and lets the client
-//! decide whether that is compatible.
+//! Version negotiation supports the handshake-era MCP revisions through
+//! 2025-11-25: the server echoes a client-requested version it supports,
+//! otherwise it answers with its latest supported handshake version and
+//! lets the client decide whether that is compatible. The stateless
+//! 2026-07-28 lifecycle is not implemented by this server.
 //!
 //! Tool failures are reported inside the `tools/call` result with
 //! `isError: true` (sandbox rejections, unreadable files, unknown tools),
@@ -24,11 +25,12 @@ use serde_json::json;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-/// Protocol versions this server can speak, newest last.
-pub const SUPPORTED_PROTOCOL_VERSIONS: [&str; 3] = ["2024-11-05", "2025-03-26", "2025-06-18"];
+/// Handshake-era protocol versions this server can speak, newest last.
+pub const SUPPORTED_PROTOCOL_VERSIONS: [&str; 4] =
+    ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"];
 
-/// The version answered when the client requests nothing we support.
-pub const LATEST_PROTOCOL_VERSION: &str = "2025-06-18";
+/// The handshake version answered when the client requests nothing we support.
+pub const LATEST_PROTOCOL_VERSION: &str = "2025-11-25";
 
 /// Per-request wall-clock guard, in milliseconds, applied when the client
 /// does not configure one. Chosen below any plausible hang threshold yet

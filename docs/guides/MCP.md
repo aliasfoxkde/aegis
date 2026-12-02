@@ -6,16 +6,25 @@ tools and scripts.
 **Protocol surface (since 0.6.3):** the server speaks the Model Context
 Protocol lifecycle and discovery methods — `initialize`,
 `notifications/initialized`, `tools/list`, `tools/call`, and `ping` —
-across protocol revisions `2024-11-05`, `2025-03-26`, and `2025-06-18`
-(the client-requested version is echoed when supported, otherwise the
-server answers with `2025-06-18`). Only the `tools` capability is
-advertised: `resources/list`, `resources/templates/list`, and
+across handshake-era protocol revisions `2024-11-05`, `2025-03-26`,
+`2025-06-18`, and `2025-11-25` (the client-requested version is echoed
+when supported, otherwise the server answers with `2025-11-25`). The
+stateless `2026-07-28` lifecycle is not supported. Only the `tools`
+capability is advertised: `resources/list`, `resources/templates/list`, and
 `prompts/list` answer with empty lists so clients that probe them do
 not misreport the server as broken; everything else unadvertised
 stays `-32601 Method not found`. The seven scanning tools are
 also reachable directly through their original custom JSON-RPC method
 names, with positional parameters (documented below); both surfaces
 dispatch to the same implementations.
+
+| Protocol revision | Lifecycle | Aegis status |
+| --- | --- | --- |
+| `2024-11-05` | `initialize` handshake | Supported |
+| `2025-03-26` | `initialize` handshake | Supported |
+| `2025-06-18` | `initialize` handshake | Supported |
+| `2025-11-25` | `initialize` handshake | Supported |
+| `2026-07-28` | Stateless, per-request metadata | Not supported |
 
 Wire behaviour is pinned by a conformance suite
 (`crates/aegis-mcp/tests/fixtures/mcp_wire_conformance.json`, replayed
@@ -32,7 +41,7 @@ use `scan_file`/`scan_dir` for anything on disk.
 processed concurrently and responses are written as each task
 completes — the same delivery model as the reference MCP server SDK,
 so a long directory scan never delays a `ping` (clients match
-responses by request id; the 2025-06-18 stdio transport imposes no
+responses by request id; the 2025-11-25 stdio transport imposes no
 ordering requirement). The server admits at most 32 concurrent request
 handlers and bounds its response queue; excess requests receive JSON-RPC
 `-32001` and can be retried. Clients may cancel an in-flight request with
@@ -182,7 +191,7 @@ directory: a path that escapes it is rejected.
 The standard MCP flow, one JSON-RPC frame per line:
 
 ```json
-{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-client","version":"1.0"}},"id":1}
+{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"my-client","version":"1.0"}},"id":1}
 {"jsonrpc":"2.0","method":"notifications/initialized"}
 {"jsonrpc":"2.0","method":"tools/list","params":{},"id":2}
 {"jsonrpc":"2.0","method":"tools/call","params":{"name":"scan_string","arguments":{"content":"TOKEN = \"...\"","source":"clip"}},"id":3}
