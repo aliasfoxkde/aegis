@@ -14,6 +14,8 @@ contract is informational; they are excluded from corpus precision stats.
 
 Registry: 677 enabled rules; corpus: 5 vulnerable, 3 clean, and 8 negative fixtures.
 
+Evidence reach: 17 rules have at least one positive fixture; 8 have a negative pin. Of 213 high/critical rules, 7 meet the minimum sample for per-rule precision and 202 lack a positive fixture.
+
 
 | Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|

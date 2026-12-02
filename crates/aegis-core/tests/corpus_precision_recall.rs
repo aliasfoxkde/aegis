@@ -561,6 +561,31 @@ contract is informational; they are excluded from corpus precision stats.\n\n",
         clean_files.len(),
         negative_files.len(),
     );
+    let high_critical: Vec<_> = enabled
+        .iter()
+        .filter(|pattern| matches!(pattern.severity.as_str(), "high" | "critical"))
+        .collect();
+    let high_critical_measured = high_critical
+        .iter()
+        .filter(|pattern| {
+            stats
+                .get(&pattern.name)
+                .is_some_and(|stat| stat.observations() >= PER_RULE_MIN_OBSERVATIONS)
+        })
+        .count();
+    let high_critical_without_positive = high_critical
+        .iter()
+        .filter(|pattern| !positive_fixture_counts.contains_key(&pattern.name))
+        .count();
+    let _ = writeln!(
+        report,
+        "Evidence reach: {} rules have at least one positive fixture; {} have a negative pin. Of {} high/critical rules, {} meet the minimum sample for per-rule precision and {} lack a positive fixture.\n",
+        positive_fixture_counts.len(),
+        negative_counts.len(),
+        high_critical.len(),
+        high_critical_measured,
+        high_critical_without_positive,
+    );
     report.push_str(
         "\n| Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |\n\
 |---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|\n",

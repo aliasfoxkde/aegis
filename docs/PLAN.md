@@ -14,7 +14,7 @@ and quality phases. Status is updated as phases land.
 | Patterns | 677 across 35 categories, per-extension dispatch, entropy + exclude gates; five false-positive-prone rules regex-corrected in the Phase 11 audit, each pinned by a negative-corpus regression fixture (Phase 12) |
 | Engine | Suppression directives (line/range/file/reason), baseline filtering (baseline artifact excluded from rescans), `.aegisignore`, custom user patterns (`.aegis.yml`), `--staged` pre-commit mode, persisted pattern state (`enable`/`disable` → `pattern-state.json`), `ScanOptions::workers` sizes the actual scan pool; path classes (`--classify-path`), inline `aegis:synthetic` annotations, and secret-triage verdicts (all three shipped in #185) |
 | Rule liveness | Every shipped rule has a provably firing example; `crates/aegis-core/tests/pattern_liveness.rs` runs in CI |
-| Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1012 on Linux/macOS and 981 on Windows; #222 CI validates these values), `--locked` everywhere, multi-OS test matrix, native coverage floor 97.0% and patch floor 90%, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, and the non-mutating `scripts/check-fast.sh` (all implemented in PR #226). |
+| Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1013 on Linux/macOS and 982 on Windows; #238 CI validates these values), `--locked` everywhere, multi-OS test matrix, native coverage floor 97.0% and patch floor 90%, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, and the non-mutating `scripts/check-fast.sh` (all implemented in PR #226). |
 | Surfaces | CLI (human/json/sarif; `-c/--config` presets and profile files), MCP server (full MCP lifecycle discovery plus the custom JSON-RPC method set; handshake support through `2025-06-18`, with newer protocol compatibility tracked in the 2026-12-01 audit), Unix-socket daemon, wasm build, 5-platform release tarballs, verified container image, k8s scan CronJob; both wire surfaces pinned by conformance fixture suites (Phase 15) with 10 MiB frame caps |
 | Release | v0.6.6 published 2026-11-24; **GitForge-first** — the `.gitforce.yml` pipeline builds assets and `scripts/release/publish.sh` mirrors them to GitHub; the GitHub workflow-dispatch path uses the same scripts. The end-to-end GitForge release receipt for v0.6.5 remains available at [progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md](progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md); it is historical evidence for that release, not a fresh v0.6.6 verification. |
 | Known defects | See the [2026-12-01 implementation follow-up](audits/2026-12-01-implementation-followup.md) for active phases and current evidence. Workflow input hardening and merge-policy alignment landed in PR #235; the per-rule corpus evidence report is in PR #238; detector validation, MCP compatibility, and native coverage reporting remain tracked follow-ups. The older audits are historical; verify status against source and CI before acting. Main self-scan passed on 2026-11-30. |
@@ -776,9 +776,9 @@ is a straight weighted sum (`aegis-core::risk`).
 
   | Platform | Tests | Test binaries |
   | --- | --- | --- |
-  | Linux | 1012 | 31 |
-  | macOS | 1012 | 31 |
-  | Windows | 981 | 31 |
+  | Linux | 1013 | 31 |
+  | macOS | 1013 | 31 |
+  | Windows | 982 | 31 |
 
   `scripts/check-test-count.py` re-measures the count from each lane's
   own test log and fails when this table no longer matches, so the
