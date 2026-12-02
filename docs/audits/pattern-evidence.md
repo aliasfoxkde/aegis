@@ -15,685 +15,685 @@ contract is informational; they are excluded from corpus precision stats.
 Registry: 677 enabled rules; corpus: 5 vulnerable, 3 clean, and 8 negative fixtures.
 
 
-| Rule | Category | Severity | Confidence | Liveness | Positive labels | Negative pins | TP | FP | Precision | Evidence status |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|---|
-| `secrets-aws-access-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-aws-secret-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-github-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gitlab-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-slack-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-stripe-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-stripe-publishable-key` | `secrets` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-sendgrid-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-twilio-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ssh-private-key` | `secrets` | critical | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `pgp-private-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `jwt-token` | `secrets` | high | medium | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `google-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `google-oauth-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `azure-api-key` | `secrets` | high | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `mailchimp-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `twitter-api-key` | `secrets` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `discord-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dropbox-api-key` | `secrets` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `heroku-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `npm-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `private-key-encrypted` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hardcoded-password` | `secrets` | high | medium | yes | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
-| `hardcoded-username` | `secrets` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `database-connection-string` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `connection-string-with-password` | `secrets` | critical | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `api-key-in-url` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `bearer-token` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `basic-auth-credentials` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `facebook-access-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `firebase-api-key` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `openai-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `anthropic-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `huggingface-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rsa-private-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ec-private-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `github-ssh-key` | `secrets` | critical | high | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `generic-api-key` | `secrets` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `generic-secret` | `secrets` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `github-oauth-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `env-credential-assignment` | `secrets` | high | medium | yes | 0 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
-| `console-log` | `code-quality` | low | high | yes | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
-| `todo-comment` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `debugger-statement` | `code-quality` | medium | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `print-statement` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `excess-line-length` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `commented-code` | `code-quality` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `magic-number` | `code-quality` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `empty-catch-block` | `code-quality` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nested-callbacks` | `code-quality` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hardcoded-date` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `var-declaration` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `code-quality-eval-usage` | `code-quality` | high | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `with-statement` | `code-quality` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `double-negation` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `loose-equality` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ci-bypass` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hardcoded-ip` | `devops` | medium | medium | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `debug-endpoint` | `devops` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `docker-socket` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubeconfig-reference` | `devops` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `env-file-in-git` | `devops` | high | high | yes | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-state` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ansible-vault` | `devops` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ci-secret-hardcoded` | `devops` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerignore-missing` | `devops` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `privileged-container` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `root-user` | `devops` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-in-dockerfile` | `devops` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `exposed-port` | `devops` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `latest-tag` | `devops` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-generated-marker` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-template-marker` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `openai-format` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-placeholder` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `chatgpt-conversation` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-generated-comment` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `very-long-line` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `generic-variable-names` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-repetitive-structure` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `markdown-code-fence` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-overexplanation` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `import-bulk` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `function-comment-every` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `semicolon-everywhere` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `try-catch-bulk` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-header-comment` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `todo-still-present` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `console-log-debug` | `ai-detection` | low | low | yes | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
-| `response-format-json` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `function-name-verbose` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-detection-empty-catch-block` | `ai-detection` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `superfluous-type-annotation` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-assistant-prelude` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-formulaic-verb` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-marketing-slop` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-hedge-boilerplate` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-formulaic-academic` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-emoji-header` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hallucinated-deprecated-endpoint` | `ai-detection` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `placeholder-credential-assignment` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `placeholder-env-var` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `placeholder-import` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `stub-implementation-marker` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `slop-em-dash` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | — | exempt: informational severity |
-| `slop-typographic-quote` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | — | exempt: informational severity |
-| `slop-ellipsis-character` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | — | exempt: informational severity |
-| `slop-ai-attribution` | `ai-slop` | info | medium | yes | 0 | 0 | 0 | 0 | — | exempt: informational severity |
-| `slop-sycophancy` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | — | exempt: informational severity |
-| `slop-prose-lexicon` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | — | exempt: informational severity |
-| `slop-hype-lexicon` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | — | exempt: informational severity |
-| `weak-ssl` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hardcoded-encryption-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `insecure-random` | `security-hardening` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sql-query` | `security-hardening` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `security-hardening-command-injection` | `security-hardening` | critical | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `security-hardening-path-traversal` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `xss-vulnerability` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `insecure-cookie` | `security-hardening` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hardcoded-iv` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `jwt-secret-hardcoded` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `private-key-exposed` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `password-in-url` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `bearer-token-url` | `security-hardening` | medium | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `basic-auth-url` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `security-hardening-aws-access-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aws-secret-key` | `security-hardening` | critical | high | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `github-token` | `security-hardening` | critical | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `slack-token` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `stripe-api-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sendgrid-api-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `twilio-api-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `mailgun-api-key` | `security-hardening` | critical | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `security-hardening-xml-external-entity` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `deserialization-vulnerability` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `eval-usage` | `security-hardening` | high | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `setuid-root` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `world-writable` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sensitive-file-access` | `security-hardening` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ldap-injection` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `xpath-injection` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ssti-template` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-alt-text` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `empty-button` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-lang-attribute` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `empty-link-text` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-form-label` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-title` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-meta-viewport` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `font-size-below-12px` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-skip-link` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-main-landmark` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `invalid-heading-level` | `accessibility` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `autocomplete-missing` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-focus-indicator` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-table-headers` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `video-missing-captions` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `audio-missing-transcript` | `accessibility` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `iframe-missing-title` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `marquee-element` | `accessibility` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `blinking-content` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aria-role-invalid` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aria-live-off` | `accessibility` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `positive-tabindex` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `click-without-keyboard` | `accessibility` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `autoplay-media` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `empty-label` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `accesskey-usage` | `accessibility` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `target-blank-unlabeled` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `single-character-heading` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `reflected-xss` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sql-injection` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cors-misconfiguration` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `stored-xss` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dom-xss` | `web-security` | high | high | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `xss-via-url` | `web-security` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `csrf-missing-token` | `web-security` | medium | medium | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `csrf-token-header` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `command-injection` | `web-security` | critical | high | yes | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
-| `path-traversal` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `directory-traversal` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ssrf` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ssrf-localhost` | `web-security` | medium | medium | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `missing-security-headers` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hsts-missing` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `x-frame-options` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `x-content-type-options` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `content-security-policy` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hardcoded-credential` | `web-security` | critical | high | yes | 0 | 0 | 6 | 0 | 1.000 | measured; see CI floors |
-| `weak-password-hash` | `web-security` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `jwt-none-algorithm` | `web-security` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `session-fixation` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `xxe` | `web-security` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `xml-external-entity` | `web-security` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `insecure-deserialization` | `web-security` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `unrestricted-file-upload` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `executable-file-upload` | `web-security` | critical | high | yes | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `open-redirect` | `web-security` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `redirect-to-relative` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `debug-mode` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `stack-trace-exposure` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `server-version` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rate-limit-missing` | `web-security` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `api-key-exposure` | `web-security` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-authentication` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `graphql-introspection` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `graphql-batch-limit` | `web-security` | medium | high | yes | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ssn` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ssn-no-dashes` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `itin` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ein` | `pii` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `email-address` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `phone-number` | `pii` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `international-phone` | `pii` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `credit-card-visa` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `credit-card-mastercard` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `credit-card-amex` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `credit-card-discover` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `credit-card-number-generic` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cvv` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `bank-routing-number` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `iban` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `bitcoin-address` | `pii` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aws-access-key` | `pii` | critical | high | yes | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
-| `full-name` | `pii` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `date-of-birth` | `pii` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `passport-number` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `drivers-license` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `national-id` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `military-id` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `street-address` | `pii` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `zip-code` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `uk-national-insurance` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `canadian-sin` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `australian-tfn` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `indian-aadhaar` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `medical-record-number` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `health-insurance-number` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `prescription-number` | `pii` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `username-field` | `pii` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `password-field` | `pii` | high | high | yes | 0 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
-| `api-key-field` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gdpr-personal-data` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `data-processing` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `consent-record` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `right-to-erasure` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloud-native-kubernetes-secret` | `cloud-native` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-exposed` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `istio-virtualservice` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `istio-destinationrule` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `istio-peer-authentication` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `linkerd-service-profile` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aws-lambda-function` | `cloud-native` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aws-sam-template` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `azure-functions` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `google-cloud-function` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `container-liveness-probe` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `container-readiness-probe` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `container-resources` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `container-security-context` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pod-security-policy` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `container-privileged` | `cloud-native` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `container-capabilities` | `cloud-native` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloud-native-kubernetes-service` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-endpoints` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `consul-service` | `cloud-native` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `etcd-service` | `cloud-native` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `api-gateway` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `circuit-breaker` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `retry-policy` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `timeout-configuration` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `prometheus-metrics` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `grafana-dashboard` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `jaeger-tracing` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `fluentd-config` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `elasticsearch-config` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aws-ecs-task` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aws-eks-cluster` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `azure-aks-cluster` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gcp-gke-cluster` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `network-policy-ingress` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `network-policy-egress` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `helm-release` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `helm-repo` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sync-in-async` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `n-plus-one-query` | `performance` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `string-concatenation-loop` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `box-inside-loop` | `performance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-database-index` | `performance` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `select-star` | `performance` | low | high | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `missing-limit` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `no-cache-headers` | `performance` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `unsized-image` | `performance` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `document-write` | `performance` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `synchronous-xmlhttprequest` | `performance` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `inner-html-assignment` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `force-reflow` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gzip-not-enabled` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `expensive-computation-loop` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `regex-in-loop` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `no-connection-pool` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `event-listener-leak` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `global-variable` | `performance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `console-log-production` | `performance` | low | high | yes | 0 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
-| `unknown-npm-package` | `supply-chain` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `package-json` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `npm-shrinkwrap` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `yarn-lockfile` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pnpm-lockfile` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `go-mod` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `go-sum` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `go-replace-directive` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `requirements-txt` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pipfile` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pipfile-lock` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pyproject-toml` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `poetry-lock` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `setup-py` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cargo-toml` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cargo-lock` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pom-xml` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gradle-build` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gradle-lockfile` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `maven-wrapper` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gradle-wrapper` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nuget-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `packages-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dotnet-csproj` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `github-advisory` | `supply-chain` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `npm-audit` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `safety-db` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cargo-audit` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sbom-spdx` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sbom-cyclonedx` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-base-image` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `helm-chart-dependency` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `github-actions-workflow` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dependabot-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `renovate-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-resource` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-variable` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-output` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-backend` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-sensitive-variable` | `infrastructure` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-provider-aws` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-provider-azure` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-provider-gcp` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-module` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-data-source` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-locals` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-dynamic-block` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-for-each` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-count` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-deployment` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-service` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-configmap` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-secret` | `infrastructure` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-ingress` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-pod` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-statefulset` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-daemonset` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-job` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-cronjob` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-persistentvolume` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-namespace` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-serviceaccount` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-role` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-clusterrole` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-networkpolicy` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-resource-quota` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-limitrange` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-hpa` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-pdb` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-priorityclass` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-from` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-run` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-cmd` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-expose` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-env` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-add` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-copy` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-workdir` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-volume` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-user` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-healthcheck` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-resources` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-parameters` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-mappings` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-outputs` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-conditions` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-template-format-version` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `helm-chart` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `helm-values` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `helm-templates` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gdpr-reference` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gdpr-article-17` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gdpr-article-25` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gdpr-article-32` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hipaa-reference` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hipaa-phi` | `compliance` | high | high | yes | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hipaa-safeguards` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `soc2-reference` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `soc2-trust-criteria` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pci-dss` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pci-cardholder-data` | `compliance` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `iso-27001` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `iso-27002` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nist-framework` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nist-800-53` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nist-800-190` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sox-compliance` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `fedramp` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ccpa-reference` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ccpa-consumer-rights` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `lgpd` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `popia` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pipl` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hitrust` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cobit` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `coso` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `glba` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ferpa` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `coppa` | `compliance` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `iso-9001` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pa-dss` | `compliance` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `data-residency` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `data-retention` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-weak-password-hash` | `cryptography` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-weak-hmac` | `cryptography` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-ecb-mode` | `cryptography` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-legacy-cipher` | `cryptography` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-low-pbkdf2-iterations` | `cryptography` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-insecure-rsa-padding` | `cryptography` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-predictable-key-material` | `cryptography` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-zero-iv-or-nonce` | `cryptography` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-hardcoded-salt` | `cryptography` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `crypto-timing-unsafe-compare` | `cryptography` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `k8s-allow-privilege-escalation` | `kubernetes` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `k8s-empty-dir-memory-backed` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hostnetwork` | `kubernetes` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hostpid` | `kubernetes` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-latest-tag` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `k8s-missing-capability-drop` | `kubernetes` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `k8s-no-network-policy` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `no-resource-limits` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `kubernetes-privileged-container` | `kubernetes` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `k8s-run-as-non-root` | `kubernetes` | high | high | yes | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `secrets-in-manifest` | `kubernetes` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-cap-add-all` | `container` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-exposed-socket` | `container` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-privileged-mode` | `container` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dockerfile-running-as-root` | `container` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `merge-conflict` | `git-hygiene` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-commit-signoff` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-commit-verify` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gitignore-entry` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gitattributes-entry` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gitmodules-entry` | `git-hygiene` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `commit-message-conventional` | `git-hygiene` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `branch-naming-feature` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `branch-naming-bugfix` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `branch-naming-hotfix` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `branch-naming-release` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `commit-sha-reference` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `merge-commit` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `tag-reference` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-hygiene-github-actions-workflow` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-hygiene-dependabot-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-hygiene-renovate-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `commitizen-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `semantic-release-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-flow-model` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `github-issue-reference` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-hooks-husky` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pre-commit-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-worktree` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-stash` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-lfs` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `force-push-detected` | `git-hygiene` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `commit-ampersand` | `git-hygiene` | low | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-ops-force-push-detected` | `git-ops` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-credential-leak` | `git-ops` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `protected-branch-delete` | `git-ops` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `prompt-injection` | `ai-safety` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `system-prompt-leak` | `ai-safety` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `unsafe-model-output` | `ai-safety` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hallucination-risk` | `ai-safety` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `bias-in-training` | `ai-safety` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `reward-hacking-risk` | `ai-safety` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `mesa-optimization` | `ai-safety` | high | low | yes | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `model-card-missing` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-bias-report` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `model-version-tracking` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `evaluation-benchmark` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `adversarial-testing` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `interpretability-tool` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `attention-visualization` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `training-data-audit` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `consent-for-training` | `ai-safety` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `data-augmentation` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `noise-injection` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `human-in-the-loop` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `human-approval-required` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rlhf-reference` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rlhf-reward-model` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `constitutional-ai` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ai-incident-response` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `model-rollback` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `harmful-content-marker` | `llm-guardrails` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pii-leak-risk` | `llm-guardrails` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `llm-guardrails-prompt-injection` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `system-prompt-override` | `llm-guardrails` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `role-play-override` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `profanity-detected` | `llm-guardrails` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hate-speech-marker` | `llm-guardrails` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `violence-glorification` | `llm-guardrails` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `data-exfiltration-attempt` | `llm-guardrails` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sql-injection-request` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `code-injection-request` | `llm-guardrails` | high | high | yes | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `jailbreak-attempt` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hypothetical-malware` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `medical-advice-request` | `llm-guardrails` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `legal-advice-request` | `llm-guardrails` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `financial-advice-request` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `toxicity-marker` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `self-harm-content` | `llm-guardrails` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `privacy-breach-request` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `bias-detection` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `output-filtering-enabled` | `llm-guardrails` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `token-limit-warning` | `llm-guardrails` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pii-output-marker` | `llm-guardrails` | high | high | yes | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `copyright-material` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `trademark-reference` | `llm-guardrails` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `precommit-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pr-review-marker` | `shift-left` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `shift-left-github-actions-workflow` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `gitlab-ci-pipeline` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `jenkinsfile` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `azure-pipeline` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `circleci-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `travis-yml` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `drone-ci` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `codecov-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `sonarqube-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `snyk-config` | `shift-left` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `shift-left-dependabot-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `unit-test-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `integration-test-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `security-test-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `terraform-validate` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `checkov-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `trivy-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `grype-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `api-key-in-query-param` | `api-integration` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `bearer-token-logged` | `api-integration` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ssl-verification-disabled` | `api-integration` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `webhook-signature-unchecked` | `api-integration` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `api-client-no-timeout` | `api-integration` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `api-response-status-unchecked` | `api-integration` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `api-polling-loop` | `api-integration` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cors-credentials-wildcard` | `api-integration` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hardcoded-internal-endpoint` | `api-integration` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `db-public-access` | `terraform` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `tf-ecs-no-secrets` | `terraform` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `tf-ecs-privileged` | `terraform` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `hardcoded-tf-secrets` | `terraform` | critical | high | yes | 1 | 0 | 3 | 0 | 1.000 | measured; see CI floors |
-| `s3-public-access` | `terraform` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `tf-s3-unencrypted` | `terraform` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `unencrypted-storage` | `terraform` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `arm-azure-sql-no-firewall` | `arm` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `arm-azure-storage-enable-https` | `arm` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-iam-lambda-assume-role` | `cloudformation` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-s3-no-encryption` | `cloudformation` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `cloudformation-s3-public-access` | `cloudformation` | critical | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `chart-accessibility` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `chart-config` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `chart-types` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `color-schemes` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `mobile-optimization` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `aba-routing-number` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-bitcoin-address` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ethereum-address` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-iban` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `stripe-publishable-key` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `swift-bic` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-float-money-field` | `finance` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-tofixed-currency` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-math-round-money` | `finance` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-float-equality` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-parsefloat-money` | `finance` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-balance-read-modify-write` | `finance` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `finance-naive-settlement-now` | `finance` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `angular-bypass-security-trust` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `angular-innerhtml-xss` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `django-debug-print` | `frameworks` | low | high | yes | 1 | 0 | 3 | 0 | 1.000 | measured; see CI floors |
-| `django-csrf-exempt` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `django-secret-key-hardcoded` | `frameworks` | high | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `express-eval-usage` | `frameworks` | high | high | yes | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `express-sql-injection` | `frameworks` | high | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `flask-debug-enabled` | `frameworks` | medium | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `flask-sqlalchemy-raw-sql` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `go-defer-goroutine-leak` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `go-json-marshal-error-ignore` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `go-strconv-error-ignore` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `laravel-app-key-hardcoded` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `laravel-raw-db-query` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nodejs-hardcoded-jwt-secret` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nodejs-sync-fs-readfile` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nodejs-todo-development` | `frameworks` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rails-raw-sql-injection` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rails-secret-key-hardcoded` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `react-console-log-dev` | `frameworks` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `react-missing-key-prop` | `frameworks` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rust-env-macro` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rust-expect-usage` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rust-hardcoded-secret` | `frameworks` | critical | high | yes | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
-| `rust-println-debug` | `frameworks` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rust-unsafe-block` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rust-unsafe-extern` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `rust-unwrap-usage` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `spring-deserialization-read-object` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `vue-v-html-xss` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `vue-template-injection` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `graphql-debug-mode` | `graphql` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `graphql-field-cost-undefined` | `graphql` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `graphql-introspection-enabled` | `graphql` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `graphql-query-depth-unlimited` | `graphql` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `clinical-trial-id` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-code` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `insurance-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `medical-license-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-medical-record-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `patient-id` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-prescription-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `national-provider-identifier` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `dea-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `medicare-beneficiary-identifier` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-phi-logged` | `healthcare` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-phi-hardcoded` | `healthcare` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-phi-plaintext-endpoint` | `healthcare` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-phi-emailed` | `healthcare` | high | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-select-star-phi-table` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-phi-in-url-query` | `healthcare` | medium | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `healthcare-encryption-disabled` | `healthcare` | medium | low | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `backup-file` | `metadata` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ide-config-leak` | `metadata` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `os-cache-file` | `metadata` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `temporary-file` | `metadata` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `caching-strategy` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `manifest` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `offline-support` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `service-worker` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `shortcuts` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `bundler-optimization` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `error-boundaries` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `form-validation` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `incorrect-semantic-html` | `web-development` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `inefficient-css` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `missing-prop-validation` | `web-development` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `nextjs` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `poor-error-boundary` | `web-development` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `react-optimization` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `seo-meta-tags` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `state-management` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `typescript-explicit-any` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `typescript-any-alias` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ts-ignore-comment` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `ts-nocheck` | `typescript` | high | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `double-type-assertion` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `require-in-typescript` | `typescript` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `empty-interface` | `typescript` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `namespace-declaration` | `typescript` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `object-function-type` | `typescript` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `async-promise-executor` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `return-await` | `typescript` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `prototype-builtin-call` | `typescript` | low | high | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `arguments-object-usage` | `typescript` | low | medium | yes | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| `secrets-aws-access-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-aws-secret-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-github-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gitlab-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-slack-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-stripe-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-stripe-publishable-key` | `secrets` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-sendgrid-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-twilio-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ssh-private-key` | `secrets` | critical | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `pgp-private-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `jwt-token` | `secrets` | high | medium | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `google-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `google-oauth-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `azure-api-key` | `secrets` | high | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `mailchimp-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `twitter-api-key` | `secrets` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `discord-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dropbox-api-key` | `secrets` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `heroku-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `npm-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `private-key-encrypted` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hardcoded-password` | `secrets` | high | medium | yes | 2 | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
+| `hardcoded-username` | `secrets` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `database-connection-string` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `connection-string-with-password` | `secrets` | critical | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `api-key-in-url` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `bearer-token` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `basic-auth-credentials` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `facebook-access-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `firebase-api-key` | `secrets` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `openai-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `anthropic-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `huggingface-api-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rsa-private-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ec-private-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `github-ssh-key` | `secrets` | critical | high | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `generic-api-key` | `secrets` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `generic-secret` | `secrets` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `github-oauth-token` | `secrets` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `env-credential-assignment` | `secrets` | high | medium | yes | 0 | 0 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
+| `console-log` | `code-quality` | low | high | yes | 1 | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
+| `todo-comment` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `debugger-statement` | `code-quality` | medium | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `print-statement` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `excess-line-length` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `commented-code` | `code-quality` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `magic-number` | `code-quality` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `empty-catch-block` | `code-quality` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nested-callbacks` | `code-quality` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hardcoded-date` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `var-declaration` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `code-quality-eval-usage` | `code-quality` | high | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `with-statement` | `code-quality` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `double-negation` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `loose-equality` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ci-bypass` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hardcoded-ip` | `devops` | medium | medium | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `debug-endpoint` | `devops` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `docker-socket` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubeconfig-reference` | `devops` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `env-file-in-git` | `devops` | high | high | yes | 0 | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-state` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ansible-vault` | `devops` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ci-secret-hardcoded` | `devops` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerignore-missing` | `devops` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `privileged-container` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `root-user` | `devops` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-in-dockerfile` | `devops` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `exposed-port` | `devops` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `latest-tag` | `devops` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-generated-marker` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-template-marker` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `openai-format` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-placeholder` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `chatgpt-conversation` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-generated-comment` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `very-long-line` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `generic-variable-names` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-repetitive-structure` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `markdown-code-fence` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-overexplanation` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `import-bulk` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `function-comment-every` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `semicolon-everywhere` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `try-catch-bulk` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-header-comment` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `todo-still-present` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `console-log-debug` | `ai-detection` | low | low | yes | 1 | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
+| `response-format-json` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `function-name-verbose` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-detection-empty-catch-block` | `ai-detection` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `superfluous-type-annotation` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-assistant-prelude` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-formulaic-verb` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-marketing-slop` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-hedge-boilerplate` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-formulaic-academic` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-emoji-header` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hallucinated-deprecated-endpoint` | `ai-detection` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `placeholder-credential-assignment` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `placeholder-env-var` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `placeholder-import` | `ai-detection` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `stub-implementation-marker` | `ai-detection` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `slop-em-dash` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
+| `slop-typographic-quote` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
+| `slop-ellipsis-character` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
+| `slop-ai-attribution` | `ai-slop` | info | medium | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
+| `slop-sycophancy` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
+| `slop-prose-lexicon` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
+| `slop-hype-lexicon` | `ai-slop` | info | low | yes | 0 | 0 | 0 | 0 | 0 | — | exempt: informational severity |
+| `weak-ssl` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hardcoded-encryption-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `insecure-random` | `security-hardening` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sql-query` | `security-hardening` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `security-hardening-command-injection` | `security-hardening` | critical | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `security-hardening-path-traversal` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `xss-vulnerability` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `insecure-cookie` | `security-hardening` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hardcoded-iv` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `jwt-secret-hardcoded` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `private-key-exposed` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `password-in-url` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `bearer-token-url` | `security-hardening` | medium | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `basic-auth-url` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `security-hardening-aws-access-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aws-secret-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `github-token` | `security-hardening` | critical | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `slack-token` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `stripe-api-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sendgrid-api-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `twilio-api-key` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `mailgun-api-key` | `security-hardening` | critical | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `security-hardening-xml-external-entity` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `deserialization-vulnerability` | `security-hardening` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `eval-usage` | `security-hardening` | high | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `setuid-root` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `world-writable` | `security-hardening` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sensitive-file-access` | `security-hardening` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ldap-injection` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `xpath-injection` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ssti-template` | `security-hardening` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-alt-text` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `empty-button` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-lang-attribute` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `empty-link-text` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-form-label` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-title` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-meta-viewport` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `font-size-below-12px` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-skip-link` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-main-landmark` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `invalid-heading-level` | `accessibility` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `autocomplete-missing` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-focus-indicator` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-table-headers` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `video-missing-captions` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `audio-missing-transcript` | `accessibility` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `iframe-missing-title` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `marquee-element` | `accessibility` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `blinking-content` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aria-role-invalid` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aria-live-off` | `accessibility` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `positive-tabindex` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `click-without-keyboard` | `accessibility` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `autoplay-media` | `accessibility` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `empty-label` | `accessibility` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `accesskey-usage` | `accessibility` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `target-blank-unlabeled` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `single-character-heading` | `accessibility` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `reflected-xss` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sql-injection` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cors-misconfiguration` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `stored-xss` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dom-xss` | `web-security` | high | high | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `xss-via-url` | `web-security` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `csrf-missing-token` | `web-security` | medium | medium | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `csrf-token-header` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `command-injection` | `web-security` | critical | high | yes | 2 | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
+| `path-traversal` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `directory-traversal` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ssrf` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ssrf-localhost` | `web-security` | medium | medium | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `missing-security-headers` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hsts-missing` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `x-frame-options` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `x-content-type-options` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `content-security-policy` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hardcoded-credential` | `web-security` | critical | high | yes | 0 | 0 | 0 | 6 | 0 | 1.000 | measured; see CI floors |
+| `weak-password-hash` | `web-security` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `jwt-none-algorithm` | `web-security` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `session-fixation` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `xxe` | `web-security` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `xml-external-entity` | `web-security` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `insecure-deserialization` | `web-security` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `unrestricted-file-upload` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `executable-file-upload` | `web-security` | critical | high | yes | 0 | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `open-redirect` | `web-security` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `redirect-to-relative` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `debug-mode` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `stack-trace-exposure` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `server-version` | `web-security` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rate-limit-missing` | `web-security` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `api-key-exposure` | `web-security` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-authentication` | `web-security` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `graphql-introspection` | `web-security` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `graphql-batch-limit` | `web-security` | medium | high | yes | 0 | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ssn` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ssn-no-dashes` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `itin` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ein` | `pii` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `email-address` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `phone-number` | `pii` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `international-phone` | `pii` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `credit-card-visa` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `credit-card-mastercard` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `credit-card-amex` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `credit-card-discover` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `credit-card-number-generic` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cvv` | `pii` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `bank-routing-number` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `iban` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `bitcoin-address` | `pii` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aws-access-key` | `pii` | critical | high | yes | 2 | 2 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
+| `full-name` | `pii` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `date-of-birth` | `pii` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `passport-number` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `drivers-license` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `national-id` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `military-id` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `street-address` | `pii` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `zip-code` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `uk-national-insurance` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `canadian-sin` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `australian-tfn` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `indian-aadhaar` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `medical-record-number` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `health-insurance-number` | `pii` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `prescription-number` | `pii` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `username-field` | `pii` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `password-field` | `pii` | high | high | yes | 0 | 0 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
+| `api-key-field` | `pii` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gdpr-personal-data` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `data-processing` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `consent-record` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `right-to-erasure` | `pii` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloud-native-kubernetes-secret` | `cloud-native` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-exposed` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `istio-virtualservice` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `istio-destinationrule` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `istio-peer-authentication` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `linkerd-service-profile` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aws-lambda-function` | `cloud-native` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aws-sam-template` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `azure-functions` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `google-cloud-function` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `container-liveness-probe` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `container-readiness-probe` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `container-resources` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `container-security-context` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pod-security-policy` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `container-privileged` | `cloud-native` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `container-capabilities` | `cloud-native` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloud-native-kubernetes-service` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-endpoints` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `consul-service` | `cloud-native` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `etcd-service` | `cloud-native` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `api-gateway` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `circuit-breaker` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `retry-policy` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `timeout-configuration` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `prometheus-metrics` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `grafana-dashboard` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `jaeger-tracing` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `fluentd-config` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `elasticsearch-config` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aws-ecs-task` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aws-eks-cluster` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `azure-aks-cluster` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gcp-gke-cluster` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `network-policy-ingress` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `network-policy-egress` | `cloud-native` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `helm-release` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `helm-repo` | `cloud-native` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sync-in-async` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `n-plus-one-query` | `performance` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `string-concatenation-loop` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `box-inside-loop` | `performance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-database-index` | `performance` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `select-star` | `performance` | low | high | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `missing-limit` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `no-cache-headers` | `performance` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `unsized-image` | `performance` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `document-write` | `performance` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `synchronous-xmlhttprequest` | `performance` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `inner-html-assignment` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `force-reflow` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gzip-not-enabled` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `expensive-computation-loop` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `regex-in-loop` | `performance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `no-connection-pool` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `event-listener-leak` | `performance` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `global-variable` | `performance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `console-log-production` | `performance` | low | high | yes | 0 | 0 | 0 | 2 | 0 | 1.000 | precision floor measured; confidence sample < 3 |
+| `unknown-npm-package` | `supply-chain` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `package-json` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `npm-shrinkwrap` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `yarn-lockfile` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pnpm-lockfile` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `go-mod` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `go-sum` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `go-replace-directive` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `requirements-txt` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pipfile` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pipfile-lock` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pyproject-toml` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `poetry-lock` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `setup-py` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cargo-toml` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cargo-lock` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pom-xml` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gradle-build` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gradle-lockfile` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `maven-wrapper` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gradle-wrapper` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nuget-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `packages-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dotnet-csproj` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `github-advisory` | `supply-chain` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `npm-audit` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `safety-db` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cargo-audit` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sbom-spdx` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sbom-cyclonedx` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-base-image` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `helm-chart-dependency` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `github-actions-workflow` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dependabot-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `renovate-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-resource` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-variable` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-output` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-backend` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-sensitive-variable` | `infrastructure` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-provider-aws` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-provider-azure` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-provider-gcp` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-module` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-data-source` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-locals` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-dynamic-block` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-for-each` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-count` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-deployment` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-service` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-configmap` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-secret` | `infrastructure` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-ingress` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-pod` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-statefulset` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-daemonset` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-job` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-cronjob` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-persistentvolume` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-namespace` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-serviceaccount` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-role` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-clusterrole` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-networkpolicy` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-resource-quota` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-limitrange` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-hpa` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-pdb` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-priorityclass` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-from` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-run` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-cmd` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-expose` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-env` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-add` | `infrastructure` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-copy` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-workdir` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-volume` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-user` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-healthcheck` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-resources` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-parameters` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-mappings` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-outputs` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-conditions` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-template-format-version` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `helm-chart` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `helm-values` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `helm-templates` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gdpr-reference` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gdpr-article-17` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gdpr-article-25` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gdpr-article-32` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hipaa-reference` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hipaa-phi` | `compliance` | high | high | yes | 0 | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hipaa-safeguards` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `soc2-reference` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `soc2-trust-criteria` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pci-dss` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pci-cardholder-data` | `compliance` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `iso-27001` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `iso-27002` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nist-framework` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nist-800-53` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nist-800-190` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sox-compliance` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `fedramp` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ccpa-reference` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ccpa-consumer-rights` | `compliance` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `lgpd` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `popia` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pipl` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hitrust` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cobit` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `coso` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `glba` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ferpa` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `coppa` | `compliance` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `iso-9001` | `compliance` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pa-dss` | `compliance` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `data-residency` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `data-retention` | `compliance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-weak-password-hash` | `cryptography` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-weak-hmac` | `cryptography` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-ecb-mode` | `cryptography` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-legacy-cipher` | `cryptography` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-low-pbkdf2-iterations` | `cryptography` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-insecure-rsa-padding` | `cryptography` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-predictable-key-material` | `cryptography` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-zero-iv-or-nonce` | `cryptography` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-hardcoded-salt` | `cryptography` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `crypto-timing-unsafe-compare` | `cryptography` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `k8s-allow-privilege-escalation` | `kubernetes` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `k8s-empty-dir-memory-backed` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hostnetwork` | `kubernetes` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hostpid` | `kubernetes` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-latest-tag` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `k8s-missing-capability-drop` | `kubernetes` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `k8s-no-network-policy` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `no-resource-limits` | `kubernetes` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `kubernetes-privileged-container` | `kubernetes` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `k8s-run-as-non-root` | `kubernetes` | high | high | yes | 0 | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `secrets-in-manifest` | `kubernetes` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-cap-add-all` | `container` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-exposed-socket` | `container` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-privileged-mode` | `container` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dockerfile-running-as-root` | `container` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `merge-conflict` | `git-hygiene` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-commit-signoff` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-commit-verify` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gitignore-entry` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gitattributes-entry` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gitmodules-entry` | `git-hygiene` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `commit-message-conventional` | `git-hygiene` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `branch-naming-feature` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `branch-naming-bugfix` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `branch-naming-hotfix` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `branch-naming-release` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `commit-sha-reference` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `merge-commit` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `tag-reference` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-hygiene-github-actions-workflow` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-hygiene-dependabot-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-hygiene-renovate-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `commitizen-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `semantic-release-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-flow-model` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `github-issue-reference` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-hooks-husky` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pre-commit-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-worktree` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-stash` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-lfs` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `force-push-detected` | `git-hygiene` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `commit-ampersand` | `git-hygiene` | low | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-ops-force-push-detected` | `git-ops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-credential-leak` | `git-ops` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `protected-branch-delete` | `git-ops` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `prompt-injection` | `ai-safety` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `system-prompt-leak` | `ai-safety` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `unsafe-model-output` | `ai-safety` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hallucination-risk` | `ai-safety` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `bias-in-training` | `ai-safety` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `reward-hacking-risk` | `ai-safety` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `mesa-optimization` | `ai-safety` | high | low | yes | 0 | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `model-card-missing` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-bias-report` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `model-version-tracking` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `evaluation-benchmark` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `adversarial-testing` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `interpretability-tool` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `attention-visualization` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `training-data-audit` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `consent-for-training` | `ai-safety` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `data-augmentation` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `noise-injection` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `human-in-the-loop` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `human-approval-required` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rlhf-reference` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rlhf-reward-model` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `constitutional-ai` | `ai-safety` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ai-incident-response` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `model-rollback` | `ai-safety` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `harmful-content-marker` | `llm-guardrails` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pii-leak-risk` | `llm-guardrails` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `llm-guardrails-prompt-injection` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `system-prompt-override` | `llm-guardrails` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `role-play-override` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `profanity-detected` | `llm-guardrails` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hate-speech-marker` | `llm-guardrails` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `violence-glorification` | `llm-guardrails` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `data-exfiltration-attempt` | `llm-guardrails` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sql-injection-request` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `code-injection-request` | `llm-guardrails` | high | high | yes | 0 | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `jailbreak-attempt` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hypothetical-malware` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `medical-advice-request` | `llm-guardrails` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `legal-advice-request` | `llm-guardrails` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `financial-advice-request` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `toxicity-marker` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `self-harm-content` | `llm-guardrails` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `privacy-breach-request` | `llm-guardrails` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `bias-detection` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `output-filtering-enabled` | `llm-guardrails` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `token-limit-warning` | `llm-guardrails` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pii-output-marker` | `llm-guardrails` | high | high | yes | 0 | 0 | 1 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `copyright-material` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `trademark-reference` | `llm-guardrails` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `precommit-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pr-review-marker` | `shift-left` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `shift-left-github-actions-workflow` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `gitlab-ci-pipeline` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `jenkinsfile` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `azure-pipeline` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `circleci-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `travis-yml` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `drone-ci` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `codecov-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `sonarqube-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `snyk-config` | `shift-left` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `shift-left-dependabot-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `unit-test-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `integration-test-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `security-test-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `terraform-validate` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `checkov-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `trivy-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `grype-config` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `api-key-in-query-param` | `api-integration` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `bearer-token-logged` | `api-integration` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ssl-verification-disabled` | `api-integration` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `webhook-signature-unchecked` | `api-integration` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `api-client-no-timeout` | `api-integration` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `api-response-status-unchecked` | `api-integration` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `api-polling-loop` | `api-integration` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cors-credentials-wildcard` | `api-integration` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hardcoded-internal-endpoint` | `api-integration` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `db-public-access` | `terraform` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `tf-ecs-no-secrets` | `terraform` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `tf-ecs-privileged` | `terraform` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `hardcoded-tf-secrets` | `terraform` | critical | high | yes | 1 | 1 | 0 | 3 | 0 | 1.000 | measured; see CI floors |
+| `s3-public-access` | `terraform` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `tf-s3-unencrypted` | `terraform` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `unencrypted-storage` | `terraform` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `arm-azure-sql-no-firewall` | `arm` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `arm-azure-storage-enable-https` | `arm` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-iam-lambda-assume-role` | `cloudformation` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-s3-no-encryption` | `cloudformation` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `cloudformation-s3-public-access` | `cloudformation` | critical | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `chart-accessibility` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `chart-config` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `chart-types` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `color-schemes` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `mobile-optimization` | `data-visualization` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `aba-routing-number` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-bitcoin-address` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ethereum-address` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-iban` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `stripe-publishable-key` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `swift-bic` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-float-money-field` | `finance` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-tofixed-currency` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-math-round-money` | `finance` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-float-equality` | `finance` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-parsefloat-money` | `finance` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-balance-read-modify-write` | `finance` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `finance-naive-settlement-now` | `finance` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `angular-bypass-security-trust` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `angular-innerhtml-xss` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `django-debug-print` | `frameworks` | low | high | yes | 1 | 1 | 0 | 3 | 0 | 1.000 | measured; see CI floors |
+| `django-csrf-exempt` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `django-secret-key-hardcoded` | `frameworks` | high | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `express-eval-usage` | `frameworks` | high | high | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `express-sql-injection` | `frameworks` | high | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `flask-debug-enabled` | `frameworks` | medium | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `flask-sqlalchemy-raw-sql` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `go-defer-goroutine-leak` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `go-json-marshal-error-ignore` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `go-strconv-error-ignore` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `laravel-app-key-hardcoded` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `laravel-raw-db-query` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nodejs-hardcoded-jwt-secret` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nodejs-sync-fs-readfile` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nodejs-todo-development` | `frameworks` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rails-raw-sql-injection` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rails-secret-key-hardcoded` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `react-console-log-dev` | `frameworks` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `react-missing-key-prop` | `frameworks` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rust-env-macro` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rust-expect-usage` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rust-hardcoded-secret` | `frameworks` | critical | high | yes | 1 | 1 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `rust-println-debug` | `frameworks` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rust-unsafe-block` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rust-unsafe-extern` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `rust-unwrap-usage` | `frameworks` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `spring-deserialization-read-object` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `vue-v-html-xss` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `vue-template-injection` | `frameworks` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `graphql-debug-mode` | `graphql` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `graphql-field-cost-undefined` | `graphql` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `graphql-introspection-enabled` | `graphql` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `graphql-query-depth-unlimited` | `graphql` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `clinical-trial-id` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-code` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `insurance-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `medical-license-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-medical-record-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `patient-id` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-prescription-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `national-provider-identifier` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `dea-number` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `medicare-beneficiary-identifier` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-phi-logged` | `healthcare` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-phi-hardcoded` | `healthcare` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-phi-plaintext-endpoint` | `healthcare` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-phi-emailed` | `healthcare` | high | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-select-star-phi-table` | `healthcare` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-phi-in-url-query` | `healthcare` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `healthcare-encryption-disabled` | `healthcare` | medium | low | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `backup-file` | `metadata` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ide-config-leak` | `metadata` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `os-cache-file` | `metadata` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `temporary-file` | `metadata` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `caching-strategy` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `manifest` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `offline-support` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `service-worker` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `shortcuts` | `pwa` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `bundler-optimization` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `error-boundaries` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `form-validation` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `incorrect-semantic-html` | `web-development` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `inefficient-css` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `missing-prop-validation` | `web-development` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `nextjs` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `poor-error-boundary` | `web-development` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `react-optimization` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `seo-meta-tags` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `state-management` | `web-development` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `typescript-explicit-any` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `typescript-any-alias` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ts-ignore-comment` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `ts-nocheck` | `typescript` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `double-type-assertion` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `require-in-typescript` | `typescript` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `empty-interface` | `typescript` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `namespace-declaration` | `typescript` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `object-function-type` | `typescript` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `async-promise-executor` | `typescript` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `return-await` | `typescript` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `prototype-builtin-call` | `typescript` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `arguments-object-usage` | `typescript` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 
 ## AI-category co-fire observations
 

@@ -489,6 +489,7 @@ fn render_corpus_evidence_report() -> String {
     let enabled: Vec<_> = patterns.iter().filter(|pattern| pattern.enabled).collect();
     let mut positive_counts: HashMap<String, usize> = HashMap::new();
     let mut negative_counts: HashMap<String, usize> = HashMap::new();
+    let mut positive_fixture_counts: HashMap<String, HashSet<String>> = HashMap::new();
     let mut stats: BTreeMap<String, RuleStat> = BTreeMap::new();
     let mut category_by_rule = HashMap::new();
 
@@ -500,9 +501,17 @@ fn render_corpus_evidence_report() -> String {
     let positive_files = collect_sources(&root.join("vulnerable"));
     let clean_files = collect_sources(&root.join("clean"));
     let negative_files = collect_sources(&root.join("negative"));
-    for (_, content) in &positive_files {
+    for (relative, content) in &positive_files {
+        let mut fixture_rules = HashSet::new();
         for rule in expected_rules(content).values().flatten() {
             *positive_counts.entry(rule.clone()).or_default() += 1;
+            fixture_rules.insert(rule.clone());
+        }
+        for rule in fixture_rules {
+            positive_fixture_counts
+                .entry(rule)
+                .or_default()
+                .insert(relative.clone());
         }
     }
     for (_, content) in &negative_files {
@@ -552,8 +561,8 @@ contract is informational; they are excluded from corpus precision stats.\n\n",
         negative_files.len(),
     );
     report.push_str(
-        "\n| Rule | Category | Severity | Confidence | Liveness | Positive labels | Negative pins | TP | FP | Precision | Evidence status |\n\
-|---|---|---|---|---:|---:|---:|---:|---:|---:|---|\n",
+        "\n| Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |\n\
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|\n",
     );
 
     let mut category_pairs: BTreeMap<(String, String), usize> = BTreeMap::new();
@@ -617,12 +626,15 @@ contract is informational; they are excluded from corpus precision stats.\n\n",
         };
         let _ = writeln!(
             report,
-            "| `{}` | `{}` | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
+            "| `{}` | `{}` | {} | {} | {} | {} | {} | {} | {} | {} | {} | {} |",
             pattern.name,
             pattern.category,
             pattern.severity,
             pattern.confidence,
             liveness,
+            positive_fixture_counts
+                .get(&pattern.name)
+                .map_or(0, HashSet::len),
             positive_counts
                 .get(&pattern.name)
                 .copied()
