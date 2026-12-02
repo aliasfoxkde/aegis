@@ -1,0 +1,8 @@
+name: deploy
+on: pull_request
+permissions: write-all # aegis:expect github-actions-write-all-permissions
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo deploy

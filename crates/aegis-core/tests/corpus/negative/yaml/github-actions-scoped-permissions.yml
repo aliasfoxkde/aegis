@@ -1,0 +1,13 @@
+# Negative corpus: a read-only token and a comment mentioning the risky form.
+# aegis:expect-none github-actions-write-all-permissions
+name: validate
+on: pull_request
+permissions: read-all
+jobs:
+  validate:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      # permissions: write-all would grant every token scope.
+      - run: cargo fmt --all -- --check

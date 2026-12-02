@@ -77,6 +77,7 @@ OVERRIDES: dict[str, str] = {
     "hostnetwork": "hostNetwork: true",
     "hostpid": "hostPID: true",
     "k8s-hostpath-volume": "hostPath:",
+    "github-actions-write-all-permissions": "permissions: write-all",
 }
 
 

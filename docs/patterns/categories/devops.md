@@ -2,7 +2,7 @@
 
 CI/CD pipeline and deployment checks
 
-**15 patterns** in this category. Return to the
+**16 patterns** in this category. Return to the
 [pattern index](../README.md) for the other categories and scoring
 reference.
 
@@ -18,6 +18,7 @@ reference.
 | [`dockerignore-missing`](#dockerignore-missing) | low | medium | Dockerignore file reference detected |
 | [`env-file-in-git`](#env-file-in-git) | high | high | .env file may be committed to git |
 | [`exposed-port`](#exposed-port) | low | high | Exposed port in Dockerfile detected |
+| [`github-actions-write-all-permissions`](#github-actions-write-all-permissions) | high | high | GitHub Actions grants write access across all GITHUB_TOKEN permission scopes |
 | [`hardcoded-ip`](#hardcoded-ip) | medium | medium | Hardcoded IP address detected |
 | [`kubeconfig-reference`](#kubeconfig-reference) | medium | high | Kubernetes config reference detected |
 | [`latest-tag`](#latest-tag) | medium | high | Using latest tag in Dockerfile |
@@ -231,6 +232,33 @@ EXPOSE\s+\d{2,5}
 
 ```text
 EXPOSE 75645
+```
+
+### github-actions-write-all-permissions
+
+GitHub Actions grants write access across all GITHUB_TOKEN permission scopes
+
+| Field | Value |
+|-------|-------|
+| Severity | `high` |
+| Confidence | `high` |
+| Scope | `file content` |
+| Applies to | `.yaml`, `.yml` |
+| Binary files | skipped |
+| Tags | `github-actions`, `ci-cd`, `security`, `permissions` |
+
+**Match pattern** (Rust `regex` syntax):
+
+```regex
+(?m)^\s*permissions:\s*write-all\b
+```
+
+**Reference**: <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#permissions>
+
+**Input that fires** (verified by the liveness test):
+
+```text
+permissions: write-all
 ```
 
 ### hardcoded-ip

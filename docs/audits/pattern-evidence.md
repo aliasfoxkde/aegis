@@ -12,9 +12,9 @@ Confidence calibration requires 3 observations (`high` ≥ 0.95, `medium` ≥
 passing. Info-severity rules are exempt from precision floors because their
 contract is informational; they are excluded from corpus precision stats.
 
-Registry: 677 enabled rules; corpus: 6 vulnerable, 3 clean, and 11 negative fixtures.
+Registry: 678 enabled rules; corpus: 7 vulnerable, 3 clean, and 12 negative fixtures.
 
-Evidence reach: 20 rules have at least one positive fixture; 11 have a negative pin. Of 214 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
+Evidence reach: 21 rules have at least one positive fixture; 12 have a negative pin. Of 215 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
 
 
 | Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |
@@ -76,6 +76,7 @@ Evidence reach: 20 rules have at least one positive fixture; 11 have a negative 
 | `double-negation` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `loose-equality` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `ci-bypass` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `github-actions-write-all-permissions` | `devops` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `hardcoded-ip` | `devops` | medium | medium | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `debug-endpoint` | `devops` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `docker-socket` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
@@ -553,7 +554,7 @@ Evidence reach: 20 rules have at least one positive fixture; 11 have a negative 
 | `copyright-material` | `llm-guardrails` | medium | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `trademark-reference` | `llm-guardrails` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `precommit-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `pr-review-marker` | `shift-left` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `pr-review-marker` | `shift-left` | low | medium | yes | 0 | 0 | 0 | 0 | 1 | 0.000 | unmeasured: fewer than 2 observations |
 | `shift-left-github-actions-workflow` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `gitlab-ci-pipeline` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `jenkinsfile` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
