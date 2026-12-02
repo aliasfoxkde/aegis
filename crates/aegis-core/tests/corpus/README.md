@@ -6,6 +6,25 @@ and precision (every reported finding lands on a labelled line), plus a
 per-rule precision floor, confidence calibration, and a negative corpus
 pinning the false-positive audit.
 
+The checked-in per-rule evidence table lives in
+[`docs/audits/pattern-evidence.md`](../../../../docs/audits/pattern-evidence.md).
+It records liveness-example presence, labelled positive and negative fixture
+counts, corpus TP/FP observations, precision, sample sufficiency, and observed
+same-line co-fires among AI-related categories. It is generated from the
+registry and fixtures by `corpus_precision_recall::corpus_evidence_report_is_current`.
+That test compares the generated content to the checked-in report and runs in
+the workspace test suite. To refresh after an intentional corpus change:
+
+```bash
+UPDATE_CORPUS_EVIDENCE=1 cargo test -p aegis-core --test corpus_precision_recall corpus_evidence_report_is_current -- --exact
+cargo test -p aegis-core --test corpus_precision_recall
+```
+
+An absent sample is shown as unmeasured, not as evidence of quality. Info
+severity exemptions and the corpus observation thresholds are stated in the
+report; adding a detector still requires realistic positive and negative
+fixtures.
+
 ## Layout
 
 - `vulnerable/` — real-shaped insecure code. Each line that must be
