@@ -57,6 +57,25 @@ pub fn get() -> Vec<Pattern> {
             file_extensions: vec!["yaml".to_string(), "yml".to_string()],
         },
         Pattern {
+            name: "github-actions-mutable-ref".to_string(),
+            category: "devops".to_string(),
+            // GitHub recommends full commit SHAs. Match refs containing a
+            // letter outside hex or a separator, which excludes SHA-shaped
+            // pins without requiring unsupported regex look-around.
+            match_pattern: r"(?m)^\s*uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^\s@]+)?@(?:[A-Fa-f0-9]{0,39}[G-Zg-z][A-Za-z0-9._/-]*|[A-Fa-f0-9]*[._/-][A-Za-z0-9._/-]*)".to_string(),
+            enabled: true,
+            severity: "medium".to_string(),
+            confidence: "high".to_string(),
+            min_entropy: None,
+            description: "GitHub Actions dependency uses a tag or branch ref instead of a full commit SHA".to_string(),
+            reference: Some("https://docs.github.com/en/actions/reference/security/secure-use".to_string()),
+            tags: vec!["github-actions".to_string(), "ci-cd".to_string(), "supply-chain".to_string()],
+            env_var: false,
+            binary: false,
+            exclude: None,
+            file_extensions: vec!["yaml".to_string(), "yml".to_string()],
+        },
+        Pattern {
             name: "hardcoded-ip".to_string(),
             category: "devops".to_string(),
             match_pattern: r"(?i)\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b".to_string(),

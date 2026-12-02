@@ -12,9 +12,9 @@ Confidence calibration requires 3 observations (`high` ≥ 0.95, `medium` ≥
 passing. Info-severity rules are exempt from precision floors because their
 contract is informational; they are excluded from corpus precision stats.
 
-Registry: 679 enabled rules; corpus: 8 vulnerable, 3 clean, and 13 negative fixtures.
+Registry: 680 enabled rules; corpus: 9 vulnerable, 3 clean, and 14 negative fixtures.
 
-Evidence reach: 25 rules have at least one positive fixture; 13 have a negative pin. Of 216 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
+Evidence reach: 26 rules have at least one positive fixture; 14 have a negative pin. Of 216 high/critical rules, 7 meet the minimum sample for per-rule precision and 200 lack a positive fixture.
 
 
 | Rule | Category | Severity | Confidence | Liveness | Positive fixtures | Positive labels | Negative fixtures | TP | FP | Precision | Evidence status |
@@ -77,6 +77,7 @@ Evidence reach: 25 rules have at least one positive fixture; 13 have a negative 
 | `loose-equality` | `code-quality` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `ci-bypass` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `github-actions-write-all-permissions` | `devops` | high | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
+| `github-actions-mutable-ref` | `devops` | medium | high | yes | 1 | 1 | 1 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `hardcoded-ip` | `devops` | medium | medium | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `debug-endpoint` | `devops` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `docker-socket` | `devops` | high | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
@@ -356,7 +357,7 @@ Evidence reach: 25 rules have at least one positive fixture; 13 have a negative 
 | `sbom-cyclonedx` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `dockerfile-base-image` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `helm-chart-dependency` | `supply-chain` | medium | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `github-actions-workflow` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `github-actions-workflow` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `dependabot-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `renovate-config` | `supply-chain` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `terraform-resource` | `infrastructure` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
@@ -487,7 +488,7 @@ Evidence reach: 25 rules have at least one positive fixture; 13 have a negative 
 | `commit-sha-reference` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `merge-commit` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `tag-reference` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `git-hygiene-github-actions-workflow` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `git-hygiene-github-actions-workflow` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `git-hygiene-dependabot-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `git-hygiene-renovate-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `commitizen-config` | `git-hygiene` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
@@ -556,7 +557,7 @@ Evidence reach: 25 rules have at least one positive fixture; 13 have a negative 
 | `trademark-reference` | `llm-guardrails` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `precommit-marker` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `pr-review-marker` | `shift-left` | low | medium | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
-| `shift-left-github-actions-workflow` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
+| `shift-left-github-actions-workflow` | `shift-left` | low | high | yes | 0 | 0 | 0 | 1 | 0 | 1.000 | unmeasured: fewer than 2 observations |
 | `gitlab-ci-pipeline` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `jenkinsfile` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |
 | `azure-pipeline` | `shift-left` | low | high | yes | 0 | 0 | 0 | 0 | 0 | — | unmeasured: fewer than 2 observations |

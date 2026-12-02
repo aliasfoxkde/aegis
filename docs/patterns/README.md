@@ -1,6 +1,6 @@
 # Detection Patterns
 
-Aegis ships **679 detection patterns** across **35 categories**.
+Aegis ships **680 detection patterns** across **35 categories**.
 Every pattern is compiled into every Aegis surface (CLI, MCP server,
 daemon, WASM) from the source in `crates/aegis-patterns/src/`.
 
@@ -41,7 +41,7 @@ example enforced by the liveness test (`pattern_liveness.rs` in CI).
 |----------|----------|
 | critical | 68 |
 | high | 148 |
-| medium | 187 |
+| medium | 188 |
 | low | 269 |
 
 ## Categories
@@ -61,7 +61,7 @@ example enforced by the liveness test (`pattern_liveness.rs` in CI).
 | [container](./categories/container.md) | 4 | Container build and runtime hardening |
 | [cryptography](./categories/cryptography.md) | 10 | Cryptographic primitive misuse: weak hashes, broken modes, predictable key material |
 | [data-visualization](./categories/data-visualization.md) | 5 | Charting and visualization pitfalls |
-| [devops](./categories/devops.md) | 16 | CI/CD pipeline and deployment checks |
+| [devops](./categories/devops.md) | 17 | CI/CD pipeline and deployment checks |
 | [finance](./categories/finance.md) | 13 | Financial data handling rules |
 | [frameworks](./categories/frameworks.md) | 31 | Web framework-specific issues |
 | [git-hygiene](./categories/git-hygiene.md) | 28 | Repository hygiene: artifacts, debug files, history |

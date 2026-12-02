@@ -1,6 +1,6 @@
 # Contributing to Aegis
 
-Aegis is a security scanner with 679 built-in patterns across 35
+Aegis is a security scanner with 680 built-in patterns across 35
 categories, shipped as Rust definitions in `crates/aegis-patterns/`.
 Contributions fall into three buckets: patterns, engine/CLI code, and
 documentation.
@@ -197,7 +197,7 @@ aegis/
 │   ├── aegis-mcp/        # JSON-RPC server for editor/agent integration
 │   ├── aegis-daemon/     # Unix-socket daemon mode
 │   ├── aegis-bundler/    # Pattern bundler
-│   ├── aegis-patterns/   # 679 pattern definitions
+│   ├── aegis-patterns/   # 680 pattern definitions
 │   └── aegis-wasm/       # WebAssembly binding
 ├── config/profiles/      # Configuration profiles
 ├── docs/                 # Documentation and guides

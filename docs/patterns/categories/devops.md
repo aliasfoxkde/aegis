@@ -2,7 +2,7 @@
 
 CI/CD pipeline and deployment checks
 
-**16 patterns** in this category. Return to the
+**17 patterns** in this category. Return to the
 [pattern index](../README.md) for the other categories and scoring
 reference.
 
@@ -18,6 +18,7 @@ reference.
 | [`dockerignore-missing`](#dockerignore-missing) | low | medium | Dockerignore file reference detected |
 | [`env-file-in-git`](#env-file-in-git) | high | high | .env file may be committed to git |
 | [`exposed-port`](#exposed-port) | low | high | Exposed port in Dockerfile detected |
+| [`github-actions-mutable-ref`](#github-actions-mutable-ref) | medium | high | GitHub Actions dependency uses a tag or branch ref instead of a full commit SHA |
 | [`github-actions-write-all-permissions`](#github-actions-write-all-permissions) | high | high | GitHub Actions grants write access across all GITHUB_TOKEN permission scopes |
 | [`hardcoded-ip`](#hardcoded-ip) | medium | medium | Hardcoded IP address detected |
 | [`kubeconfig-reference`](#kubeconfig-reference) | medium | high | Kubernetes config reference detected |
@@ -232,6 +233,33 @@ EXPOSE\s+\d{2,5}
 
 ```text
 EXPOSE 75645
+```
+
+### github-actions-mutable-ref
+
+GitHub Actions dependency uses a tag or branch ref instead of a full commit SHA
+
+| Field | Value |
+|-------|-------|
+| Severity | `medium` |
+| Confidence | `high` |
+| Scope | `file content` |
+| Applies to | `.yaml`, `.yml` |
+| Binary files | skipped |
+| Tags | `github-actions`, `ci-cd`, `supply-chain` |
+
+**Match pattern** (Rust `regex` syntax):
+
+```regex
+(?m)^\s*uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^\s@]+)?@(?:[A-Fa-f0-9]{0,39}[G-Zg-z][A-Za-z0-9._/-]*|[A-Fa-f0-9]*[._/-][A-Za-z0-9._/-]*)
+```
+
+**Reference**: <https://docs.github.com/en/actions/reference/security/secure-use>
+
+**Input that fires** (verified by the liveness test):
+
+```text
+uses: actions/checkout@v4
 ```
 
 ### github-actions-write-all-permissions

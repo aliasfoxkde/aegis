@@ -1,0 +1,5 @@
+name: dependency example
+on: push
+jobs:
+  build:
+    uses: example/ci/.github/workflows/build.yml@main # aegis:expect github-actions-mutable-ref
