@@ -57,7 +57,7 @@ three signals:
 
 1. the workflow is triggered by `pull_request_target`;
 2. `actions/checkout` explicitly checks out a recognized pull-request head
-   expression; and
+   expression into the default workspace; and
 3. a later step executes a recognized build/test/package command or invokes a
    local action.
 

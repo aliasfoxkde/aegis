@@ -11,15 +11,17 @@ their content may be partial or limited to changed lines.
 `devops` category when the same GitHub Actions job has all of these:
 
 1. A `pull_request_target` trigger.
-2. An `actions/checkout` step whose `ref` uses a pull-request head expression.
+2. An `actions/checkout` step whose `ref` uses a pull-request head expression
+   and whose checkout path is the default workspace (or `.`).
 3. A later `run` command recognized as code execution, or a local action.
 
 This is a high-confidence risk indicator, not proof of exploitability. The
 detector checks common package/build/test commands and local actions. It does
 not evaluate arbitrary shell aliases, reusable workflows, composite-action
-contents, artifact handoffs, job dependencies, conditions, permissions,
-secrets, or whether a checkout ref expression is attacker-controlled through
-an alias. A clean result is not a workflow security certification. Use
+contents, artifact handoffs, multiple checkout paths, job dependencies,
+conditions, permissions, secrets, or whether a checkout ref expression is
+attacker-controlled through an alias. A clean result is not a workflow
+security certification. Use
 `actionlint` and GitHub's workflow security guidance alongside it.
 
 The detector intentionally does not flag `pull_request_target` alone: GitHub

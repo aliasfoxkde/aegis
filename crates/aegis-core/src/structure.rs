@@ -82,13 +82,19 @@ pub fn analyze_workflow(path: &str, source: &str) -> Vec<StructuralObservation> 
                 .and_then(Value::as_str)
                 .unwrap_or_default();
             if uses.starts_with("actions/checkout@") {
-                let ref_value = step
+                let checkout_inputs = step
                     .get(Value::String("with".to_string()))
-                    .and_then(Value::as_mapping)
+                    .and_then(Value::as_mapping);
+                let ref_value = checkout_inputs
                     .and_then(|with| with.get(Value::String("ref".to_string())))
                     .and_then(Value::as_str)
                     .unwrap_or_default();
-                checked_out_untrusted_head = is_pull_request_head_ref(ref_value);
+                let checkout_path_is_workspace = checkout_inputs
+                    .and_then(|with| with.get(Value::String("path".to_string())))
+                    .and_then(Value::as_str)
+                    .is_none_or(|path| path == "." || path == "./");
+                checked_out_untrusted_head =
+                    checkout_path_is_workspace && is_pull_request_head_ref(ref_value);
                 continue;
             }
             if !checked_out_untrusted_head {
@@ -198,6 +204,11 @@ jobs:
             "github.event.pull_request.base.sha",
         );
         assert_eq!(analyze_workflow("ci.yml", &base_ref), Vec::new());
+        let separate_checkout = UNSAFE.replace(
+            "ref: ${{ github.event.pull_request.head.sha }}",
+            "ref: ${{ github.event.pull_request.head.sha }}\n          path: untrusted",
+        );
+        assert_eq!(analyze_workflow("ci.yml", &separate_checkout), Vec::new());
         for reference in [
             "${{ github.event.pull_request.head.ref }}",
             "${{ github.head_ref }}",
