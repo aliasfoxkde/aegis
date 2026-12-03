@@ -1,0 +1,89 @@
+# Lean project auditing and fast Lean integration plan
+
+**Date:** 2026-12-03
+**Status:** Local implementation and validation complete; hosted CI pending on `feat/lean-project-audit-20261203`
+**Base:** `origin/main` at `773db5f3e2cf84ad895c05d6cac0f1ce45e425fb`
+
+## Decision
+
+Keep `aegis scan` fast and static. Add a separate read-only `aegis audit lean` command that discovers Lean project roots, inventories their toolchain/Lake/manifest setup, and reports observable CI configuration. It will not load Lake files, invoke `lake`, install Lean, download dependencies, or claim that observed workflow commands succeeded.
+
+Do not embed/link Lean in Aegis. Lake already owns project-aware incremental builds, dependency resolution, and caches; a bundled runtime would add toolchain and platform packaging to Aegis without removing the need for project context. For actual elaboration/build checks, use the project's pinned toolchain through the official `leanprover/lean-action` in a separate, explicit CI job. Cache policy and untrusted PR permissions must follow GitHub's cache rules. Add an Aegis-side Lake subprocess only if measurements later show the external action cannot meet a concrete use case and a portable isolation/timeout contract is designed.
+
+## Research basis
+
+The detailed primary-source review is in [Lean integration research](2026-12-03-lean-fast-integration-research.md). Key evidence:
+
+- Lake incrementally reuses build traces and can run a targeted `lake lean <file>` or `lake build <target>`; a single-file check is not a full reverse-dependency build.
+- Mathlib's `lake exe cache get` can fetch only selected files and transitive imports. Its cache identity includes configuration, toolchain, manifest, compiler, source, and imports.
+- `lakefile.lean` is executable Lean configuration; project lint/test are configured workflows, not universal commands. Static audit must not evaluate them.
+- `leanprover/lean-action` supports explicit build/test/lint choices, toolchain selection via `lean-toolchain`, Mathlib cache, and a Lake cache. Aegis should inspect these settings as evidence, not duplicate their runtime.
+- Low-trust GitHub triggers must not write a cache later consumed in a privileged context. Workflow recommendations use read-only permissions, no secrets, SHA-pinned actions, and cancellation/time limits.
+
+## Current gap
+
+The merged `formal-verification` rules scan `.lean` source for incomplete-proof and trust-policy markers. They do not discover project boundaries, inspect `lean-toolchain`/Lake manifests, or tell whether CI config mentions build, test, lint, Aegis scanning, or an axiom audit. The normal scan/report contract is pattern-oriented; absence-based project checks should not be disguised as regex patterns or silently added to every scan.
+
+## Phases and gates
+
+### Phase 0 — architecture and source research (complete)
+
+- Inspect the merged scanner, CLI, ignore handling, project docs, and CI workflows.
+- Review official Lean/Lake/Mathlib/GitHub sources and record direct links.
+- Use a dedicated command/report rather than changing default scan work or per-pattern liveness semantics.
+
+### Phase 1 — fast read-only project inventory (complete)
+
+- Add `aegis audit lean PATH` with human and JSON output and a versioned schema.
+- Discover zero, one, or multiple nested roots using `lean-toolchain`, `lakefile.toml`, and `lakefile.lean`; associate `.lean` source counts without reading source bodies.
+- Honor `.gitignore` and `.aegisignore`; never follow symlinks during traversal, and mark symlinked config as incomplete/unknown; skip known build/cache directories.
+- Report versioned toolchain pins versus mutable selectors; report Lake config kind without evaluating it; validate manifest JSON object shape and package count without printing dependency URLs or credentials.
+- A no-project result is an explicit successful `not_detected` status unless the caller requests `--require project`.
+
+### Phase 2 — CI configuration evidence (complete for GitHub Actions)
+
+- Parse supported GitHub Actions YAML and report observed evidence for Lean setup, explicit Lake build/test/lint or `leanprover/lean-action` inputs, full-SHA pinning of that action, Aegis's source category, and project-owned axiom audit.
+- Treat script indirection, dynamic expressions, and unrecognized CI providers as `unknown`/`unsupported`, never as proof that a check is absent.
+- Add `--require` policy selectors so projects may gate only the controls they choose. Missing checks remain informational by default.
+- Tests cover the official action's build/test inputs, nested roots, root ignore rules, malformed manifests, no-project behavior, privacy, indirect GitHub workflow scripts, and a GitLab CI file. GitLab, Azure Pipelines, and Jenkins are listed but not interpreted.
+
+### Phase 3 — Lean-backed verification integration (complete; no embedded runtime)
+
+- Ship a copyable CI recipe that pairs `aegis scan --categories formal-verification` and `aegis audit lean` with `leanprover/lean-action` for actual Lake work.
+- Keep source audit, project inventory, and Lean build/test/lint/axiom audit as separately named stages with distinct results.
+- Pin actions to reviewed full commit SHAs; use read-only `contents` permissions for PR jobs; never expose secrets to untrusted project code; scope caches to OS, architecture, toolchain, and lock/config state.
+- Do not run Lean builds in Aegis CI because Aegis itself has no Lean project. Exercise the project auditor through fixtures in Aegis CI.
+- Do not implement native embedding or implicit subprocess execution in this phase. Future Aegis orchestration requires a concrete latency need plus verified toolchain preflight, network denial, process-tree cleanup, resource bounds, and platform behavior.
+
+### Phase 4 — validation and rollout (local validation complete; hosted CI pending)
+
+- Focused project-audit fixtures and CLI contracts; no Lean installation required.
+- Full workspace tests, count gate, focused final-source tests, changed-crate Clippy/Rustdoc, `check-fast`, and hosted three-OS CI.
+- Measure a representative static project audit; target under 5 seconds for ordinary projects and publish the measured result, not a promise.
+- Review report privacy (no manifest URLs/secrets), deterministic ordering, and exit semantics; record the merge receipt.
+
+## Explicit non-goals for this delivery
+
+- Proving theorem correctness or deciding whether a theorem matches its intended informal claim.
+- Running `lake update`, downloading a toolchain/dependency, building arbitrary project code, or running project-defined lint/test scripts inside `aegis scan`.
+- Generic CI provider support in the first project profile. Unsupported providers are surfaced, not silently treated as missing.
+- Automatic cache writes or Aegis-specific cache keys before end-to-end measurements justify them.
+
+## Task ledger
+
+| Task | Status | Evidence / next action |
+|---|---|---|
+| Official-source research and architecture inventory | Complete | Research artifact plus CLI/scanner inventory |
+| Define no-embed/fast-path boundary | Complete | Lake/Mathlib cache evidence; runtime remains separate CI action |
+| Read-only project discovery and configuration report | Complete | Core report, nested roots, root ignores, toolchain/manifest checks, and CLI requirement selectors |
+| GitHub Actions evidence and policy selectors | Complete for supported evidence | YAML workflow inspection, Lean Action inputs and pinning, indirect-script `unknown`, and unsupported-provider list |
+| CI recipe and documentation | Complete | Read-only CI example with SHA-pinned Lean Action; Aegis CLI commands documented separately |
+| Quality gates, independent review, PR, merge | In progress | Full suite passed on the initial implementation; final-source focused gates pass; hosted CI will validate the final commit |
+
+## Validation record
+
+- The managed full workspace suite passed (1027 tests across 32 binaries) before the final review-driven hardening of symlink handling and structured CI evidence. The final source was then revalidated with the three `lean_project` core fixtures, two CLI integration tests, changed-crate Clippy (`-D warnings`), and Rustdoc. Hosted CI remains the authoritative full-suite run for the final commit.
+- `scripts/check-test-count.py` matched the suite log to the refreshed 1027/996 platform table.
+- `scripts/check-fast.sh`, `cargo fmt --all -- --check`, and `git diff --check` passed.
+- On `/nas/Temp/repos/Kaggle-Hill-Climb-Exp-The-Elf-Calculator/formal-verification`, `aegis audit lean` completed in 0.007–0.027 seconds across two runs on this host, found one project, counted three `.lean` files, and reported the pinned toolchain, Lake config, and nine manifest packages. No Lean/Lake command ran. This is one measured tree, not a general latency guarantee.
+- Independent review identified and drove fixes for config symlink reads, incomplete traversal semantics, and substring-based CI false positives. The final implementation rejects symlinked config, marks incomplete evidence and fails explicit requirements closed, and structurally examines supported commands/action inputs.

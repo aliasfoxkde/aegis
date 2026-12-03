@@ -6,7 +6,7 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
-use aegis_cli::{benchmark, config, output, pattern_state, scanner, OutputFormat};
+use aegis_cli::{benchmark, config, lean_audit, output, pattern_state, scanner, OutputFormat};
 
 #[derive(Parser)]
 #[command(name = "aegis")]
@@ -167,6 +167,26 @@ enum Commands {
         #[arg(long)]
         compare: bool,
     },
+
+    /// Audit Lean project configuration without running Lean or Lake
+    Audit {
+        #[command(subcommand)]
+        command: AuditCommands,
+    },
+}
+
+#[derive(Subcommand)]
+enum AuditCommands {
+    /// Inspect Lean project roots, toolchain/Lake metadata, and GitHub Actions evidence
+    Lean {
+        /// Project or repository root
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Require evidence (project, toolchain, manifest, ci-build, ci-test, ci-lint, axiom-audit)
+        #[arg(long = "require", value_name = "CHECK")]
+        required: Vec<String>,
+    },
 }
 
 #[tokio::main]
@@ -322,6 +342,17 @@ async fn main() -> Result<()> {
                 runs,
                 compare,
             })?;
+        }
+        Commands::Audit {
+            command: AuditCommands::Lean { path, required },
+        } => {
+            lean_audit::validate_requirements(&required)?;
+            let json = match cli.format {
+                None | Some(OutputFormat::Human) => false,
+                Some(OutputFormat::Json) => true,
+                Some(OutputFormat::Sarif) => anyhow::bail!("SARIF output is not supported for project audits; use --format human or --format json"),
+            };
+            lean_audit::run(&path, json, &required)?;
         }
     }
 
