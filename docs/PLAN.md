@@ -775,9 +775,9 @@ is a straight weighted sum (`aegis-core::risk`).
 
   | Platform | Tests | Test binaries |
   | --- | --- | --- |
-  | Linux | 1027 | 32 |
-  | macOS | 1027 | 32 |
-  | Windows | 996 | 32 |
+  | Linux | 1030 | 32 |
+  | macOS | 1030 | 32 |
+  | Windows | 999 | 32 |
 
   `scripts/check-test-count.py` re-measures the count from each lane's
   own test log and fails when this table no longer matches, so the

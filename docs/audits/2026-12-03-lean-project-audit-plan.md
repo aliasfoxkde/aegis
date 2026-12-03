@@ -82,8 +82,8 @@ The merged `formal-verification` rules scan `.lean` source for incomplete-proof 
 
 ## Validation record
 
-- The managed full workspace suite passed (1027 tests across 32 binaries) before the final review-driven hardening of symlink handling and structured CI evidence. The final source was then revalidated with the three `lean_project` core fixtures, two CLI integration tests, changed-crate Clippy (`-D warnings`), and Rustdoc. Hosted CI remains the authoritative full-suite run for the final commit.
-- `scripts/check-test-count.py` matched the suite log to the refreshed 1027/996 platform table.
+- The managed full workspace suite passed (1027 tests across 32 binaries) before the final review-driven hardening of symlink handling, structured CI evidence, and three additional CLI unit tests. Final-source focused core/CLI tests, changed-crate Clippy (`-D warnings`), and Rustdoc passed; hosted CI remains authoritative for the updated 1030/999 test totals.
+- `scripts/check-test-count.py` matched the earlier 1027-test suite log to its platform table; the PR's test-count gate will validate the updated totals.
 - `scripts/check-fast.sh`, `cargo fmt --all -- --check`, and `git diff --check` passed.
 - On `/nas/Temp/repos/Kaggle-Hill-Climb-Exp-The-Elf-Calculator/formal-verification`, `aegis audit lean` completed in 0.007–0.027 seconds across two runs on this host, found one project, counted three `.lean` files, and reported the pinned toolchain, Lake config, and nine manifest packages. No Lean/Lake command ran. This is one measured tree, not a general latency guarantee.
 - Independent review identified and drove fixes for config symlink reads, incomplete traversal semantics, and substring-based CI false positives. The final implementation rejects symlinked config, marks incomplete evidence and fails explicit requirements closed, and structurally examines supported commands/action inputs.
