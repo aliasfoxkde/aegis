@@ -4,6 +4,7 @@
 
 pub mod benchmark;
 pub mod config;
+pub mod lean_audit;
 pub mod output;
 pub mod pattern_state;
 pub mod scanner;
