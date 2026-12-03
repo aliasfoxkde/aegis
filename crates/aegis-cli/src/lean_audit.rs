@@ -138,3 +138,143 @@ pub fn validate_requirements(required: &[String]) -> Result<()> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use aegis_core::lean_project::{CiEvidence, LeanProjectEvidence};
+
+    fn detected() -> EvidenceStatus {
+        EvidenceStatus::Detected {
+            detail: "configured".into(),
+        }
+    }
+
+    fn empty_report() -> LeanProjectReport {
+        LeanProjectReport {
+            schema_version: 1,
+            scan_root: ".".into(),
+            complete: true,
+            projects: Vec::new(),
+            ci: CiEvidence {
+                workflows: Vec::new(),
+                unsupported_providers: Vec::new(),
+                lean_setup: EvidenceStatus::NotDetected,
+                lean_action_pin: EvidenceStatus::NotDetected,
+                build: EvidenceStatus::NotDetected,
+                test: EvidenceStatus::NotDetected,
+                lint: EvidenceStatus::NotDetected,
+                aegis_source_scan: EvidenceStatus::NotDetected,
+                axiom_audit: EvidenceStatus::NotDetected,
+            },
+            notices: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn requirement_validation_and_status_rendering_cover_all_variants() {
+        let valid = [
+            "project",
+            "toolchain",
+            "manifest",
+            "ci-build",
+            "ci-test",
+            "ci-lint",
+            "ci-action-pin",
+            "axiom-audit",
+        ]
+        .map(str::to_owned);
+        assert!(validate_requirements(&valid).is_ok());
+        let invalid = vec!["not-a-check".to_owned()];
+        assert!(validate_requirements(&invalid).is_err());
+
+        assert_eq!(display(&detected()), "detected — configured");
+        assert_eq!(
+            display(&EvidenceStatus::Review {
+                detail: "mutable".into()
+            }),
+            "review — mutable"
+        );
+        assert_eq!(display(&EvidenceStatus::NotDetected), "not detected");
+        assert_eq!(
+            display(&EvidenceStatus::Unknown {
+                detail: "unreadable".into()
+            }),
+            "unknown — unreadable"
+        );
+    }
+
+    #[test]
+    fn human_report_and_requirement_policy_cover_empty_and_configured_projects() {
+        let mut report = empty_report();
+        report.complete = false;
+        report.notices.push("fixture notice".into());
+        report.ci.unsupported_providers.push("Jenkinsfile".into());
+        render_human(&report);
+
+        let requirements = [
+            "project",
+            "toolchain",
+            "manifest",
+            "ci-build",
+            "ci-test",
+            "ci-lint",
+            "ci-action-pin",
+            "axiom-audit",
+            "unknown",
+        ]
+        .map(str::to_owned);
+        assert_eq!(unmet_requirements(&report, &requirements), requirements);
+
+        report.complete = true;
+        report.projects.push(LeanProjectEvidence {
+            root: ".".into(),
+            toolchain: detected(),
+            lake_config: detected(),
+            manifest: detected(),
+            lean_source_files: 2,
+        });
+        report.ci.lean_setup = detected();
+        report.ci.lean_action_pin = detected();
+        report.ci.build = detected();
+        report.ci.test = detected();
+        report.ci.lint = detected();
+        report.ci.axiom_audit = detected();
+        report
+            .ci
+            .workflows
+            .push(".github/workflows/lean.yml".into());
+        report.notices.clear();
+        report.ci.unsupported_providers.clear();
+        render_human(&report);
+        assert!(unmet_requirements(&report, &requirements).contains(&"unknown".into()));
+        assert_eq!(
+            unmet_requirements(&report, &requirements[..8]),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn run_renders_json_and_fails_closed_for_missing_or_incomplete_evidence() {
+        let empty = tempfile::tempdir().expect("temporary project");
+        assert!(run(empty.path(), true, &[]).is_ok());
+        assert!(run(empty.path(), false, &[]).is_ok());
+        assert!(run(empty.path(), false, &["project".into()]).is_err());
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+
+            let external = tempfile::tempdir().expect("external directory");
+            std::fs::write(external.path().join("manifest.json"), "{}").expect("manifest");
+            std::fs::write(empty.path().join("lakefile.toml"), "name = 'fixture'")
+                .expect("lake config");
+            symlink(
+                external.path().join("manifest.json"),
+                empty.path().join("lake-manifest.json"),
+            )
+            .expect("symlink manifest");
+            assert!(run(empty.path(), true, &["project".into()]).is_err());
+        }
+    }
+}
