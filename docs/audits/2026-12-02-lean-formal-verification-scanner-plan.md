@@ -1,7 +1,7 @@
 # Lean 4 formal-verification scanning plan
 
 **Date:** 2026-12-02
-**Status:** Implementation in progress on `feat/lean-formal-verification-scanning-20261202`
+**Status:** Shipped in PR [#250](https://github.com/aliasfoxkde/aegis/pull/250), squash commit `2686623e6f9ac35a662c8ee7a40e6eb3c6edd76a`
 **Base:** `origin/main` at `954bb0085bcbc70565715a3b75e6edb36f00f497`
 **Purpose:** Add useful Lean proof-integrity signals to Aegis without claiming that text scanning proves mathematics or replicating another project's Lean installation/service.
 
@@ -77,13 +77,13 @@ Each rule gets:
 
 Document how to invoke `aegis scan <project> --categories formal-verification`, explain severity and rule limits, and include a recommended escalation to Lean-native project checks (`lake build` / `#print axioms`) without making those commands an Aegis execution feature. State that findings are source signals and a clean scan is not proof certification.
 
-### Phase 3 — corpus and quality evidence (**in progress**)
+### Phase 3 — corpus and quality evidence (**complete**)
 
-- Focused lexer/rule tests, recursive CLI integration, pattern liveness, corpus precision, and the complete 1,022-test workspace suite pass on Linux; `scripts/check-test-count.py` confirms 1,022 tests across 32 binaries.
-- Changed-crate Clippy and Rustdoc pass with warnings denied. The generic managed `cargo-clippy` profile currently routes to Amortyx and rejects the Aegis worktree, so the Aegis PR CI must prove the workspace-wide Clippy gate.
+- Focused lexer/rule tests, recursive CLI integration, pattern liveness, corpus precision, and the complete 1,022-test workspace suite pass locally; `scripts/check-test-count.py` confirms 1,022 tests across 32 Linux binaries.
+- Changed-crate Clippy and Rustdoc pass with warnings denied locally. Hosted CI passed workspace Clippy, Rustdoc, CodeQL, coverage, build, WASM, MSRV, dependency/security checks, and test suites on Linux, macOS, and Windows.
 - The Kaggle document's formal-verification tree contains Lean sources, a pinned toolchain, and Lake configuration. The Aegis scanner does not execute that project; source-level marker behavior is covered by hand-reviewed fixtures. Do not run project build scripts as part of this static scanner validation.
-- Incorporate the independent review fixes for `unsafe axiom` modifier coverage and `«sorry»` escaped identifiers; the tests now pin both cases.
-- `check-fast`, format, gate parity, lint-expiry, test-count, license/advisory parity, and fuzz-lock checks pass. Dependency audit and full workspace Rustdoc/Clippy remain for hosted CI; record its multi-platform receipt before merge.
+- Incorporate the independent review fixes for `unsafe axiom` modifier coverage and `«sorry»` escaped identifiers; the tests pin both cases.
+- `check-fast`, format, gate parity, lint-expiry, test-count, license/advisory parity, and fuzz-lock checks pass. All 25 hosted checks passed; PR #250 merged on 2026-12-02.
 
 ### Phase 4 — future project-profile checks (**deferred, requires separate design**)
 
@@ -105,7 +105,7 @@ Only proceed if users need Aegis to execute Lean. Required design: explicit opt-
 ## Acceptance criteria for this implementation
 
 - The three rules are listed, selectable, extension-scoped, reference-backed, and visible through normal CLI/category surfaces.
-- The `sorry` rule detects code while ignoring ordinary comments, nested comments, doc comments, and strings in fixtures.
+- The incomplete-proof rule detects code while ignoring ordinary comments, nested comments, doc comments, strings, and escaped identifiers in fixtures.
 - Axiom and `native_decide` findings use informational severity and explain the required human/project policy review.
 - Category docs/counts are generated from source and CI's liveness/count gates pass.
 - User documentation clearly separates static indicators from Lean-backed verification and names known syntax/scope limits.
@@ -119,6 +119,6 @@ Only proceed if users need Aegis to execute Lean. Required design: explicit opt-
 | Inspect Aegis category and test architecture | Complete | `aegis-patterns` module/dispatch, examples, liveness and generated docs inspected |
 | Implement three Lean-only static patterns with Lean lexical masking | Complete | Three patterns; nested comment/string/escaped-identifier handling; recursive CLI fixture; unsafe-modifier regression |
 | Add CLI guide and generated pattern docs | Complete | Guide, generated category catalog, corpus evidence report, and repository count references refreshed |
-| Run focused then full quality gates | In progress | Full workspace tests, count gate, changed-crate Clippy, `check-fast`, gate parity, allow-expiry, fmt, and diff checks pass; finish Rustdoc and hosted CI |
-| Independent review and final receipts | In progress | Independent review returned two findings; both fixed and covered by regression tests |
-| Open PR and record hosted gate status | Pending | Open after local docs review; merge only after required checks are green |
+| Run focused then full quality gates | Complete | Local workspace suite and gates pass; 25 hosted checks pass across Linux/macOS/Windows, including workspace Clippy and Rustdoc |
+| Independent review and final receipts | Complete | Two review findings fixed with regression tests; merge and check receipt recorded above |
+| Open PR and record hosted gate status | Complete | PR #250 squash-merged as `2686623e6f9ac35a662c8ee7a40e6eb3c6edd76a` |
