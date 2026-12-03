@@ -1,7 +1,7 @@
 # Lean project auditing and fast Lean integration plan
 
 **Date:** 2026-12-03
-**Status:** Local implementation and validation complete; hosted CI pending on `feat/lean-project-audit-20261203`
+**Status:** Complete; PR [#252](https://github.com/aliasfoxkde/aegis/pull/252) squash-merged on 2026-12-03 as `80d3918fe01f01a03d3e3d9f0bc83f830c82b503`
 **Base:** `origin/main` at `773db5f3e2cf84ad895c05d6cac0f1ce45e425fb`
 
 ## Decision
@@ -78,12 +78,14 @@ The merged `formal-verification` rules scan `.lean` source for incomplete-proof 
 | Read-only project discovery and configuration report | Complete | Core report, nested roots, root ignores, toolchain/manifest checks, and CLI requirement selectors |
 | GitHub Actions evidence and policy selectors | Complete for supported evidence | YAML workflow inspection, Lean Action inputs and pinning, indirect-script `unknown`, and unsupported-provider list |
 | CI recipe and documentation | Complete | Read-only CI example with SHA-pinned Lean Action; Aegis CLI commands documented separately |
-| Quality gates, independent review, PR, merge | In progress | Full suite passed on the initial implementation; final-source focused gates pass; hosted CI will validate the final commit |
+| Quality gates, independent review, PR, merge | Complete | Final PR checks passed on all three OSes; coverage, CodeQL, security, lint, docs, and gate policy passed; merged as PR #252 |
 
 ## Validation record
 
-- The managed full workspace suite passed (1027 tests across 32 binaries) before the final review-driven hardening of symlink handling, structured CI evidence, and three additional CLI unit tests. Final-source focused core/CLI tests, changed-crate Clippy (`-D warnings`), and Rustdoc passed; hosted CI remains authoritative for the updated 1030/999 test totals.
-- `scripts/check-test-count.py` matched the earlier 1027-test suite log to its platform table; the PR's test-count gate will validate the updated totals.
+- Final PR CI passed the Linux, macOS, and Windows workspace test lanes and the test-count gate (1030 tests across 32 binaries on Linux/macOS; 999 on Windows). Patch and project coverage gates, CodeQL, Clippy, Rustdoc, formatting, build, WASM, MSRV, security/dependency policy, gate policy, and the Aegis scan all passed.
+- The first final-source coverage run identified uncovered CLI policy/rendering paths. Three unit tests were added; the subsequent patch-coverage run passed. The documentation link job initially hit transient network failures for Kubernetes URLs and passed on retry.
+- Local focused core/CLI tests, changed-crate Clippy (`-D warnings`), Rustdoc, `scripts/check-fast.sh`, `cargo fmt --all -- --check`, and `git diff --check` passed before merge.
 - `scripts/check-fast.sh`, `cargo fmt --all -- --check`, and `git diff --check` passed.
 - On `/nas/Temp/repos/Kaggle-Hill-Climb-Exp-The-Elf-Calculator/formal-verification`, `aegis audit lean` completed in 0.007–0.027 seconds across two runs on this host, found one project, counted three `.lean` files, and reported the pinned toolchain, Lake config, and nine manifest packages. No Lean/Lake command ran. This is one measured tree, not a general latency guarantee.
 - Independent review identified and drove fixes for config symlink reads, incomplete traversal semantics, and substring-based CI false positives. The final implementation rejects symlinked config, marks incomplete evidence and fails explicit requirements closed, and structurally examines supported commands/action inputs.
+- Merge receipt: PR #252, head `f2d2cc2e3f844be3134ea38650a346c1cda1f9af`, squash commit `80d3918fe01f01a03d3e3d9f0bc83f830c82b503`.
