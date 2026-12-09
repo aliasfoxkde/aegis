@@ -157,6 +157,9 @@ pub enum OutputFormat {
     Json,
     /// SARIF report for code-scanning upload; the `production` preset's choice.
     Sarif,
+    /// JUnit XML for CI test-report integration; every finding becomes a
+    /// failed testcase so GitHub/GitLab CI render the scan in the tests tab.
+    Junit,
 }
 
 impl std::fmt::Display for OutputFormat {
@@ -165,6 +168,7 @@ impl std::fmt::Display for OutputFormat {
             OutputFormat::Human => write!(f, "human"),
             OutputFormat::Json => write!(f, "json"),
             OutputFormat::Sarif => write!(f, "sarif"),
+            OutputFormat::Junit => write!(f, "junit"),
         }
     }
 }
@@ -466,6 +470,7 @@ mod tests {
             ("human", OutputFormat::Human),
             ("json", OutputFormat::Json),
             ("sarif", OutputFormat::Sarif),
+            ("junit", OutputFormat::Junit),
         ] {
             let parsed: OutputFormat = serde_json::from_value(serde_json::json!(text))
                 .unwrap_or_else(|e| panic!("{text}: {e}"));

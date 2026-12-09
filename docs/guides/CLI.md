@@ -31,7 +31,7 @@ aegis scan [path] [options]
 | `--detect-clones` | Also detect copy-paste code clones (Type 1–3) within each scanned file. Pairs render in a `Code clones` section (human) and under `stats.clones` (JSON) with kind, description, similarity, token count, and line ranges. Pairing stops at 256 pairs per file, so pathological minified or generated files stay bounded. SARIF omits them; they never affect findings or the exit code | `false` |
 | `--classify-path` | Classify a path so findings below it are reported at low severity; repeat the flag for more rules. The value is `GLOB=KIND`, where KIND is `docs` or `fixture`. Secret findings keep their severity and carry the class as a tag. See [Triage](TRIAGE.md) | none |
 
-**Global flags:** `-f, --format <human|json|sarif>` is a top-level
+**Global flags:** `-f, --format <human|json|sarif|junit>` is a top-level
 option, so it must come **before** the subcommand
 (`aegis --format json scan .`). `-c, --config <profile>`, `-q, --quiet`,
 and `-v, --verbose` are marked global in clap and may appear anywhere.
@@ -64,6 +64,9 @@ aegis audit lean .
 
 # Scan with JSON output
 aegis -f json scan .
+
+# Emit JUnit XML for CI test-report ingestion
+aegis --format junit scan . --output-file aegis-results.xml
 
 # Scan with severity filter
 aegis scan . --severity-threshold high

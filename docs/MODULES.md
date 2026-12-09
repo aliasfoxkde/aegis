@@ -155,7 +155,7 @@ Findings (location, severity, confidence, redacted fingerprint) + Inspection Led
     ↓
 Risk Score (severity weight × confidence multiplier × category weight)
     ↓
-Output (human / json / sarif; optional output pipeline: file, webhook, database)
+Output (human / json / sarif / junit; optional output pipeline: file, webhook, database)
     ↓
 Remediation Advisor (ROI-based prioritization)
 ```

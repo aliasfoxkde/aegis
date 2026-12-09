@@ -828,6 +828,45 @@ fn test_scan_of_an_empty_directory_exits_0() {
 }
 
 #[test]
+fn junit_format_is_available_from_the_cli() {
+    let cfg = isolated_config();
+    let dir = tempfile::tempdir().unwrap();
+    let empty = dir.path().join("empty");
+    std::fs::create_dir(&empty).unwrap();
+
+    let output = cfg
+        .command()
+        .args(["--format", "junit", "scan"])
+        .arg(&empty)
+        .output()
+        .unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stdout: {} stderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.starts_with("<?xml version=\"1.0\""),
+        "stdout: {stdout}"
+    );
+    assert!(stdout.contains("<testsuites name=\"Aegis Security Scan\""));
+
+    let unsupported = cfg
+        .command()
+        .args(["--format", "junit", "audit", "lean"])
+        .arg(&empty)
+        .output()
+        .unwrap();
+    assert_eq!(unsupported.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&unsupported.stderr).contains("not supported for project audits")
+    );
+}
+
+#[test]
 fn scan_directory_reports_lean_formal_verification_markers() {
     let cfg = isolated_config();
     let root = tempfile::TempDir::new().unwrap();

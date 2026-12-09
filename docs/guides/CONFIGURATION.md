@@ -38,7 +38,7 @@ A profile is a single JSON object with these keys:
 |-------|------|-------|
 | `name` | string | Profile label |
 | `enabled_categories` | array or `null` | Restrict the scan to these categories; `null` enables all |
-| `output_format` | string | `human`, `json`, or `sarif` |
+| `output_format` | string | `human`, `json`, `sarif`, or `junit` |
 | `severity_threshold` | string or `null` | Minimum severity to report: `critical`, `high`, `medium`, or `low`; anything else fails the scan (`info` observations sit below every threshold) |
 | `anomaly_detectors` | array or `null` | Statistical anomaly detectors to run; `null` runs all four, `[]` disables the layer, and a list runs exactly the named detectors (`comment-ratio-outlier`, `comment-concentration`, `identifier-diversity-outlier`, `file-size-outlier`) |
 | `path_classes` | array | Path classifications: `{"glob": "docs/**", "class": "docs"}` objects whose findings are reported at low severity. `class` is `docs` or `fixture`; secret findings keep their severity and carry the class as a tag. A glob is written with `/` on every platform; a directory glob such as `docs/**` matches at any depth. See [Triage](TRIAGE.md) |

@@ -31,6 +31,9 @@ pub enum OutputFormat {
     /// SARIF 2.1.0 run for code-scanning platforms, carrying the inspection
     /// ledger as run properties.
     Sarif,
+    /// JUnit XML report so CI platforms render scan findings in the tests
+    /// tab: a failed testcase per finding and a passing summary for clean files.
+    Junit,
 }
 
 /// Adopt a profile's output format; both enums name the same three renders.
@@ -40,6 +43,7 @@ impl From<aegis_core::config::OutputFormat> for OutputFormat {
             aegis_core::config::OutputFormat::Human => Self::Human,
             aegis_core::config::OutputFormat::Json => Self::Json,
             aegis_core::config::OutputFormat::Sarif => Self::Sarif,
+            aegis_core::config::OutputFormat::Junit => Self::Junit,
         }
     }
 }
