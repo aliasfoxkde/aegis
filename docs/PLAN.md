@@ -11,13 +11,13 @@ and quality phases. Status is updated as phases land.
 
 | Dimension | State |
 | --- | --- |
-| Patterns | 680 across 35 categories, per-extension dispatch, entropy + exclude gates; five false-positive-prone rules regex-corrected in the Phase 11 audit, each pinned by a negative-corpus regression fixture (Phase 12) |
+| Patterns | 683 across 36 categories, per-extension dispatch, entropy + exclude gates; five false-positive-prone rules regex-corrected in the Phase 11 audit, each pinned by a negative-corpus regression fixture (Phase 12) |
 | Engine | Suppression directives (line/range/file/reason), baseline filtering (baseline artifact excluded from rescans), `.aegisignore`, custom user patterns (`.aegis.yml`), `--staged` pre-commit mode, persisted pattern state (`enable`/`disable` → `pattern-state.json`), `ScanOptions::workers` sizes the actual scan pool; path classes (`--classify-path`), inline `aegis:synthetic` annotations, and secret-triage verdicts (all three shipped in #185) |
 | Rule liveness | Every shipped rule has a provably firing example; `crates/aegis-core/tests/pattern_liveness.rs` runs in CI |
-| Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1019 on Linux/macOS and 988 on Windows; this PR updates the counts for six structural-analysis tests), `--locked` everywhere, multi-OS test matrix, CI coverage floors of 97.0% project and 90% patch, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, and the non-mutating `scripts/check-fast.sh` (all implemented in PR #226). |
+| Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1036 on Linux/macOS and 1005 on Windows; 32 test binaries), `--locked` everywhere, multi-OS test matrix, CI coverage floors of 97.0% project and 90% patch, weekly cargo-fuzz (4 targets), Criterion trend workflow, corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, and the non-mutating `scripts/check-fast.sh` (all implemented in PR #226). |
 | Surfaces | CLI (human/json/sarif; `-c/--config` presets and profile files), MCP server (handshake lifecycle through `2025-11-25`, stateless `2026-07-28` lifecycle, and the custom JSON-RPC method set), Unix-socket daemon, wasm build, 5-platform release tarballs, verified container image, k8s scan CronJob; both wire surfaces pinned by conformance fixture suites (Phase 15) with 10 MiB frame caps |
 | Release | v0.6.6 published 2026-11-24; **GitForge-first** — the `.gitforce.yml` pipeline builds assets and `scripts/release/publish.sh` mirrors them to GitHub; the GitHub workflow-dispatch path uses the same scripts. The end-to-end GitForge release receipt for v0.6.5 remains available at [progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md](progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md); it is historical evidence for that release, not a fresh v0.6.6 verification. |
-| Known defects | See the [2026-12-01 implementation follow-up](audits/2026-12-01-implementation-followup.md) for active phases and current evidence. Workflow input hardening and merge-policy alignment landed in PR #235; per-rule corpus evidence landed in PR #238; Kubernetes host namespace detector corrections landed in PR #239, with broader candidates tracked under issue #232. MCP compatibility landed in PR #241. The unsupported native GitHub coverage ruleset rule was removed; project and patch floors remain enforced in CI. The [2026-12-02 structural-analysis roadmap](audits/2026-12-02-structural-patterns-research.md) proposes relationship-aware workflow checks, Kubernetes RBAC joins, and QA-command consistency in staged phases; the first workflow trust-boundary detector is implemented on this branch. The older audits are historical; verify status against source and CI before acting. Main self-scan passed on 2026-11-30. |
+| Known defects | See the [2026-12-01 implementation follow-up](audits/2026-12-01-implementation-followup.md) for active phases and current evidence. Workflow input hardening and merge-policy alignment landed in PR #235; per-rule corpus evidence landed in PR #238; Kubernetes host namespace detector corrections landed in PR #239, with broader candidates tracked under issue #232. MCP compatibility landed in PR #241. Structural analysis now checks whether `pull_request_target` workflows check out untrusted contributor code before running it; see the [structural-analysis guide](guides/STRUCTURAL_ANALYSIS.md) and [roadmap](audits/2026-12-02-structural-patterns-research.md). The unsupported native GitHub coverage ruleset rule was removed; project and patch floors remain enforced in CI. The older audits are historical; verify status against source and CI before acting. Main self-scan passed on 2026-11-30. |
 
 Crate responsibilities: [docs/MODULES.md](MODULES.md) and
 [docs/architecture/OVERVIEW.md](architecture/OVERVIEW.md). Per-category
@@ -50,7 +50,7 @@ Every shipped rule must prove it can fire. The corpus harness caught three
 dead rules on first contact; liveness makes that bug class impossible to
 reintroduce. Shipped in this phase: `scripts/generate_examples.py`
 (deterministic, crc32-seeded, reproducible byte-for-byte),
-`crates/aegis-patterns/src/examples.rs` (all 680 enabled patterns), and
+`crates/aegis-patterns/src/examples.rs` (all 683 enabled patterns), and
 `crates/aegis-core/tests/pattern_liveness.rs` (runs via
 `cargo test --workspace`, so CI covers it).
 
@@ -73,7 +73,7 @@ Remaining for follow-up phases: hand-polish generator output realism
 
 ### Phase 2 — Lazy per-extension compilation — DELIVERED
 
-The full registry compiled synchronously at startup (~680 patterns) — what
+The full registry compiled synchronously at startup (~683 patterns) — what
 blew the MCP 30-second deadline. Shipped in this phase:
 
 - `PatternRegistry::build_category_scanners_for_extension` narrows patterns
@@ -770,15 +770,14 @@ is a straight weighted sum (`aegis-core::risk`).
   executed code to different instrumented-line counts; see Phase 17C
   for the Codecov upload state)
 - The suite is platform-dependent — some tests are Unix-only — so the
-  counts are recorded per platform. The values below carry forward the
-  CI-measured totals from PR #208 plus the `list_categories` test added
-  here; this branch's test-count gate confirms them:
+  counts are recorded per platform. The values below include the Lean
+  project-audit fixtures and are checked by `scripts/check-test-count.py`:
 
   | Platform | Tests | Test binaries |
   | --- | --- | --- |
-  | Linux | 1019 | 31 |
-  | macOS | 1019 | 31 |
-  | Windows | 988 | 31 |
+  | Linux | 1036 | 32 |
+  | macOS | 1036 | 32 |
+  | Windows | 1005 | 32 |
 
   `scripts/check-test-count.py` re-measures the count from each lane's
   own test log and fails when this table no longer matches, so the

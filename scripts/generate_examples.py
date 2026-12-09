@@ -36,6 +36,9 @@ from dataclasses import dataclass
 # ---------------------------------------------------------------------------
 
 OVERRIDES: dict[str, str] = {
+    "lean-explicit-axiom": "axiom",
+    "lean-incomplete-proof": "sorry",
+    "lean-native-decide": "native_decide",
     "ai-formulaic-verb": "// This function leverages the config cache",
     "slop-em-dash": "—",
     "slop-ai-attribution": "co-authored-by: Claude",
@@ -586,7 +589,7 @@ def emit(patterns: list[dict], examples: dict[str, str], path: str) -> None:
         "/// legitimately share the same example text; merging arms would desync this",
         "/// file from `scripts/generate_examples.py`.",
         "#[must_use]",
-        "#[allow(clippy::match_same_arms)]",
+        "#[allow(clippy::match_same_arms)] // aegis-allow: generated one-arm-per-rule lookup keeps registry order explicit | expires=2027-12-31 | approver=maintainers",
         "pub fn example_for(name: &str) -> Option<&'static str> {",
         "    match name {",
     ]

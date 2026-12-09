@@ -63,6 +63,12 @@ values. See [Configuration](CONFIGURATION.md) for the profile schema.
 # Scan current directory
 aegis scan .
 
+# Review Lean proof-integrity and trust-policy markers
+aegis scan . --categories formal-verification
+
+# Audit Lean project/toolchain/CI configuration without running Lean or Lake
+aegis audit lean .
+
 # Scan with JSON output
 aegis -f json scan .
 
@@ -95,6 +101,25 @@ aegis scan . --detect-clones
 # their severity
 aegis scan . --classify-path "docs/**=docs" --classify-path "**/tests/**=fixture"
 ```
+
+### aegis audit lean
+
+Inventory Lean project roots, pinned toolchain declarations, Lake configuration,
+manifest shape, and supported GitHub Actions evidence. The audit is read-only;
+it does not evaluate `lakefile.lean`, read Lean source bodies, or run Lean/Lake.
+Use `--require` to make selected evidence mandatory. A requirement passes only
+when configuration is observed; an incomplete scan fails closed. See the
+[Lean project audit guide](LEAN_PROJECT_AUDIT.md) for CI integration and its
+trust boundaries.
+
+```bash
+aegis audit lean [path]
+aegis --format json audit lean [path]
+aegis audit lean . --require project --require toolchain --require ci-build
+```
+
+Requirements: `project`, `toolchain`, `manifest`, `ci-build`, `ci-test`,
+`ci-lint`, `ci-action-pin`, and `axiom-audit`.
 
 ### aegis list
 

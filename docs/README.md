@@ -12,13 +12,15 @@ Comprehensive security scanning tool for DevOps, CI/CD pipelines, and AI systems
 
 - [CLI Reference](guides/CLI.md) - All available commands
 - [Structural analysis](guides/STRUCTURAL_ANALYSIS.md) - Repository-level checks and their limits
+- [Lean formal-verification signals](guides/LEAN_FORMAL_VERIFICATION.md) - Static Lean source markers and their limits
+- [Lean project audit and CI](guides/LEAN_PROJECT_AUDIT.md) - Fast project inventory and Lean-backed CI boundaries
 - [Triage](guides/TRIAGE.md) - Path classes, synthetic values, and secret verdicts
 - [CI/CD Integration](guides/CICD_INTEGRATION.md) - GitHub, GitLab, Jenkins, Azure
 - [MCP Server](guides/MCP.md) - Model Context Protocol integration
 
 ## Patterns
 
-- [Detection Patterns](patterns/README.md) - Index of 679 patterns across 35 categories
+- [Detection Patterns](patterns/README.md) - Index of 683 patterns across 36 categories
 - [Category pages](patterns/categories/) - Per-category detail: regex, scoping, and verified examples for every pattern
 - [Pattern Specification](PATTERNS.md) - How patterns work
 - [Adding Patterns](guides/ADDING_PATTERNS.md) - Contribute new patterns
@@ -42,6 +44,8 @@ Comprehensive security scanning tool for DevOps, CI/CD pipelines, and AI systems
 
 - [Gap analysis, 2026-11-23](audits/2026-11-23-gap-analysis.md) - The
   current open findings and the ordered work to close them
+- [Lean project audit plan](audits/2026-12-03-lean-project-audit-plan.md) - Implementation decisions, scope, and validation record
+- [Lean integration research](audits/2026-12-03-lean-fast-integration-research.md) - Official-source research on Lake, caching, and CI safety
 - [Gap analysis, 2026-11-16](audits/2026-11-16-gap-analysis.md) - The
   pass whose work order was executed in full
 - [R7 consumer qualification](audits/2026-09-19-R7-consumer-qualification.md)

@@ -62,6 +62,48 @@ fn test_benchmark_rejects_a_zero_run_count() {
 }
 
 #[test]
+fn lean_audit_emits_machine_readable_project_evidence() {
+    let cfg = isolated_config();
+    let temp = tempfile::tempdir().unwrap();
+    std::fs::write(
+        temp.path().join("lean-toolchain"),
+        "leanprover/lean4:v4.18.0\n",
+    )
+    .unwrap();
+    std::fs::write(temp.path().join("lakefile.toml"), "name = \"sample\"\n").unwrap();
+    let output = cfg
+        .command()
+        .args(["--format", "json", "audit", "lean"])
+        .arg(temp.path())
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["schema_version"], 1);
+    assert_eq!(report["scan_root"], temp.path().display().to_string());
+    assert!(report["complete"].as_bool().unwrap_or(false));
+    assert_eq!(report["projects"][0]["root"], ".");
+}
+
+#[test]
+fn lean_audit_requirement_fails_when_evidence_is_missing() {
+    let cfg = isolated_config();
+    let temp = tempfile::tempdir().unwrap();
+    let output = cfg
+        .command()
+        .args(["audit", "lean", "--require", "project"])
+        .arg(temp.path())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("required Lean project evidence"));
+}
+
+#[test]
 fn test_scan_detects_aws_key() {
     let cfg = isolated_config();
     let file_path = std::env::temp_dir().join("aegis_test_aws.yaml");
@@ -782,5 +824,51 @@ fn test_scan_of_an_empty_directory_exits_0() {
         "stdout: {} stderr: {}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn scan_directory_reports_lean_formal_verification_markers() {
+    let cfg = isolated_config();
+    let root = tempfile::TempDir::new().unwrap();
+    let nested = root.path().join("Math").join("Examples");
+    std::fs::create_dir_all(&nested).unwrap();
+    std::fs::write(
+        nested.join("Proof.lean"),
+        concat!(
+            "-- sorry in a comment is ignored\n",
+            "axiom project_assumption : True\n",
+            "theorem unfinished : True := by sorry\n",
+            "theorem computed : (2 : Nat) = 2 := by native_decide\n",
+        ),
+    )
+    .unwrap();
+
+    let output = cfg
+        .command()
+        .args([
+            "--format",
+            "json",
+            "scan",
+            root.path().to_str().unwrap(),
+            "--categories",
+            "formal-verification",
+        ])
+        .output()
+        .unwrap();
+
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "a high-severity incomplete proof should fail the scan: {}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("lean-explicit-axiom"), "stdout: {stdout}");
+    assert!(stdout.contains("lean-incomplete-proof"), "stdout: {stdout}");
+    assert!(stdout.contains("lean-native-decide"), "stdout: {stdout}");
+    assert!(
+        !stdout.contains("sorry in a comment"),
+        "comment-only markers must not be findings: {stdout}"
     );
 }

@@ -122,6 +122,7 @@ pub mod devops;
 pub mod docs;
 pub mod examples;
 pub mod finance;
+pub mod formal_verification;
 pub mod frameworks;
 pub mod git_hygiene;
 pub mod git_ops;
@@ -178,6 +179,7 @@ pub fn all_patterns() -> Vec<Pattern> {
     patterns.extend(data_visualization::get());
     patterns.extend(finance::get());
     patterns.extend(frameworks::get());
+    patterns.extend(formal_verification::get());
     patterns.extend(graphql::get());
     patterns.extend(healthcare::get());
     patterns.extend(metadata::get());
@@ -220,6 +222,7 @@ pub fn by_category(category: &str) -> Vec<Pattern> {
         "data-visualization" => data_visualization::get(),
         "finance" => finance::get(),
         "frameworks" => frameworks::get(),
+        "formal-verification" => formal_verification::get(),
         "graphql" => graphql::get(),
         "healthcare" => healthcare::get(),
         "metadata" => metadata::get(),
