@@ -20,7 +20,8 @@ harness note is retained as an explicitly unfiled external issue draft.
 - Dependency advisories and notices were reconciled in [PR #255](https://github.com/aliasfoxkde/aegis/pull/255), merged as `3ed7426`; the superseded Dependabot PR #254 was closed.
 - The structural `pull_request_target` analysis merged in [PR #249](https://github.com/aliasfoxkde/aegis/pull/249) as `efcf3c8`. Its full CI passed after the NIST research citations were moved to the official publication PDFs and generated pattern docs were refreshed.
 - JUnit scan output merged in [PR #256](https://github.com/aliasfoxkde/aegis/pull/256) as `82781e4`. Its test counts include the Lean, structural, and JUnit suites (1042 Linux/macOS; 1011 Windows); full hosted CI passed.
-- This status refresh and the scanner performance roadmap are under review in [PR #258](https://github.com/aliasfoxkde/aegis/pull/258).
+- The status refresh and scanner performance roadmap merged in [PR #258](https://github.com/aliasfoxkde/aegis/pull/258) as `3e18c71`.
+- Recovered MCP per-scan options and the test-bundle cache merged in [PR #259](https://github.com/aliasfoxkde/aegis/pull/259) as `3456a13`; its strict local checks and full hosted CI passed. The enforced count is now 1051 tests on Linux/macOS and 1020 on Windows across 32 binaries.
 
 ## Current assessment
 
