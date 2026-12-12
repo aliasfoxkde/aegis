@@ -9,6 +9,10 @@ every release are attached to the matching GitHub release.
 
 ### Added
 
+- The CLI can emit JUnit XML with `--format junit` for CI test-report
+  ingestion. Findings become failed testcases; clean scanned files are
+  represented by a passing summary testcase. Matched source content is omitted.
+
 - Path classification now reaches every finding, not only the ones a
   file scan produced. `--env`, `--diff`, `--stdin`, `--staged`, and the
   statistical anomaly pass classify their findings against the same

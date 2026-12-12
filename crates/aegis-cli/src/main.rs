@@ -350,7 +350,7 @@ async fn main() -> Result<()> {
             let json = match cli.format {
                 None | Some(OutputFormat::Human) => false,
                 Some(OutputFormat::Json) => true,
-                Some(OutputFormat::Sarif) => anyhow::bail!("SARIF output is not supported for project audits; use --format human or --format json"),
+                Some(OutputFormat::Sarif | OutputFormat::Junit) => anyhow::bail!("SARIF and JUnit output are not supported for project audits; use --format human or --format json"),
             };
             lean_audit::run(&path, json, &required)?;
         }
