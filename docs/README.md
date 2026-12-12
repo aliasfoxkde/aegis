@@ -11,6 +11,7 @@ Comprehensive security scanning tool for DevOps, CI/CD pipelines, and AI systems
 ## Usage
 
 - [CLI Reference](guides/CLI.md) - All available commands
+- [Structural analysis](guides/STRUCTURAL_ANALYSIS.md) - Repository-level checks and their limits
 - [Lean formal-verification signals](guides/LEAN_FORMAL_VERIFICATION.md) - Static Lean source markers and their limits
 - [Lean project audit and CI](guides/LEAN_PROJECT_AUDIT.md) - Fast project inventory and Lean-backed CI boundaries
 - [Triage](guides/TRIAGE.md) - Path classes, synthetic values, and secret verdicts
