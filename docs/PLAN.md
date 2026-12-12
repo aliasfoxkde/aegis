@@ -770,15 +770,14 @@ is a straight weighted sum (`aegis-core::risk`).
   executed code to different instrumented-line counts; see Phase 17C
   for the Codecov upload state)
 - The suite is platform-dependent — some tests are Unix-only — so the
-  counts are recorded per platform. The values below carry forward the
-  CI-measured totals from PR #208 plus the `list_categories` test added
-  here; this branch's test-count gate confirms them:
+  counts are recorded per platform. The values below include the Lean
+  project-audit fixtures and are checked by `scripts/check-test-count.py`:
 
   | Platform | Tests | Test binaries |
   | --- | --- | --- |
-  | Linux | 1022 | 32 |
-  | macOS | 1022 | 32 |
-  | Windows | 991 | 32 |
+  | Linux | 1030 | 32 |
+  | macOS | 1030 | 32 |
+  | Windows | 999 | 32 |
 
   `scripts/check-test-count.py` re-measures the count from each lane's
   own test log and fails when this table no longer matches, so the
