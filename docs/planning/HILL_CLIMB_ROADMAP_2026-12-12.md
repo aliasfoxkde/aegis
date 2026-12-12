@@ -1,7 +1,7 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Date:** 2026-12-12
-**Revision audited:** `main` @ `773db5f` (3 modified files, not adopted)
+**Revision audited:** `main` @ `773db5f`
 **Evidence:** static source audit; no build or test was run because host I/O
 pressure was critical.
 **Branch:** `audit/hill-climb-roadmap-2026-12-12`, created from the revision
@@ -19,11 +19,11 @@ worse than no baseline.
 | Rank | Finding | Evidence |
 | --- | --- | --- |
 | P0 | Whole-tree materialization: all entries and all per-file outcomes are retained before merging | `crates/aegis-core/src/scanner.rs:1660-1733` |
-| P0/P1 | Baseline is permanent, unversioned suppression with no expiry or provenance | `scanner.rs:234-237,815,872,1175-1183` |
+| P0/P1 | Baseline fingerprints have no schema version, creation time, expiry, or provenance | `scanner.rs:250-295,1170-1183` |
 | P1 | Per-file extension-cache lock traffic and metrics-sink writes across rayon workers | `scanner.rs:511-540,241,1421-1424` |
 | P1 | Combined prefilter then every individual regex re-scans the same content; nested rayon | `pattern.rs:483-497`, `scanner.rs:982-1000` |
 | P1 | Full file read per worker (10 MiB cap) | `scanner.rs:169,1421` |
-| P2 | MCP admits 32 concurrent scans with no memory budget | `crates/aegis-mcp/src/main.rs:24`, `protocol.rs:38-53` |
+| P2 | MCP admits up to 32 in-flight requests, including scans, with no scan-memory budget | `crates/aegis-mcp/src/main.rs:19-21,1023-1033`, `protocol.rs:38-53` |
 | P2 | Documentation count drift (676 vs 683 patterns) | `README.md:10,88,221,228` |
 
 ## Iterations
@@ -96,7 +96,9 @@ and `E4` need benchmarks. `E5` and `E6` close the loop.
 
 ## Open questions
 
-- Whether the dirty working tree contains intentional in-progress edits (needs
-  `git status`, unavailable in the read-only audit).
-- Whether baseline permanence is intentional policy or an oversight; confirm
-  product intent before adding expiry.
+- Whether baseline age/provenance should become policy is a product decision;
+  no expiry should be added until rollout and compatibility requirements are
+  specified.
+- The directory-scan and matcher allocations are observed in source. Their
+  production impact still needs workload measurements before implementation
+  priority is finalized.
