@@ -19,8 +19,8 @@ harness note is retained as an explicitly unfiled external issue draft.
 
 - Dependency advisories and notices were reconciled in [PR #255](https://github.com/aliasfoxkde/aegis/pull/255), merged as `3ed7426`; the superseded Dependabot PR #254 was closed.
 - The structural `pull_request_target` analysis merged in [PR #249](https://github.com/aliasfoxkde/aegis/pull/249) as `efcf3c8`. Its full CI passed after the NIST research citations were moved to the official publication PDFs and generated pattern docs were refreshed.
-- JUnit scan output remains in [PR #256](https://github.com/aliasfoxkde/aegis/pull/256), rebased on the structural and dependency changes. Its recorded test counts now include both features; final hosted CI is the merge gate.
-- This audit and the scanner performance roadmap remain in [PR #258](https://github.com/aliasfoxkde/aegis/pull/258).
+- JUnit scan output merged in [PR #256](https://github.com/aliasfoxkde/aegis/pull/256) as `82781e4`. Its test counts include the Lean, structural, and JUnit suites (1042 Linux/macOS; 1011 Windows); full hosted CI passed.
+- This status refresh and the scanner performance roadmap are under review in [PR #258](https://github.com/aliasfoxkde/aegis/pull/258).
 
 ## Current assessment
 
@@ -33,17 +33,19 @@ static signals and an explicit project audit; `lake build` and related checks
 remain project-owned CI work rather than embedded Aegis execution.
 
 The main remaining weakness is coordination and evidence freshness, not a
-missing generic quality gate. Local work had accumulated multiple divergent
-worktrees and draft changes; at least two open PRs need dependency-audit
-reconciliation. New structural detectors also need carefully bounded scope
-and broader fixture evidence before the category grows.
+missing generic quality gate. The initial pass found divergent worktrees,
+draft changes, and dependency PRs blocked by fresh advisories; the dependency
+and feature PRs have since been reconciled and merged. Some old or unrelated
+local worktrees remain intentionally preserved. New structural detectors
+still need carefully bounded scope and broader fixture evidence before the
+category grows.
 
 ## Prioritized work ledger
 
 | Priority | Work | Next action | Exit evidence |
 |---|---|---|---|
 | P0 | Clear newly published RustSec findings and reconcile dependency PRs | Complete: PR #255 updated `serde_json` and `sha2`, regenerated notices, passed dependency checks, and merged; duplicate PR #254 is closed. | `cargo audit`, notices, dependency policy, and hosted required checks passed; no duplicate open dependency change. |
-| P0 | Finish current feature PRs without bypassing policy | Structural workflow analysis is complete in PR #249. JUnit output remains separate in PR #256; keep it rebased on current `main` and merge only with all required checks green. | Structural PR passed all 25 checks and squash-merged; JUnit merge awaits full required CI on its updated head. |
+| P0 | Finish current feature PRs without bypassing policy | Complete: structural workflow analysis merged in PR #249 and JUnit scan output merged in PR #256 after rebasing on current `main`. | Both focused PRs passed their required CI and squash-merged; output and workflow limits are documented. |
 | P1 | Close the harness job-manager defects | File the two recorded issues in `backend-fixed`: generic workspace staging for Aegis cargo profiles, and `wait` polling until a terminal state. Verify against a fresh Aegis checkout and a queued job. | Regressions prove profile staging works for Aegis and `wait` returns only at terminal status or timeout. |
 | P1 | Establish a durable worktree/branch reconciliation routine | Inventory each worktree by branch, upstream/PR, dirty paths, and disposition; port valuable uncommitted work to fresh branches; remove only clean, obsolete worktrees after content is accounted for. | No valuable uncommitted diff is stranded; active PR branches track current main; stale branches are mapped to merged/closed/unpublished work. |
 | P1 | Expand structural scanning only with parser-backed evidence | For workflow trust-boundary checks, define supported YAML semantics and execution paths, then add positives/negatives for checkout refs, artifact flow, reusable workflows, permissions, and later execution. Keep lexical heuristics conservative. | Supported-shape matrix, precision/recall corpus evidence, explicit unsupported cases, and no broadening without regression fixtures. |
