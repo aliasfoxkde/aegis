@@ -42,7 +42,24 @@ fn ensure_shared_bundle() -> std::path::PathBuf {
     const CLAIM_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(180);
     const POLL_INTERVAL: std::time::Duration = std::time::Duration::from_millis(200);
 
-    let dir = std::env::temp_dir().join("aegis-mcp-test-bundle");
+    // Include the integration-test executable identity so rebuilding the
+    // patterns or this test binary cannot reuse a bundle produced by an
+    // earlier checkout/build in the same system temp directory.
+    let executable = std::env::current_exe().expect("locate integration test executable");
+    let metadata = std::fs::metadata(&executable).expect("read integration test metadata");
+    let modified = metadata
+        .modified()
+        .expect("read integration test modification time")
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("integration test timestamp is after epoch")
+        .as_nanos();
+    let mut identity = std::collections::hash_map::DefaultHasher::new();
+    use std::hash::{Hash, Hasher};
+    executable.hash(&mut identity);
+    metadata.len().hash(&mut identity);
+    modified.hash(&mut identity);
+    let dir =
+        std::env::temp_dir().join(format!("aegis-mcp-test-bundle-{:016x}", identity.finish()));
     std::fs::create_dir_all(&dir).expect("create bundle cache dir");
     let bundle_path = dir.join("shipped.json.gz");
     if bundle_path.exists() {

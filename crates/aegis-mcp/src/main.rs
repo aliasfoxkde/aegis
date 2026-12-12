@@ -303,7 +303,13 @@ impl ServerState {
 fn shipped_bundle() -> Bundle {
     if let Some(path) = std::env::var_os(BUNDLE_ENV) {
         match Bundle::load(std::path::Path::new(&path)) {
-            Ok(bundle) => return bundle,
+            Ok(bundle) if bundle.validate().is_ok() => return bundle,
+            Ok(_) => {
+                eprintln!(
+                    "aegis-mcp: bundle at {} is invalid; compiling the shipped corpus",
+                    path.display()
+                );
+            }
             Err(error) => {
                 // A stale or corrupt cache must never shrink the rule set
                 // silently: fall back to compiling the embedded corpus.
@@ -962,22 +968,41 @@ fn apply_scan_overrides(
         }
     }
     if let Some(categories) = &overrides.categories {
-        options.categories.clone_from(categories);
+        if options.categories.is_empty() {
+            options.categories.clone_from(categories);
+        } else {
+            let operator_categories = &options.categories;
+            let intersection: Vec<String> = categories
+                .iter()
+                .filter(|category| {
+                    operator_categories
+                        .iter()
+                        .any(|allowed| allowed == *category)
+                })
+                .cloned()
+                .collect();
+            if intersection.is_empty() {
+                return Err(invalid_params(
+                    "scan category override does not intersect operator categories",
+                ));
+            }
+            options.categories = intersection;
+        }
     }
     if let Some(size) = overrides.max_file_size {
-        options.max_file_size = size;
+        options.max_file_size = options.max_file_size.min(size);
     }
     if let Some(scan_binary) = overrides.scan_binary {
-        options.scan_binary = scan_binary;
+        options.scan_binary &= scan_binary;
     }
     if let Some(use_gitignore) = overrides.use_gitignore {
-        options.use_gitignore = use_gitignore;
+        options.use_gitignore |= use_gitignore;
     }
     if let Some(use_aegisignore) = overrides.use_aegisignore {
-        options.use_aegisignore = use_aegisignore;
+        options.use_aegisignore |= use_aegisignore;
     }
     if let Some(detect_clones) = overrides.detect_clones {
-        options.detect_clones = detect_clones;
+        options.detect_clones |= detect_clones;
     }
     options.validate().map_err(invalid_params)?;
     Ok(scanner.cloned_with_options(options))
@@ -1498,8 +1523,8 @@ async fn write_response<W: tokio::io::AsyncWrite + Unpin>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use serde_json::json;
     use crate::protocol::ScanOverrides;
+    use serde_json::json;
 
     #[test]
     fn no_overrides_leaves_the_operated_scanner_untouched() {
@@ -1516,19 +1541,70 @@ mod tests {
     }
 
     #[test]
-    fn an_override_replaces_its_field_for_this_scan_only() {
+    fn overrides_can_narrow_but_not_widen_operator_scan_limits() {
         let scanner = Scanner::new();
         let overrides: ScanOverrides = serde_json::from_value(serde_json::json!({
             "maxFileSize": 4096,
             "scanBinary": true,
+            "useGitignore": false,
+            "useAegisignore": false,
+            "detectClones": true,
         }))
         .expect("overrides parse");
         let merged = apply_scan_overrides(&scanner, Some(&overrides)).expect("merge");
         assert_eq!(merged.scan_options().max_file_size, 4096);
-        assert!(merged.scan_options().scan_binary);
+        assert!(!merged.scan_options().scan_binary);
+        assert!(merged.scan_options().use_gitignore);
+        assert!(merged.scan_options().use_aegisignore);
+        assert!(merged.scan_options().detect_clones);
         // The scanner in force is untouched: the override is per-scan.
         assert_ne!(scanner.scan_options().max_file_size, 4096);
         assert!(!scanner.scan_options().scan_binary);
+    }
+
+    #[test]
+    fn category_overrides_intersect_operator_categories() {
+        let scanner = Scanner::new().with_options(ScanOptions {
+            categories: vec![String::from("secrets"), String::from("web-security")],
+            ..ScanOptions::default()
+        });
+        let overrides: ScanOverrides = serde_json::from_value(serde_json::json!({
+            "categories": ["secrets", "pii"]
+        }))
+        .expect("overrides parse");
+        let merged = apply_scan_overrides(&scanner, Some(&overrides)).expect("merge");
+        assert_eq!(merged.scan_options().categories, ["secrets"]);
+        assert_eq!(
+            scanner.scan_options().categories,
+            ["secrets", "web-security"]
+        );
+    }
+
+    #[test]
+    fn disjoint_category_overrides_are_rejected_instead_of_widened() {
+        let scanner = Scanner::new().with_options(ScanOptions {
+            categories: vec![String::from("secrets")],
+            ..ScanOptions::default()
+        });
+        let overrides: ScanOverrides = serde_json::from_value(serde_json::json!({
+            "categories": ["pii"]
+        }))
+        .expect("overrides parse");
+        assert!(apply_scan_overrides(&scanner, Some(&overrides)).is_err());
+    }
+
+    #[test]
+    fn larger_file_size_override_cannot_raise_the_operator_limit() {
+        let scanner = Scanner::new().with_options(ScanOptions {
+            max_file_size: 4096,
+            ..ScanOptions::default()
+        });
+        let overrides: ScanOverrides = serde_json::from_value(serde_json::json!({
+            "maxFileSize": 8192
+        }))
+        .expect("overrides parse");
+        let merged = apply_scan_overrides(&scanner, Some(&overrides)).expect("merge");
+        assert_eq!(merged.scan_options().max_file_size, 4096);
     }
 
     #[test]

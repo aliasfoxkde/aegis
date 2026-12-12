@@ -262,12 +262,12 @@ fn scan_options_schema() -> Value {
         "description": "Optional per-scan overrides; absent fields fall back to the operator configuration",
         "properties": {
             "severityThreshold": { "type": "string", "description": "Lowest severity to report (critical|high|medium|low|info); can only narrow the operator threshold" },
-            "categories": { "type": "array", "items": { "type": "string" }, "description": "Only report findings in these categories for this scan" },
-            "maxFileSize": { "type": "integer", "description": "Skip files larger than this many bytes" },
-            "scanBinary": { "type": "boolean", "description": "Include binary files in the walk" },
-            "useGitignore": { "type": "boolean", "description": "Honor .gitignore while walking" },
-            "useAegisignore": { "type": "boolean", "description": "Honor .aegisignore while walking" },
-            "detectClones": { "type": "boolean", "description": "Detect copy-paste code clones (reported in scan statistics)" },
+            "categories": { "type": "array", "items": { "type": "string" }, "description": "Only report these categories; intersects with operator categories when configured" },
+            "maxFileSize": { "type": "integer", "description": "Skip files larger than this many bytes; the lower operator or request limit applies" },
+            "scanBinary": { "type": "boolean", "description": "Include binary files only if the operator also permits it" },
+            "useGitignore": { "type": "boolean", "description": "Honor .gitignore when either the operator or request enables it" },
+            "useAegisignore": { "type": "boolean", "description": "Honor .aegisignore when either the operator or request enables it" },
+            "detectClones": { "type": "boolean", "description": "Detect copy-paste code clones if either the operator or request enables it" },
         },
         "additionalProperties": false,
     })
@@ -301,23 +301,24 @@ pub struct ScanOverrides {
     /// wins when both are set, so a client can narrow but never widen.
     #[serde(default)]
     pub severity_threshold: Option<String>,
-    /// Only report findings in these categories; replaces the operator
-    /// category list for this scan when present.
+    /// Only report findings in these categories; intersects with the
+    /// operator category list when it is constrained.
     #[serde(default)]
     pub categories: Option<Vec<String>>,
-    /// Skip files larger than this many bytes.
+    /// Skip files larger than this many bytes; the lower limit applies.
     #[serde(default)]
     pub max_file_size: Option<u64>,
-    /// Include binary files in the walk.
+    /// Include binary files only when the operator also permits it.
     #[serde(default)]
     pub scan_binary: Option<bool>,
-    /// Honor `.gitignore` while walking.
+    /// Honor `.gitignore` when either the operator or request enables it.
     #[serde(default)]
     pub use_gitignore: Option<bool>,
-    /// Honor `.aegisignore` while walking.
+    /// Honor `.aegisignore` when either the operator or request enables it.
     #[serde(default)]
     pub use_aegisignore: Option<bool>,
-    /// Detect copy-paste code clones; pairs land in the scan statistics.
+    /// Detect copy-paste code clones when either the operator or request
+    /// enables it; pairs land in the scan statistics.
     #[serde(default)]
     pub detect_clones: Option<bool>,
 }
@@ -776,6 +777,17 @@ mod tests {
             .map(|v| v.as_str().unwrap())
             .collect();
         assert_eq!(required, vec!["content"]);
+        for name in ["scan_string", "scan_file", "scan_dir"] {
+            assert!(
+                tools
+                    .iter()
+                    .find(|tool| tool["name"] == name)
+                    .is_some_and(|tool| {
+                        tool["inputSchema"]["properties"]["options"]["type"] == "object"
+                    }),
+                "{name} must expose per-scan options"
+            );
+        }
     }
 
     #[test]
@@ -817,6 +829,7 @@ mod tests {
             Some(json!({
                 "content": "OPENAI_KEY = \"sk-U6JX9JE2SMfjqS8iK9uj9Q\"",
                 "source": "fixture",
+                "options": { "categories": ["secrets"] },
             })),
         )
         .await;
