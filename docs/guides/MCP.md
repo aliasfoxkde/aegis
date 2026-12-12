@@ -289,10 +289,14 @@ Responses are JSON-RPC 2.0. Scan results carry `finding_count`,
 }
 ```
 
+Finding `kind` may also be `structural` for repository-configuration checks
+that combine fields from a workflow; the first such check is in the existing
+`devops` category and appears in full file/directory scan results.
+
 `list_patterns` returns `{"patterns": [...], "total": N}`;
 `list_categories` returns a plain array of category names;
 `update_bundle` returns `{"success": true, "message": "...", "pattern_count": N}`
-where `N` is the number of rules in the installed bundle (670 for the
+where `N` is the number of rules in the installed bundle (680 for the
 default embedded set).
 
 ## Error Responses

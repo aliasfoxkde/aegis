@@ -655,7 +655,7 @@ NIST SP 800-190 (Container Security) reference detected
 (?i)nist\s*800[-_]?190|container\s*security\s*guide
 ```
 
-**Reference**: <https://csrc.nist.gov/publications/detail/sp/800-190/final>
+**Reference**: <https://nvlpubs.nist.gov/NISTpubs/SpecialPublications/NIST.SP.800-190.pdf>
 
 **Input that fires** (verified by the liveness test):
 
@@ -682,7 +682,7 @@ NIST SP 800-53 reference detected
 (?i)nist\s*800[-_]?53|sp\s*800[-_]?53
 ```
 
-**Reference**: <https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final>
+**Reference**: <https://nvlpubs.nist.gov/NISTpubs/SpecialPublications/NIST.SP.800-53r5.pdf>
 
 **Input that fires** (verified by the liveness test):
 
