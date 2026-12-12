@@ -1439,9 +1439,38 @@ impl Scanner {
                 self.metrics_sink.write().push(metrics);
             }
         }
-
         let (mut findings, ast_inspection, suppressed_count) =
             self.scan_string_with_inspection(&content, &source);
+        if crate::structure::is_workflow_path(&source)
+            && (self.options.categories.is_empty()
+                || self
+                    .options
+                    .categories
+                    .iter()
+                    .any(|category| category == "devops"))
+        {
+            let mut structural_findings: Vec<Finding> =
+                crate::structure::analyze_workflow(&source, &content)
+                    .into_iter()
+                    .map(|observation| {
+                        Finding::new(
+                            observation.pattern_name,
+                            "devops",
+                            Severity::High.to_string(),
+                            "high",
+                            Location::new(observation.path, 1, 0, observation.evidence),
+                            observation.evidence,
+                            observation.description,
+                        )
+                        .with_reference(
+                            "https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target",
+                        )
+                        .with_kind(FindingKind::Structural)
+                    })
+                    .collect();
+            structural_findings.retain(|finding| self.passes_post_filters(finding));
+            findings.extend(self.filter_baseline(structural_findings));
+        }
 
         // A classified path — documentation, test fixtures — reports its
         // findings at low severity so they stop competing with real
@@ -2423,6 +2452,54 @@ mod tests {
         let (_findings, stats) = scanner.scan_dir(temp_dir.path()).unwrap();
         // Should have scanned at least the 2 files we created
         assert!(stats.files_scanned >= 2);
+    }
+
+    #[test]
+    fn directory_scan_reports_relationship_aware_workflow_finding() {
+        let temp_dir = TempDir::new().unwrap();
+        let workflows = temp_dir.path().join(".github/workflows");
+        std::fs::create_dir_all(&workflows).unwrap();
+        std::fs::write(
+            workflows.join("unsafe.yml"),
+            "name: CI\non:\n  pull_request_target:\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n      - run: npm test\n",
+        )
+        .unwrap();
+
+        let findings = Scanner::new().scan_dir(temp_dir.path()).unwrap().0;
+        let finding = findings
+            .iter()
+            .find(|finding| finding.pattern == "github-actions-pull-request-target-untrusted-code")
+            .expect("unsafe workflow should produce a structural finding");
+        assert_eq!(finding.kind, FindingKind::Structural);
+        assert_eq!(finding.category, "devops");
+        assert_eq!(finding.severity, "high");
+        assert_eq!(
+            finding.reference.as_deref(),
+            Some("https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target")
+        );
+        let json = serde_json::to_value(finding).unwrap();
+        assert_eq!(json["kind"], "structural");
+
+        let workflow = workflows.join("unsafe.yml");
+        for options in [
+            ScanOptions {
+                severity_threshold: Some("critical".to_string()),
+                ..ScanOptions::default()
+            },
+            ScanOptions {
+                categories: vec!["secrets".to_string()],
+                ..ScanOptions::default()
+            },
+        ] {
+            let filtered = Scanner::new()
+                .with_options(options)
+                .scan_file(&workflow)
+                .unwrap()
+                .0;
+            assert!(filtered.iter().all(|finding| {
+                finding.pattern != "github-actions-pull-request-target-untrusted-code"
+            }));
+        }
     }
 
     #[test]
