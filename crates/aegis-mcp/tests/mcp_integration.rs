@@ -37,6 +37,8 @@ fn mcp_binary() -> std::path::PathBuf {
 /// claim from a killed process resolves by timeout — the waiter falls
 /// back to compiling on its own rather than hanging.
 fn ensure_shared_bundle() -> std::path::PathBuf {
+    use std::hash::{Hash, Hasher};
+
     use aegis_core::Bundle;
 
     const CLAIM_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(180);
@@ -54,7 +56,6 @@ fn ensure_shared_bundle() -> std::path::PathBuf {
         .expect("integration test timestamp is after epoch")
         .as_nanos();
     let mut identity = std::collections::hash_map::DefaultHasher::new();
-    use std::hash::{Hash, Hasher};
     executable.hash(&mut identity);
     metadata.len().hash(&mut identity);
     modified.hash(&mut identity);
