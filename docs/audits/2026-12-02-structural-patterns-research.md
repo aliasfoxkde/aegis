@@ -81,7 +81,7 @@ guidance as complementary controls.
 
 NIST SSDF is a high-level set of secure-development practices designed to be
 integrated into an SDLC; it is a program framework, not a repository scanner
-rule catalog ([NIST SP 800-218](https://csrc.nist.gov/pubs/sp/800/218/final)).
+rule catalog ([NIST SP 800-218](https://nvlpubs.nist.gov/NISTpubs/SpecialPublications/NIST.SP.800-218.pdf)).
 Use it to map organizational practices and evidence, while Aegis remains
 limited to properties that can be observed from source/configuration.
 
@@ -118,4 +118,4 @@ GitHub/runtime state.
 - GitHub Actions security reference:
   https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
 - NIST SSDF 1.1:
-  https://csrc.nist.gov/pubs/sp/800/218/final
+  https://nvlpubs.nist.gov/NISTpubs/SpecialPublications/NIST.SP.800-218.pdf
