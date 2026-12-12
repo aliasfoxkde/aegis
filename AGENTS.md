@@ -14,7 +14,7 @@ All of these were verified to pass from the repository root on the current worki
 # Build
 cargo build --workspace --release
 
-# Test (1030 tests across 32 test binaries on Linux and macOS; 999 on Windows — includes Lean project audit fixtures)
+# Test (1036 tests across 32 test binaries on Linux and macOS; 1005 on Windows — includes Lean project audit and JUnit output fixtures)
 cargo test --workspace
 
 # Lint (enforced: clean, zero warnings)
