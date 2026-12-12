@@ -48,6 +48,7 @@ impl Output {
             OutputFormat::Human => self.write_human(findings, stats, risk),
             OutputFormat::Json => self.write_json(findings, stats, risk),
             OutputFormat::Sarif => self.write_sarif(findings, stats, risk),
+            OutputFormat::Junit => self.write_junit(findings, stats),
         }
     }
 
@@ -178,6 +179,92 @@ impl Output {
         let output = JsonOutput { findings, stats };
         let json = serde_json::to_string_pretty(&output).map_err(|_| std::fmt::Error)?;
         writeln!(self.buffer, "{json}")?;
+        Ok(())
+    }
+
+    /// JUnit XML: one `<testsuite>` per scanned file, one failed
+    /// `<testcase>` per finding. CI platforms (GitHub Actions, GitLab,
+    /// Jenkins) ingest this natively and render the scan in their tests
+    /// tab, so a regression shows up as a red test with the rule name and
+    /// location — no custom dashboard required.
+    ///
+    /// Secrets never appear: findings are rendered through their rule
+    /// name, description, and location only, mirroring the JSON render's
+    /// `skip`ped matched-content field.
+    fn write_junit(
+        &mut self,
+        findings: &[Finding],
+        stats: &ScanStats,
+    ) -> Result<(), std::fmt::Error> {
+        use std::collections::BTreeMap;
+        use std::fmt::Write as _;
+
+        // Group by file; BTreeMap keeps suites in a stable, diff-friendly order.
+        let mut by_file: BTreeMap<&str, Vec<&Finding>> = BTreeMap::new();
+        for finding in findings {
+            by_file
+                .entry(finding.location.file.as_str())
+                .or_default()
+                .push(finding);
+        }
+
+        let files_scanned = stats.files_scanned.max(by_file.len());
+        let clean_file_count = files_scanned.saturating_sub(by_file.len());
+        // Findings are individual testcases. A passing testcase summarizes
+        // clean files because ScanStats does not retain their paths.
+        let testcase_count = findings.len() + usize::from(clean_file_count > 0);
+        writeln!(self, r#"<?xml version="1.0" encoding="UTF-8"?>"#)?;
+        writeln!(
+            self,
+            r#"<testsuites name="Aegis Security Scan" tests="{}" failures="{}">"#,
+            testcase_count,
+            findings.len()
+        )?;
+
+        for (file, file_findings) in &by_file {
+            writeln!(
+                self,
+                r#"  <testsuite name="{}" tests="{}" failures="{}">"#,
+                xml_escape(file),
+                file_findings.len(),
+                file_findings.len()
+            )?;
+            for finding in file_findings {
+                writeln!(
+                    self,
+                    r#"    <testcase name="{}" classname="{}">"#,
+                    xml_escape(&finding.pattern),
+                    xml_escape(&finding.category)
+                )?;
+                writeln!(
+                    self,
+                    r#"      <failure message="{} ({}:{})" type="{}">{} at {}:{}</failure>"#,
+                    xml_escape(&finding.description),
+                    xml_escape(file),
+                    finding.location.line,
+                    xml_escape(&finding.severity),
+                    xml_escape(&finding.pattern),
+                    xml_escape(file),
+                    finding.location.line,
+                )?;
+                writeln!(self, "    </testcase>")?;
+            }
+            writeln!(self, "  </testsuite>")?;
+        }
+        // Files scanned but clean: a single synthetic suite keeps the
+        // totals honest when every file passed.
+        if clean_file_count > 0 {
+            writeln!(
+                self,
+                r#"  <testsuite name="clean files" tests="1" failures="0">"#
+            )?;
+            writeln!(
+                self,
+                r#"    <testcase name="{clean_file_count} files with no findings" classname="aegis"/>"#
+            )?;
+            writeln!(self, "  </testsuite>")?;
+        }
+        writeln!(self, "</testsuites>")?;
         Ok(())
     }
 
@@ -381,6 +468,33 @@ pub(crate) fn severity_to_sarif_level(severity: &str) -> String {
     }
 }
 
+/// Escape XML reserved characters for attribute and text content.
+///
+/// Findings and paths carry operator-controlled strings (file names, rule
+/// descriptions); an unescaped `<` or `&` would produce a document CI
+/// parsers reject — or worse, silently mis-parse.
+fn xml_escape(value: &str) -> String {
+    let mut escaped = String::with_capacity(value.len());
+    for ch in value.chars() {
+        let valid_xml_char = matches!(ch, '\t' | '\n' | '\r')
+            || ('\u{20}'..='\u{d7ff}').contains(&ch)
+            || ('\u{e000}'..='\u{fffd}').contains(&ch)
+            || ('\u{10000}'..='\u{10ffff}').contains(&ch);
+        if !valid_xml_char {
+            continue;
+        }
+        match ch {
+            '&' => escaped.push_str("&amp;"),
+            '<' => escaped.push_str("&lt;"),
+            '>' => escaped.push_str("&gt;"),
+            '"' => escaped.push_str("&quot;"),
+            '\'' => escaped.push_str("&apos;"),
+            _ => escaped.push(ch),
+        }
+    }
+    escaped
+}
+
 #[cfg(test)]
 pub(crate) fn truncate_string(s: &str, max_len: usize) -> String {
     if s.len() <= max_len {
@@ -492,6 +606,102 @@ mod tests {
     use super::*;
     use crate::pattern_state::PatternState;
     use aegis_core::{Finding, Location, RiskScore, ScanStats};
+
+    #[test]
+    fn junit_renders_wellformed_xml_with_failed_testcases() {
+        let finding = make_test_finding();
+        let stats = make_test_stats();
+        let mut output = Output::new(OutputFormat::Junit, false);
+        output
+            .write_findings(&[finding], &stats, &make_test_risk())
+            .expect("junit renders");
+
+        let rendered = output.to_string();
+        assert!(
+            rendered.starts_with(r#"<?xml version="1.0""#),
+            "got: {rendered}"
+        );
+        assert!(rendered.contains(r#"<failure message="Hardcoded secret detected (test.rs:10)""#));
+        assert!(rendered.contains(r#"name="hardcoded-secret""#));
+        assert!(rendered.contains(r#"<testsuites name="Aegis Security Scan""#));
+    }
+
+    #[test]
+    fn junit_escapes_xml_reserved_characters() {
+        let mut finding = make_test_finding();
+        finding.description = String::from("Secret with <tag> & 'quotes'\u{1} here");
+        let stats = make_test_stats();
+        let mut output = Output::new(OutputFormat::Junit, false);
+        output
+            .write_findings(&[finding], &stats, &make_test_risk())
+            .expect("junit renders");
+
+        let rendered = output.to_string();
+        assert!(
+            rendered.contains("&lt;tag&gt; &amp; &apos;quotes&apos; here"),
+            "got: {rendered}"
+        );
+        assert!(
+            !rendered.contains("<tag>"),
+            "raw markup must not survive escaping"
+        );
+        assert!(
+            !rendered.contains('\u{1}'),
+            "XML 1.0 control chars are invalid"
+        );
+    }
+
+    #[test]
+    fn junit_of_a_clean_scan_reports_a_passing_suite() {
+        let stats = make_test_stats();
+        let mut output = Output::new(OutputFormat::Junit, false);
+        output
+            .write_findings(&[], &stats, &make_test_risk())
+            .expect("junit renders");
+
+        let rendered = output.to_string();
+        assert!(rendered.contains(r#"failures="0""#), "got: {rendered}");
+        assert!(rendered.contains("clean files"));
+        assert!(
+            !rendered.contains("<failure"),
+            "no failure nodes on a clean scan"
+        );
+    }
+
+    #[test]
+    fn junit_never_carries_matched_content_or_line_text() {
+        let finding = make_test_finding();
+        let stats = make_test_stats();
+        let mut output = Output::new(OutputFormat::Junit, false);
+        output
+            .write_findings(&[finding], &stats, &make_test_risk())
+            .expect("junit renders");
+        let rendered = output.to_string();
+        assert!(
+            !rendered.contains("secret = 'abc'"),
+            "line text leaked: {rendered}"
+        );
+    }
+
+    #[test]
+    fn junit_aggregate_counts_match_rendered_testcases() {
+        let first = make_test_finding();
+        let mut second = make_test_finding();
+        second.pattern = "another-rule".into();
+        let mut stats = make_test_stats();
+        stats.files_scanned = 3;
+        let mut output = Output::new(OutputFormat::Junit, false);
+        output
+            .write_findings(&[first, second], &stats, &make_test_risk())
+            .expect("junit renders");
+
+        let rendered = output.to_string();
+        assert!(
+            rendered.contains(r#"<testsuites name="Aegis Security Scan" tests="3" failures="2">"#)
+        );
+        assert!(rendered.contains(r#"<testsuite name="clean files" tests="1" failures="0">"#));
+        assert_eq!(rendered.matches("<testcase ").count(), 3);
+    }
 
     fn test_state() -> PatternState {
         PatternState::default()

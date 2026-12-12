@@ -38,7 +38,7 @@ GitHub Actions `pull_request_target` workflow; it is reported in the existing
 focus on it. It does not run for staged or diff scans. See
 [Structural analysis](STRUCTURAL_ANALYSIS.md) for scope and limitations.
 
-**Global flags:** `-f, --format <human|json|sarif>` is a top-level
+**Global flags:** `-f, --format <human|json|sarif|junit>` is a top-level
 option, so it must come **before** the subcommand
 (`aegis --format json scan .`). `-c, --config <profile>`, `-q, --quiet`,
 and `-v, --verbose` are marked global in clap and may appear anywhere.
@@ -71,6 +71,9 @@ aegis audit lean .
 
 # Scan with JSON output
 aegis -f json scan .
+
+# Emit JUnit XML for CI test-report ingestion
+aegis --format junit scan . --output-file aegis-results.xml
 
 # Scan with severity filter
 aegis scan . --severity-threshold high
