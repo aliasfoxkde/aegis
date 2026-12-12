@@ -16,6 +16,7 @@ cov/
 temp/
 .claude/
 CLAUDE.md
+/.worktrees/
 
 # Python bytecode
 __pycache__/
