@@ -473,6 +473,37 @@ impl Scanner {
         &self.options
     }
 
+    /// A scan-ready copy of the scanner carrying `options`.
+    ///
+    /// Every heavy field (registry, ignore manager, metrics sink) is
+    /// `Arc`-shared, so the copy only duplicates the options and drops the
+    /// per-extension cache — the next scan recompiles the cached category
+    /// scanners for the options in force. Wire surfaces use this to serve
+    /// a per-request option override without mutating the scanner other
+    /// requests are reading.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the extension-scanner lock was poisoned by a panic in
+    /// another thread.
+    #[must_use]
+    pub fn cloned_with_options(&self, options: ScanOptions) -> Scanner {
+        let include_disabled = options.include_disabled;
+        let path_classes = options.path_classes.clone();
+        Scanner {
+            registry: Arc::clone(&self.registry),
+            ignore_manager: Arc::clone(&self.ignore_manager),
+            options,
+            path_classes: PathClassMatcher::new(&path_classes),
+            extension_scanners: RwLock::new(std::collections::HashMap::new()),
+            last_include_disabled: AtomicBool::new(include_disabled),
+            loaded_user_pattern_files: Mutex::new(HashSet::new()),
+            baseline_cache: std::sync::OnceLock::new(),
+            metrics_sink: Arc::clone(&self.metrics_sink),
+            scan_pool: std::sync::OnceLock::new(),
+        }
+    }
+
     /// Update options and rebuild category scanners if needed
     ///
     /// # Panics

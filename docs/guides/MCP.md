@@ -86,6 +86,26 @@ the file and restarting the server. See
 ## Available Tools
 
 The server accepts JSON-RPC requests over stdin and responds on stdout.
+`scan_string`, `scan_file`, and `scan_dir` accept an optional `options`
+object on the MCP `tools/call` surface. It can set `severityThreshold`,
+`categories`, `maxFileSize`, `scanBinary`, `useGitignore`,
+`useAegisignore`, and `detectClones` for that call. Unspecified fields
+inherit the operator profile. These settings can only narrow the scan:
+severity uses the stricter threshold, categories intersect the operator's
+list, file size uses the lower limit, binary scanning cannot be enabled
+against operator settings, ignore files remain enabled if either side
+requires them, and clone detection remains enabled if either side requires
+it. A category request disjoint from the operator list is rejected. Caller
+options cannot change the baseline, path classes, enabled-pattern state,
+or filesystem sandbox.
+The original custom JSON-RPC methods retain their positional parameters
+and operator defaults.
+
+`AEGIS_MCP_BUNDLE` loads an operator-supplied bundle at startup in place of
+the embedded pattern corpus. Invalid or unreadable bundles produce a
+diagnostic and fall back to the embedded corpus. The integration test suite
+uses this setting with a temporary, build-specific bundle to avoid compiling
+the pattern corpus in every spawned server process.
 
 ### scan_string
 
