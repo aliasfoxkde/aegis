@@ -70,6 +70,11 @@ def is_ignored(path: str) -> bool:
     normalized = normalize(path)
     if any(part in normalized for part in IGNORED_PATH_PARTS):
         return True
+    # Criterion benches are executable validation targets, not production
+    # paths. `cargo llvm-cov --workspace` does not instrument bench targets;
+    # their execution is checked by the benchmark workflow instead.
+    if "/benches/" in f"/{normalized}":
+        return True
     if normalized.endswith(IGNORED_BASENAMES) and "crates/" not in normalized:
         return True
     return False

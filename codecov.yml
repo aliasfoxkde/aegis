@@ -28,6 +28,7 @@ coverage:
 
 ignore:
   - "crates/aegis-wasm"
+  - "crates/*/benches/**"
   - "src/main.rs"
 
 comment:

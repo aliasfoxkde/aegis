@@ -59,6 +59,9 @@ class IgnoreTest(unittest.TestCase):
     def test_the_bootstrap_binary_is_not_counted(self) -> None:
         self.assertTrue(helper.is_ignored("src/main.rs"))
 
+    def test_criterion_benches_are_not_counted_as_production_coverage(self) -> None:
+        self.assertTrue(helper.is_ignored("crates/aegis-core/benches/entropy.rs"))
+
     def test_an_ordinary_crate_binary_is_counted(self) -> None:
         self.assertFalse(helper.is_ignored("crates/aegis-cli/src/main.rs"))
 
