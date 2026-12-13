@@ -557,7 +557,10 @@ pub fn refresh_baseline(opts: &ScanOptions) -> Result<ScanResult> {
     }
 
     let scan_options = ScanOptions {
-        path: root,
+        // Preserve the caller's path spelling while scanning: canonical
+        // paths can differ across invocations on platforms such as macOS,
+        // which would change line-sensitive baseline fingerprints.
+        path: opts.path.clone(),
         baseline: None,
         output_file: None,
         format: OutputFormat::Json,
