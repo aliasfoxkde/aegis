@@ -6,24 +6,24 @@ use parking_lot::{Mutex, RwLock};
 use rayon::prelude::*;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 use walkdir::WalkDir;
 
 use crate::anomalies::{self, FileMetrics};
 use crate::clone::{CloneDetector, CloneReport};
 use crate::entropy::shannon_entropy;
-use crate::suppression::{SuppressionManager, SYNTHETIC_TAG};
+use crate::suppression::{SYNTHETIC_TAG, SuppressionManager};
 
 use crate::ast::{AstAnalyzer, AstInspectionStatus};
 use crate::bundle::Bundle;
 use crate::config::{Config, PathClassRule};
 use crate::finding::{Finding, FindingKind, InspectionStatus, Location, ScanStats};
 use crate::ignore::IgnoreManager;
-use crate::path_class::{apply_path_class, PathClassMatcher};
+use crate::path_class::{PathClassMatcher, apply_path_class};
 use crate::pattern::{PatternDefinition, PatternRegistry, Severity};
-use crate::secret_triage::{triage_secret, SECRET_CATEGORY};
+use crate::secret_triage::{SECRET_CATEGORY, triage_secret};
 
 const DIRECTORY_SCAN_BATCH_SIZE: usize = 256;
 /// The current metadata schema for JSON reports that can be used as baselines.
@@ -302,7 +302,7 @@ pub struct Scanner {
     /// Per-extension category scanners ("" = sources without an extension);
     /// values contain only patterns applicable to that extension
     extension_scanners:
-        RwLock<std::collections::HashMap<String, Vec<crate::pattern::CategoryScanner>>>,
+        RwLock<std::collections::HashMap<String, Arc<Vec<crate::pattern::CategoryScanner>>>>,
     /// Track last include_disabled setting to invalidate cache
     last_include_disabled: AtomicBool,
     /// `.aegis.yml` files already merged into the registry, keyed by
@@ -631,11 +631,13 @@ impl Scanner {
     fn get_scanners_for_extension(
         &self,
         ext: Option<&str>,
-    ) -> Vec<crate::pattern::CategoryScanner> {
+    ) -> Arc<Vec<crate::pattern::CategoryScanner>> {
         let key = ext.unwrap_or("").trim_start_matches('.').to_lowercase();
 
+        // Arc: the per-file path clones one refcount, not every compiled
+        // regex and pattern name in the extension's scanner set.
         if let Some(scanners) = self.extension_scanners.read().get(&key) {
-            return scanners.clone();
+            return Arc::clone(scanners);
         }
 
         let scanners: Vec<crate::pattern::CategoryScanner> = self
@@ -652,9 +654,10 @@ impl Scanner {
             })
             .collect();
 
+        let scanners = Arc::new(scanners);
         self.extension_scanners
             .write()
-            .insert(key, scanners.clone());
+            .insert(key, Arc::clone(&scanners));
 
         scanners
     }
@@ -1128,7 +1131,7 @@ impl Scanner {
             scanners
         } else {
             owned_scanners = self.get_scanners_for_extension(ext);
-            &owned_scanners
+            owned_scanners.as_slice()
         };
 
         // Use category scanners with regex-set candidate selection.
@@ -1812,7 +1815,7 @@ impl Scanner {
             let result = self.scan_file_with_root_and_scanners(
                 &path,
                 Some(root),
-                scanners.map(Vec::as_slice),
+                scanners.map(|scanners| scanners.as_slice()),
             );
             (path, result)
         };
@@ -2762,11 +2765,13 @@ mod tests {
         for index in 0..257 {
             let file = temp_dir.path().join(format!("file-{index:03}.txt"));
             let unit_id = file.to_string_lossy();
-            assert!(stats
-                .inspection_ledger
-                .units
-                .iter()
-                .any(|unit| unit.unit_id == unit_id.as_ref()));
+            assert!(
+                stats
+                    .inspection_ledger
+                    .units
+                    .iter()
+                    .any(|unit| unit.unit_id == unit_id.as_ref())
+            );
         }
     }
 
@@ -3686,9 +3691,11 @@ mod tests {
         )])
         .unwrap();
 
-        assert!(!scanner
-            .scan_string("ENV API_TOKEN=example", "Dockerfile")
-            .is_empty());
+        assert!(
+            !scanner
+                .scan_string("ENV API_TOKEN=example", "Dockerfile")
+                .is_empty()
+        );
         assert!(
             scanner
                 .scan_string("ENV API_TOKEN=example", "src/client.rs")
@@ -3795,9 +3802,11 @@ patterns:
     fn test_scan_string_suppresses_ast_findings_by_directive() {
         let scanner = Scanner::new();
         let unsuppressed = scanner.scan_string("eval('untrusted')\n", "fixture.py");
-        assert!(unsuppressed
-            .iter()
-            .any(|f| f.pattern == "dangerous-execution"));
+        assert!(
+            unsuppressed
+                .iter()
+                .any(|f| f.pattern == "dangerous-execution")
+        );
 
         let suppressed = scanner.scan_string(
             "eval('untrusted')  # aegis:ignore:dangerous-execution\n",
