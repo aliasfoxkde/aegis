@@ -1818,7 +1818,10 @@ impl Scanner {
         // Every file in this walk shares the one pool, so the honest
         // worker count is the pool width, capped by the amount of work.
         file_stats.workers_used = self.options.workers.max(1).min(scanned_entries.max(1));
-        merged_stats.merge(&file_stats);
+        // The per-file ledger already owns every inspected path. Move it
+        // into the final stats instead of cloning the full million-file
+        // ledger at the end of the scan.
+        merged_stats.merge_owned(file_stats);
 
         // A tree with no files in it has nothing to inspect, and "nothing
         // to inspect" is a completed inspection rather than an unproven
