@@ -14,7 +14,9 @@ use criterion::{criterion_group, criterion_main, Criterion};
 use std::fs;
 /// criterion's own `black_box` is deprecated in favor of the std hint.
 use std::hint::black_box;
+use std::time::Duration;
 use tempfile::TempDir;
+use walkdir::WalkDir;
 
 /// Build a synthetic-but-realistic source: repetitive code lines (the
 /// common case for the combined-regex pre-filter) interspersed with a few
@@ -92,6 +94,53 @@ fn bench_scan_string(c: &mut Criterion) {
     group.finish();
 }
 
+fn corpus_sources() -> Vec<(String, String)> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/corpus");
+    let mut sources = Vec::new();
+    for entry in WalkDir::new(&root) {
+        let entry = entry.expect("walk corpus fixture");
+        if !entry.file_type().is_file() {
+            continue;
+        }
+        let relative = entry
+            .path()
+            .strip_prefix(&root)
+            .expect("corpus file is under corpus root")
+            .to_string_lossy()
+            .into_owned();
+        let content = fs::read_to_string(entry.path()).expect("read corpus fixture");
+        sources.push((relative, content));
+    }
+    sources.sort_by(|left, right| left.0.cmp(&right.0));
+    assert!(!sources.is_empty(), "corpus fixture must not be empty");
+    sources
+}
+
+fn bench_corpus_scan(c: &mut Criterion) {
+    let scanner = bundled_scanner();
+    let sources = corpus_sources();
+    let total_bytes = sources
+        .iter()
+        .map(|(_, content)| u64::try_from(content.len()).unwrap_or(u64::MAX))
+        .sum();
+    for (path, content) in &sources {
+        drop(scanner.scan_string(content, path));
+    }
+
+    let mut group = c.benchmark_group("corpus_scan");
+    group.throughput(criterion::Throughput::Bytes(total_bytes));
+    group.sample_size(20);
+    group.measurement_time(Duration::from_secs(10));
+    group.bench_function("labeled_repository_corpus", |b| {
+        b.iter(|| {
+            for (path, content) in &sources {
+                black_box(scanner.scan_string(black_box(content), black_box(path)));
+            }
+        });
+    });
+    group.finish();
+}
+
 fn bench_extension_dispatch(c: &mut Criterion) {
     let scanner = bundled_scanner();
     let source = synthetic_source(1_024);
@@ -161,6 +210,7 @@ fn bench_parallel_directory_scan(c: &mut Criterion) {
 criterion_group!(
     benches,
     bench_scan_string,
+    bench_corpus_scan,
     bench_extension_dispatch,
     bench_parallel_directory_scan
 );
