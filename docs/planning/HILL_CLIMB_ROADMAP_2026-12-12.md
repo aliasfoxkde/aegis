@@ -1,9 +1,8 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Date:** 2026-12-12
-**Revision audited:** `main` @ `773db5f`
-**Evidence:** static source audit; no build or test was run because host I/O
-pressure was critical.
+**Revision audited:** `main` @ `fc64de0` (E2 merged)
+**Evidence:** source audit, E2 hosted CI, and E3 before/after Criterion runs.
 **Branch:** `audit/hill-climb-roadmap-2026-12-12`, created from the revision
 above. Retarget onto `main` before merging; this document changes no code.
 
@@ -59,7 +58,7 @@ ledger representation while preserving the public receipt contract.
 
 ### E2 — Baseline lifecycle
 
-**Implementation complete; awaiting the PR's full CI matrix.** Baselines now
+**Implemented and merged in PR #266.** Baselines now
 carry additive schema/creation/version metadata; legacy arrays and metadata-
 free reports still load. Reports expose `stats.baseline_suppressed_count`,
 including string, file, environment, diff, staged, daemon, and MCP scans.
@@ -93,10 +92,26 @@ managed host queue, which is not exposed in this session.
 
 - **Primary:** S4 throughput.
 - **Scope:** extension cache and `metrics_sink`.
-- **Change:** read the cache once per worker, batch metrics.
+- **Change:** resolve extension scanners once per walk batch and share them as
+  immutable values across workers; return per-file anomaly metrics to the
+  batch and aggregate them without a shared write lock.
 - **Acceptance:** the `pattern_matching` bench improves at least 10% at eight
   workers with identical findings.
-- **Receipt:** Criterion comparison.
+- **Receipt:** Criterion comparison on a fixed 128-file Rust fixture at eight
+  workers, plus a sequential/eight-worker finding-fingerprint parity check.
+
+#### E3 experiment record — 2026-12-13
+
+The `pattern_matching` Criterion target scanned the same 128-file bundled
+pattern fixture with eight workers, after warming both pattern and extension
+caches. Both revisions used the exact same benchmark source and fixture. The
+baseline was `fc64de0` with only the benchmark target copied from the candidate;
+the candidate removed shared metrics writes and resolved extension scanners
+once per batch. Baseline median was 579.39 ms (95% interval 551.48–606.89 ms);
+candidate median was 479.93 ms (467.06–493.59 ms). Criterion reports a 17.166%
+median latency reduction, with the full change interval from 12.424% to
+21.478% faster (`p < 0.05`). The eight-worker and one-worker finding fingerprint
+sets matched. This exceeds the 10% E3 acceptance threshold.
 
 ### E4 — Single-pass regex attribution
 

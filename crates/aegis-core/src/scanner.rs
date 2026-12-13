@@ -313,10 +313,6 @@ pub struct Scanner {
     /// records a load failure so it can be reported instead of silently
     /// scanning unfiltered.
     baseline_cache: std::sync::OnceLock<Result<BaselineData, String>>,
-    /// Per-file metrics collected during a directory walk and analyzed by the
-    /// statistical anomaly post-pass. Shared across rayon workers; drained by
-    /// `scan_dir` after the parallel phase.
-    metrics_sink: Arc<RwLock<Vec<FileMetrics>>>,
     /// Rayon pool backing directory scans, built once from
     /// [`ScanOptions::workers`]. rayon's global pool is sized independently
     /// of scan options, so honoring the option requires a dedicated pool.
@@ -413,7 +409,6 @@ impl Scanner {
             last_include_disabled: AtomicBool::new(false),
             loaded_user_pattern_files: Mutex::new(HashSet::new()),
             baseline_cache: std::sync::OnceLock::new(),
-            metrics_sink: Arc::new(RwLock::new(Vec::new())),
             scan_pool: std::sync::OnceLock::new(),
         }
     }
@@ -435,7 +430,6 @@ impl Scanner {
             last_include_disabled: AtomicBool::new(false),
             loaded_user_pattern_files: Mutex::new(HashSet::new()),
             baseline_cache: std::sync::OnceLock::new(),
-            metrics_sink: Arc::new(RwLock::new(Vec::new())),
             scan_pool: std::sync::OnceLock::new(),
         })
     }
@@ -459,7 +453,6 @@ impl Scanner {
             last_include_disabled: AtomicBool::new(false),
             loaded_user_pattern_files: Mutex::new(HashSet::new()),
             baseline_cache: std::sync::OnceLock::new(),
-            metrics_sink: Arc::new(RwLock::new(Vec::new())),
             scan_pool: std::sync::OnceLock::new(),
         })
     }
@@ -565,7 +558,7 @@ impl Scanner {
 
     /// A scan-ready copy of the scanner carrying `options`.
     ///
-    /// Every heavy field (registry, ignore manager, metrics sink) is
+    /// Every heavy field (registry and ignore manager) is
     /// `Arc`-shared, so the copy only duplicates the options and drops the
     /// per-extension cache — the next scan recompiles the cached category
     /// scanners for the options in force. Wire surfaces use this to serve
@@ -589,7 +582,6 @@ impl Scanner {
             last_include_disabled: AtomicBool::new(include_disabled),
             loaded_user_pattern_files: Mutex::new(HashSet::new()),
             baseline_cache: std::sync::OnceLock::new(),
-            metrics_sink: Arc::clone(&self.metrics_sink),
             scan_pool: std::sync::OnceLock::new(),
         }
     }
@@ -968,8 +960,13 @@ impl Scanner {
                 // Scan without baseline filtering; the addition-only text
                 // only has synthetic line numbers, which no baseline was
                 // written against.
-                let (mut findings, _, _, _) =
-                    self.scan_string_with_inspection_ext(&content, &file, ext.as_deref(), false);
+                let (mut findings, _, _, _) = self.scan_string_with_inspection_ext(
+                    &content,
+                    &file,
+                    ext.as_deref(),
+                    false,
+                    None,
+                );
                 for finding in &mut findings {
                     finding.location.file.clone_from(&file);
                     // Map the position inside the hunk's addition-only text
@@ -1107,7 +1104,7 @@ impl Scanner {
         source: &str,
     ) -> (Vec<Finding>, crate::ast::AstInspection, u64, u64) {
         let ext = Self::extension_of_source(source);
-        self.scan_string_with_inspection_ext(content, source, ext.as_deref(), true)
+        self.scan_string_with_inspection_ext(content, source, ext.as_deref(), true, None)
     }
 
     fn scan_string_with_inspection_ext(
@@ -1116,6 +1113,7 @@ impl Scanner {
         source: &str,
         ext: Option<&str>,
         apply_baseline: bool,
+        preloaded_scanners: Option<&[crate::pattern::CategoryScanner]>,
     ) -> (Vec<Finding>, crate::ast::AstInspection, u64, u64) {
         // Parse suppressions from content
         let mut suppression_mgr = SuppressionManager::new();
@@ -1125,7 +1123,13 @@ impl Scanner {
         let line_index = LineIndex::new(content);
 
         // Get category scanners narrowed to this file type
-        let scanners = self.get_scanners_for_extension(ext);
+        let owned_scanners;
+        let scanners = if let Some(scanners) = preloaded_scanners {
+            scanners
+        } else {
+            owned_scanners = self.get_scanners_for_extension(ext);
+            &owned_scanners
+        };
 
         // Use category scanners with combined regex pre-filtering
         let findings: Vec<Finding> = if content.len() > 5000 && scanners.len() > 4 {
@@ -1145,7 +1149,7 @@ impl Scanner {
         } else {
             // Sequential for smaller content
             let mut findings = Vec::new();
-            for scanner in &scanners {
+            for scanner in scanners {
                 findings.extend(Self::process_category_scanner(
                     scanner,
                     content,
@@ -1467,10 +1471,9 @@ impl Scanner {
     ///
     /// # Panics
     ///
-    /// Panics if the metrics-sink lock was poisoned by a panic in another
-    /// thread.
     pub fn scan_file(&self, path: &Path) -> Result<(Vec<Finding>, ScanStats), ScanError> {
         self.scan_file_with_root(path, None)
+            .map(|(findings, stats, _)| (findings, stats))
     }
 
     /// Apply the configured path classes to a set of findings.
@@ -1514,13 +1517,20 @@ impl Scanner {
     ///
     /// # Panics
     ///
-    /// Panics if the metrics-sink lock was poisoned by a panic in another
-    /// thread.
     fn scan_file_with_root(
         &self,
         path: &Path,
         root: Option<&Path>,
-    ) -> Result<(Vec<Finding>, ScanStats), ScanError> {
+    ) -> Result<(Vec<Finding>, ScanStats, Option<FileMetrics>), ScanError> {
+        self.scan_file_with_root_and_scanners(path, root, None)
+    }
+
+    fn scan_file_with_root_and_scanners(
+        &self,
+        path: &Path,
+        root: Option<&Path>,
+        preloaded_scanners: Option<&[crate::pattern::CategoryScanner]>,
+    ) -> Result<(Vec<Finding>, ScanStats, Option<FileMetrics>), ScanError> {
         // Options are validated before any file access so a typo in the
         // threshold is reported even when the path is also wrong.
         self.options.validate().map_err(ScanError::InvalidOptions)?;
@@ -1543,7 +1553,7 @@ impl Scanner {
                 false,
                 Some("ignore_rule".to_string()),
             );
-            return Ok((Vec::new(), stats));
+            return Ok((Vec::new(), stats, None));
         }
 
         // Check file size
@@ -1566,7 +1576,7 @@ impl Scanner {
                 true,
                 Some("file_size_limit".to_string()),
             );
-            return Ok((Vec::new(), stats));
+            return Ok((Vec::new(), stats, None));
         }
 
         // Check if binary
@@ -1582,7 +1592,7 @@ impl Scanner {
                 true,
                 Some("binary_file".to_string()),
             );
-            return Ok((Vec::new(), stats));
+            return Ok((Vec::new(), stats, None));
         }
 
         // Read file content
@@ -1602,13 +1612,20 @@ impl Scanner {
         // and skipped files never reach this point, so the statistics only
         // ever describe files that were actually analyzed. A disabled layer
         // skips collection outright.
-        if self.anomaly_layer_enabled() {
-            if let Some(metrics) = anomalies::compute_metrics(&source, &content) {
-                self.metrics_sink.write().push(metrics);
-            }
-        }
-        let (mut findings, ast_inspection, suppressed_count, mut baseline_suppressed_count) =
-            self.scan_string_with_inspection(&content, &source);
+        let file_metrics = if self.anomaly_layer_enabled() {
+            anomalies::compute_metrics(&source, &content)
+        } else {
+            None
+        };
+        let extension = Self::extension_of_source(&source);
+        let (mut findings, ast_inspection, suppressed_count, mut baseline_suppressed_count) = self
+            .scan_string_with_inspection_ext(
+                &content,
+                &source,
+                extension.as_deref(),
+                true,
+                preloaded_scanners,
+            );
         if crate::structure::is_workflow_path(&source)
             && (self.options.categories.is_empty()
                 || self
@@ -1725,7 +1742,7 @@ impl Scanner {
             stats.add_finding(finding);
         }
 
-        Ok((findings, stats))
+        Ok((findings, stats, file_metrics))
     }
 
     /// Merge `.aegis.yml` custom patterns from the scan root into the
@@ -1770,12 +1787,38 @@ impl Scanner {
         root: &Path,
         all_findings: &mut Vec<Finding>,
         merged_stats: &mut ScanStats,
+        metrics: &mut Vec<FileMetrics>,
     ) {
+        // Resolve each extension once per batch. The warmed cache stores
+        // immutable category scanners, so rayon workers can share these
+        // slices without taking the extension-cache lock for every file.
+        let mut scanners_by_extension = std::collections::HashMap::new();
+        for entry in entries {
+            let extension = entry
+                .path()
+                .extension()
+                .and_then(|value| value.to_str())
+                .unwrap_or_default()
+                .to_lowercase();
+            scanners_by_extension
+                .entry(extension)
+                .or_insert_with_key(|extension| self.get_scanners_for_extension(Some(extension)));
+        }
         let scan_one = |entry: &walkdir::DirEntry| {
             let path = entry.path().to_path_buf();
+            let extension = path
+                .extension()
+                .and_then(|value| value.to_str())
+                .unwrap_or_default()
+                .to_lowercase();
+            let scanners = scanners_by_extension.get(&extension);
             // The root travels with the file so a path classification can
             // be written relative to the repository.
-            let result = self.scan_file_with_root(&path, Some(root));
+            let result = self.scan_file_with_root_and_scanners(
+                &path,
+                Some(root),
+                scanners.map(Vec::as_slice),
+            );
             (path, result)
         };
         let outcomes: Vec<_> = match self.scan_pool.get_or_init(|| {
@@ -1794,9 +1837,12 @@ impl Scanner {
 
         for (path, result) in outcomes {
             match result {
-                Ok((findings, stats)) => {
+                Ok((findings, stats, file_metrics)) => {
                     all_findings.extend(findings);
                     merged_stats.merge_owned(stats);
+                    if let Some(file_metrics) = file_metrics {
+                        metrics.push(file_metrics);
+                    }
                 }
                 Err(error) => {
                     merged_stats.files_failed += 1;
@@ -1879,10 +1925,8 @@ impl Scanner {
         let mut merged_stats = ScanStats::default();
         let mut file_stats = ScanStats::default();
         let mut all_findings = Vec::new();
+        let mut metrics = Vec::new();
         let mut scanned_entries = 0usize;
-        // Drop metrics left over from earlier single-file scans so this
-        // walk's statistics describe only the files it analyzed.
-        self.metrics_sink.write().clear();
         for (index, result) in walker.into_iter().enumerate() {
             match result {
                 Ok(entry) if entry.file_type().is_file() => {
@@ -1924,7 +1968,13 @@ impl Scanner {
                     }
                     entries.push(entry);
                     if entries.len() == DIRECTORY_SCAN_BATCH_SIZE {
-                        self.scan_entry_batch(&entries, root, &mut all_findings, &mut file_stats);
+                        self.scan_entry_batch(
+                            &entries,
+                            root,
+                            &mut all_findings,
+                            &mut file_stats,
+                            &mut metrics,
+                        );
                         scanned_entries += entries.len();
                         entries.clear();
                     }
@@ -1950,7 +2000,13 @@ impl Scanner {
         // every per-file outcome alive until the end made memory scale with
         // the full tree; the bounded batch limits that transient storage.
         if !entries.is_empty() {
-            self.scan_entry_batch(&entries, root, &mut all_findings, &mut file_stats);
+            self.scan_entry_batch(
+                &entries,
+                root,
+                &mut all_findings,
+                &mut file_stats,
+                &mut metrics,
+            );
             scanned_entries += entries.len();
         }
         // Every file in this walk shares the one pool, so the honest
@@ -1980,7 +2036,6 @@ impl Scanner {
         // metrics sink; analyze it against the repository's own baseline and
         // append the observations. They pass through the same category,
         // severity-threshold, and baseline filters as every other finding.
-        let metrics: Vec<FileMetrics> = std::mem::take(&mut *self.metrics_sink.write());
         let mut anomaly_findings =
             Self::anomaly_findings(&metrics, self.options.anomaly_detectors.as_deref());
         anomaly_findings.retain(|finding| self.passes_post_filters(finding));
@@ -2665,6 +2720,33 @@ mod tests {
         let (_findings, stats) = scanner.scan_dir(temp_dir.path()).unwrap();
         // Should have scanned at least the 2 files we created
         assert!(stats.files_scanned >= 2);
+    }
+
+    #[test]
+    fn directory_scan_results_match_across_worker_counts() {
+        let temp_dir = TempDir::new().unwrap();
+        for index in 0..24 {
+            let file = temp_dir.path().join(format!("module-{index:02}.rs"));
+            let source =
+                format!("let password = \"secret-{index}\";\nfn f{index}() {{ eval(input); }}\n");
+            std::fs::write(file, source).unwrap();
+        }
+
+        let scan = |workers| {
+            let scanner = Scanner::new().with_options(ScanOptions {
+                workers,
+                ..Default::default()
+            });
+            let (findings, stats) = scanner.scan_dir(temp_dir.path()).unwrap();
+            let mut fingerprints: Vec<_> = findings
+                .iter()
+                .map(|finding| finding.fingerprint.clone())
+                .collect();
+            fingerprints.sort();
+            (fingerprints, stats.files_scanned, stats.files_failed)
+        };
+
+        assert_eq!(scan(1), scan(8));
     }
 
     #[test]
