@@ -631,12 +631,12 @@ impl AegisRpcImpl {
             let scanner = Arc::clone(&*state.scanner.read().await);
             let spawned = tokio::task::spawn_blocking(move || {
                 let (findings, baseline_suppressed_count) = scanner.scan_env_with_stats();
-                let mut stats = ScanStats::for_environment();
-                stats.baseline_suppressed_count = baseline_suppressed_count;
+                let mut scan_stats = ScanStats::for_environment();
+                scan_stats.baseline_suppressed_count = baseline_suppressed_count;
                 for finding in &findings {
-                    stats.add_finding(finding);
+                    scan_stats.add_finding(finding);
                 }
-                ScanResponse::from_parts(findings, stats, "environment")
+                ScanResponse::from_parts(findings, scan_stats, "environment")
             })
             .await;
             spawn_blocking_join(spawned, "environment scan failed")
@@ -1890,7 +1890,11 @@ mod tests {
 
     #[test]
     fn test_scan_response_records_string_coverage() {
-        let response = ScanResponse::for_string(vec![], "fixture.rs", 12);
+        let response = ScanResponse::from_parts(
+            vec![],
+            ScanStats::for_content("string:fixture.rs", 12),
+            "string:fixture.rs",
+        );
         assert_eq!(response.stats.files_scanned, 1);
         assert_eq!(response.stats.bytes_scanned, 12);
         assert!(response.stats.inspection_ledger.allows_safe());
