@@ -86,10 +86,42 @@ This checks GitHub Actions workflows, shell scripts, and the scheduled
 fuzz/benchmark command contracts. It does not compile Rust or replace the
 full CI checks below. It requires `actionlint`, `shellcheck`, and Python 3.
 
+### Scoped Local Verification
+
+Use `verify-change.py` when you want a repeatable local check for an
+explicitly selected scope:
+
+```bash
+# Format, workflow, shell, and scheduled-command checks
+scripts/verify-change.py hygiene
+
+# Verify one named package; select the package yourself
+scripts/verify-change.py package --package aegis-core
+
+# Run the core workspace checks locally
+scripts/verify-change.py workspace
+
+# Preview exact commands without running them
+scripts/verify-change.py package --package aegis-core --dry-run
+
+# Emit a versioned JSON receipt
+scripts/verify-change.py package --package aegis-core --json
+```
+
+Package mode runs format and repository checks, strict Clippy for the named
+package, and that package's tests. Workspace mode adds workspace Clippy, tests,
+and Rustdoc. `--offline` asks Cargo to use only cached dependencies;
+`--timeout-seconds` sets a per-command limit. A timeout, missing tool, failed
+check, or skipped stage is recorded separately. Package selection is explicit:
+the command does not infer impact from changed file paths. Workspace mode is a
+local subset of CI; it does not run coverage, MSRV, WASM, multi-platform,
+dependency-security, or CodeQL gates. Hosted required checks remain the merge
+authority.
+
 ### Format Code
 
 ```bash
-cargo fmt --all
+cargo fmt --all -- --check
 ```
 
 ### Run Clippy
@@ -123,8 +155,13 @@ Edit the relevant source files.
 ### 3. Test Changes
 
 ```bash
-cargo test --workspace
+scripts/verify-change.py package --package aegis-core
 ```
+
+Use the affected package when it is clear; run `scripts/verify-change.py
+workspace` for the core local workspace checks. The choice of scope is a
+developer decision and must be broadened when shared APIs, patterns, manifests,
+or workflow policy are affected.
 
 ### 4. Format and Lint
 

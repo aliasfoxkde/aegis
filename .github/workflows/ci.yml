@@ -256,6 +256,8 @@ jobs:
         run: python3 scripts/test_release_workflow.py
       - name: Test the test-count gate
         run: python3 scripts/test_test_count.py
+      - name: Test the scoped verification command
+        run: python3 scripts/test_verify_change.py
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: '1.26.1'

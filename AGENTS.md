@@ -17,14 +17,18 @@ cargo build --workspace --release
 # Test (1059 tests across 32 test binaries on Linux and macOS; 1028 on Windows — includes baseline lifecycle, Lean project audit, structural workflow, JUnit output fixtures, MCP per-scan option guards, entropy equivalence, streaming scan batches, worker-count parity, RegexSet capture parity, and MCP directory scan admission)
 cargo test --workspace
 
+# Focused local checks (explicit scope; hosted CI remains authoritative)
+scripts/verify-change.py hygiene
+scripts/verify-change.py package --package aegis-core
+
 # Lint (enforced: clean, zero warnings)
 cargo clippy --workspace --all-targets -- -D warnings
 
 # Docs (enforced: rustdoc lints deny broken intra-doc links)
 cargo doc --workspace --no-deps
 
-# Format (CI checks; add -- --check to match CI exactly)
-cargo fmt --all
+# Format check (non-mutating; matches CI)
+cargo fmt --all -- --check
 
 # Coverage (measured ~96.9% lines / ~97.5% regions; requires cargo-llvm-cov)
 cargo llvm-cov --workspace
@@ -62,6 +66,7 @@ be claimed.
 | GitHub Actions and shell scripts are statically checked | `actionlint` and `shellcheck` over `scripts/*.sh` | CI "Gate policy" |
 | Scheduled fuzz/benchmark commands retain their execution contracts | `scripts/test_fuzz_workflow.py`, `scripts/test_bench_trend.py` | CI "Gate policy" |
 | The documented fast workflow/script check stays runnable | `scripts/check-fast.sh` | CI "Gate policy" |
+| Scoped local verification plans and result contracts stay accurate | `scripts/test_verify_change.py` | CI "Gate policy" |
 
 Two settings outside the repository's files decide whether these gates can
 report at all:
