@@ -584,17 +584,6 @@ impl AegisRpcImpl {
                 });
             }
 
-            let scan_permit = state
-                .directory_scan_slots
-                .clone()
-                .try_acquire_owned()
-                .map_err(|_| jsonrpc_core::Error {
-                    code: jsonrpc_core::ErrorCode::ServerError(-32002),
-                    message: "server is at the concurrent directory scan limit; retry later"
-                        .to_string(),
-                    data: None,
-                })?;
-
             state.prepare_scanner().await?;
             // The scanner does synchronous filesystem IO and regex work
             // over every file; run it off the async runtime so one heavy
@@ -630,6 +619,17 @@ impl AegisRpcImpl {
                     data: None,
                 });
             }
+
+            let scan_permit = state
+                .directory_scan_slots
+                .clone()
+                .try_acquire_owned()
+                .map_err(|_| jsonrpc_core::Error {
+                    code: jsonrpc_core::ErrorCode::ServerError(-32002),
+                    message: "server is at the concurrent directory scan limit; retry later"
+                        .to_string(),
+                    data: None,
+                })?;
 
             state.prepare_scanner().await?;
             // See scan_file: directory scans walk the filesystem
