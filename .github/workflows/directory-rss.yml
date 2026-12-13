@@ -1,0 +1,59 @@
+name: Directory scan RSS comparison
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: Base branch to compare
+        required: true
+        default: main
+        type: string
+      candidate_ref:
+        description: Candidate branch to compare
+        required: true
+        default: perf/stream-scan-e1-20261213
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: One million files
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
+        with:
+          toolchain: stable
+      - name: Validate refs
+        env:
+          BASE_REF: ${{ inputs.base_ref }}
+          CANDIDATE_REF: ${{ inputs.candidate_ref }}
+        run: |
+          git check-ref-format --branch "$BASE_REF"
+          git check-ref-format --branch "$CANDIDATE_REF"
+          git fetch origin \
+            "refs/heads/$BASE_REF:refs/remotes/origin/$BASE_REF" \
+            "refs/heads/$CANDIDATE_REF:refs/remotes/origin/$CANDIDATE_REF"
+          echo "BASE_SHA=$(git rev-parse "refs/remotes/origin/$BASE_REF^{commit}")" >> "$GITHUB_ENV"
+          echo "CANDIDATE_SHA=$(git rev-parse "refs/remotes/origin/$CANDIDATE_REF^{commit}")" >> "$GITHUB_ENV"
+      - name: Build base scanner
+        run: |
+          git checkout --detach "$BASE_SHA"
+          cargo build --locked --release --package aegis-cli
+          cp target/release/aegis "$RUNNER_TEMP/aegis-base"
+      - name: Build candidate scanner
+        run: |
+          git checkout --detach "$CANDIDATE_SHA"
+          cargo build --locked --release --package aegis-cli
+          cp target/release/aegis "$RUNNER_TEMP/aegis-candidate"
+      - name: Compare peak RSS and findings
+        run: |
+          python3 scripts/bench-directory-rss.py \
+            --base-bin "$RUNNER_TEMP/aegis-base" \
+            --candidate-bin "$RUNNER_TEMP/aegis-candidate" \
+            --files 1000000 | tee -a "$GITHUB_STEP_SUMMARY"
