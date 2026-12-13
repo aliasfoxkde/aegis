@@ -302,7 +302,7 @@ pub struct Scanner {
     /// Per-extension category scanners ("" = sources without an extension);
     /// values contain only patterns applicable to that extension
     extension_scanners:
-        RwLock<std::collections::HashMap<String, Vec<crate::pattern::CategoryScanner>>>,
+        RwLock<std::collections::HashMap<String, Arc<Vec<crate::pattern::CategoryScanner>>>>,
     /// Track last include_disabled setting to invalidate cache
     last_include_disabled: AtomicBool,
     /// `.aegis.yml` files already merged into the registry, keyed by
@@ -631,11 +631,13 @@ impl Scanner {
     fn get_scanners_for_extension(
         &self,
         ext: Option<&str>,
-    ) -> Vec<crate::pattern::CategoryScanner> {
+    ) -> Arc<Vec<crate::pattern::CategoryScanner>> {
         let key = ext.unwrap_or("").trim_start_matches('.').to_lowercase();
 
+        // Arc: the per-file path clones one refcount, not every compiled
+        // regex and pattern name in the extension's scanner set.
         if let Some(scanners) = self.extension_scanners.read().get(&key) {
-            return scanners.clone();
+            return Arc::clone(scanners);
         }
 
         let scanners: Vec<crate::pattern::CategoryScanner> = self
@@ -652,9 +654,10 @@ impl Scanner {
             })
             .collect();
 
+        let scanners = Arc::new(scanners);
         self.extension_scanners
             .write()
-            .insert(key, scanners.clone());
+            .insert(key, Arc::clone(&scanners));
 
         scanners
     }
@@ -1128,7 +1131,7 @@ impl Scanner {
             scanners
         } else {
             owned_scanners = self.get_scanners_for_extension(ext);
-            &owned_scanners
+            owned_scanners.as_slice()
         };
 
         // Use category scanners with regex-set candidate selection.
@@ -1812,7 +1815,7 @@ impl Scanner {
             let result = self.scan_file_with_root_and_scanners(
                 &path,
                 Some(root),
-                scanners.map(Vec::as_slice),
+                scanners.map(|scanners| scanners.as_slice()),
             );
             (path, result)
         };
