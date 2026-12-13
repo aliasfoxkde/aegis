@@ -6,24 +6,24 @@ use parking_lot::{Mutex, RwLock};
 use rayon::prelude::*;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::Instant;
 use walkdir::WalkDir;
 
 use crate::anomalies::{self, FileMetrics};
 use crate::clone::{CloneDetector, CloneReport};
 use crate::entropy::shannon_entropy;
-use crate::suppression::{SYNTHETIC_TAG, SuppressionManager};
+use crate::suppression::{SuppressionManager, SYNTHETIC_TAG};
 
 use crate::ast::{AstAnalyzer, AstInspectionStatus};
 use crate::bundle::Bundle;
 use crate::config::{Config, PathClassRule};
 use crate::finding::{Finding, FindingKind, InspectionStatus, Location, ScanStats};
 use crate::ignore::IgnoreManager;
-use crate::path_class::{PathClassMatcher, apply_path_class};
+use crate::path_class::{apply_path_class, PathClassMatcher};
 use crate::pattern::{PatternDefinition, PatternRegistry, Severity};
-use crate::secret_triage::{SECRET_CATEGORY, triage_secret};
+use crate::secret_triage::{triage_secret, SECRET_CATEGORY};
 
 const DIRECTORY_SCAN_BATCH_SIZE: usize = 256;
 /// The current metadata schema for JSON reports that can be used as baselines.
@@ -2765,13 +2765,11 @@ mod tests {
         for index in 0..257 {
             let file = temp_dir.path().join(format!("file-{index:03}.txt"));
             let unit_id = file.to_string_lossy();
-            assert!(
-                stats
-                    .inspection_ledger
-                    .units
-                    .iter()
-                    .any(|unit| unit.unit_id == unit_id.as_ref())
-            );
+            assert!(stats
+                .inspection_ledger
+                .units
+                .iter()
+                .any(|unit| unit.unit_id == unit_id.as_ref()));
         }
     }
 
@@ -3691,11 +3689,9 @@ mod tests {
         )])
         .unwrap();
 
-        assert!(
-            !scanner
-                .scan_string("ENV API_TOKEN=example", "Dockerfile")
-                .is_empty()
-        );
+        assert!(!scanner
+            .scan_string("ENV API_TOKEN=example", "Dockerfile")
+            .is_empty());
         assert!(
             scanner
                 .scan_string("ENV API_TOKEN=example", "src/client.rs")
@@ -3802,11 +3798,9 @@ patterns:
     fn test_scan_string_suppresses_ast_findings_by_directive() {
         let scanner = Scanner::new();
         let unsuppressed = scanner.scan_string("eval('untrusted')\n", "fixture.py");
-        assert!(
-            unsuppressed
-                .iter()
-                .any(|f| f.pattern == "dangerous-execution")
-        );
+        assert!(unsuppressed
+            .iter()
+            .any(|f| f.pattern == "dangerous-execution"));
 
         let suppressed = scanner.scan_string(
             "eval('untrusted')  # aegis:ignore:dangerous-execution\n",
