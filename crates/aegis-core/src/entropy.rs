@@ -248,7 +248,7 @@ mod tests {
     fn test_ascii_fast_path_matches_historical_character_counting() {
         let all_ascii: String = (0_u8..=127).map(char::from).collect();
         let candidates = [
-            String::from(""),
+            String::new(),
             String::from("aaaaaaaaaaaaaaaa"),
             String::from("AKIAIOSFODNN7EXAMPLE"),
             String::from("aaaabbbbccccddddeeeeffff"),
