@@ -14,7 +14,7 @@ All of these were verified to pass from the repository root on the current worki
 # Build
 cargo build --workspace --release
 
-# Test (1051 tests across 32 test binaries on Linux and macOS; 1020 on Windows — includes Lean project audit, structural workflow, JUnit output fixtures, and MCP per-scan option guards)
+# Test (1053 tests across 32 test binaries on Linux and macOS; 1022 on Windows — includes Lean project audit, structural workflow, JUnit output fixtures, MCP per-scan option guards, and entropy equivalence)
 cargo test --workspace
 
 # Lint (enforced: clean, zero warnings)
@@ -54,7 +54,7 @@ be claimed.
 | The fuzz lockfile pins the workspace | `scripts/check-fuzz-lock.sh` | CI "Dependency Policy" |
 | Known dependency vulnerabilities | `cargo audit` and `cargo deny check` | CI "Security Audit", CI "Dependency Policy" |
 | Line-coverage floor | `scripts/coverage-floor.sh` (97.0%) | CI "Coverage" |
-| Patch-coverage floor (the lines a change adds) | `scripts/patch-coverage-floor.py` (90.0%) | CI "Coverage"; its own unit test runs in CI "Gate policy" |
+| Patch-coverage floor (the production lines a change adds; Criterion benches are exercised by the benchmark workflow) | `scripts/patch-coverage-floor.py` (90.0%) | CI "Coverage"; its own unit test runs in CI "Gate policy" |
 | Vulnerabilities in this repository's own code | CodeQL and the repository's own scan | CI "CodeQL", `aegis-scan.yml` |
 | The WASM bindings still compile | `cargo build --target wasm32-unknown-unknown --package aegis-wasm` | CI "WASM" |
 | The declared MSRV | `cargo check --workspace` on 1.88 | CI "MSRV 1.88" |
@@ -148,5 +148,5 @@ Apache-2.0 (see `LICENSE`; `Cargo.toml` declares `license = "Apache-2.0"`)
 - All tests must pass (`cargo test --workspace`)
 - Clippy must be clean (`-D warnings`) — enforced by CI
 - Format must be clean (`cargo fmt --all -- --check`)
-- Coverage gate is 97% project / 90% patch, enforced by `scripts/coverage-floor.sh` and `scripts/patch-coverage-floor.py` in CI; `codecov.yml` is reporting configuration, not the authoritative gate. The most recent measured coverage is recorded by CI; do not treat a historical local measurement as current.
+- Coverage gate is 97% project / 90% patch for production code, enforced by `scripts/coverage-floor.sh` and `scripts/patch-coverage-floor.py` in CI; Criterion bench programs are exercised by the benchmark workflow and excluded from coverage. `codecov.yml` is reporting configuration, not the authoritative gate. The most recent measured coverage is recorded by CI; do not treat a historical local measurement as current.
 - `cargo deny check` and `cargo audit` must pass
