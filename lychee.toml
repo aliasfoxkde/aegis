@@ -22,6 +22,7 @@ exclude = [
                          # in under a second elsewhere (200 verified locally
                          # 2026-11-17); the man pages are the canonical
                          # upstream reference and cannot be replaced
+    "www.gov.br/pt-br/lgpd/lei-no-13-709-18-lei-geral-de-protecao-de-dados-lgpd-1", # official law page; verified via search, 403 to automated requests
     "gdpr.eu",           # times out from GitHub runners while answering
                          # from elsewhere (200 in <1s verified locally
                          # 2026-09-25 and 2026-09-27); datacenter

@@ -1,11 +1,11 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
-**Date:** 2026-12-12
-**Revision audited:** `main` @ `d9c2653` (E4 merged)
-**Evidence:** source audit, E2–E4 hosted CI, E3/E4 before/after Criterion
-runs, E4 capture-attribution regression, and E5 MCP admission implementation.
-**Branch:** `audit/hill-climb-roadmap-2026-12-12`, created from the revision
-above. Retarget onto `main` before merging; this document changes no code.
+**Last updated:** 2026-12-13
+**Revision audited:** `main` @ `46d8e75` (E6 merged)
+**Evidence:** merged PRs #263, #266–#270; hosted CI for E2–E6; E3/E4
+before/after Criterion runs; scanner, MCP admission, and documentation drift
+regressions. This roadmap is the execution record; completed phases below are
+closed, while remaining workload questions stay explicitly open.
 
 ## Objective for this repository
 
@@ -18,17 +18,17 @@ worse than no baseline.
 
 | Rank | Finding | Evidence |
 | --- | --- | --- |
-| P0 | Whole-tree materialization: all entries and all per-file outcomes are retained before merging | `crates/aegis-core/src/scanner.rs:1660-1733` |
-| P0/P1 | Baseline fingerprints have no schema version, creation time, expiry, or provenance | `scanner.rs:250-295,1170-1183` |
-| P1 | Per-file extension-cache lock traffic and metrics-sink writes across rayon workers | `scanner.rs:511-540,241,1421-1424` |
-| P1 | Combined prefilter then every individual regex re-scans the same content; nested rayon | `pattern.rs:483-497`, `scanner.rs:982-1000` |
-| P1 | Full file read per worker (10 MiB cap) | `scanner.rs:169,1421` |
-| P2 | MCP admits up to 32 in-flight requests, including scans, with no scan-memory budget | `crates/aegis-mcp/src/main.rs:19-21,1023-1033`, `protocol.rs:38-53` |
-| P2 | Documentation count drift (676 vs 683 patterns) | `README.md:10,88,221,228` |
+| P0 | Whole-tree materialization: all entries and all per-file outcomes are retained before merging | **Improved in E1 / PR #263:** bounded batches; full inspection ledger remains O(file count). |
+| P0/P1 | Baseline fingerprints have no schema version, creation time, expiry, or provenance | **Closed in E2 / PR #266:** additive metadata and warning-only age policy. |
+| P1 | Per-file extension-cache lock traffic and metrics-sink writes across rayon workers | **Closed in E3 / PR #267:** per-batch resolution and local aggregation; measured 17.166% median latency reduction. |
+| P1 | Combined prefilter then every individual regex re-scans the same content; nested rayon | **Closed in E4 / PR #268:** RegexSet candidate attribution; measured 67.346% median latency reduction on corpus. |
+| P1 | Full file read per worker (10 MiB cap) | **Open:** measure production workloads before considering streaming file contents. |
+| P2 | MCP admits up to 32 in-flight requests, including scans, with no scan-memory budget | **Closed in E5 / PR #269:** two directory-scan slots, immediate overflow rejection, responsive ping. |
+| P2 | Documentation count drift (676 vs 683 patterns) | **Closed in E6 / PR #270:** totals and all 36 README category counts are guarded against the live registry. |
 
 ## Iterations
 
-### E1 — Streaming directory scan
+### E1 — Streaming directory scan — implemented and merged in PR #263
 
 - **Primary:** S3 memory.
 - **Scope:** `crates/aegis-core/src/scanner.rs` walk/merge loop.
@@ -57,10 +57,9 @@ the total working set. The benchmark now enforces the 25% threshold, leaving
 the larger reduction as a separate follow-up: evaluate a compact or deferred
 ledger representation while preserving the public receipt contract.
 
-### E2 — Baseline lifecycle
+### E2 — Baseline lifecycle — implemented and merged in PR #266
 
-**Implemented and merged in PR #266.** Baselines now
-carry additive schema/creation/version metadata; legacy arrays and metadata-
+Baselines now carry additive schema/creation/version metadata; legacy arrays and metadata-
 free reports still load. Reports expose `stats.baseline_suppressed_count`,
 including string, file, environment, diff, staged, daemon, and MCP scans.
 Baselines older than 90 days warn but never expire automatically; fingerprints
@@ -71,12 +70,11 @@ complete directory scan and does not use an existing profile baseline. The
 known `backend-fixed` consumer remains pinned to 0.6.3 and should adopt a
 released Aegis version through its existing merge script.
 
-The targeted `aegis-cli` CI contract suite passed locally (8 tests), including
+The targeted `aegis-cli` contract suite passed locally (8 tests), including
 recording findings and preserving the prior file on an incomplete scan. The
 core suite's malformed-format coverage remains in place, and the baseline
-filter test now also pins moved-line behavior. Workspace-wide validation is
-left to hosted CI because local workspace validation is required to use the
-managed host queue, which is not exposed in this session.
+filter test pins moved-line behavior. Hosted PR #266 CI passed the full
+required gate set.
 
 - **Primary:** S2 attribution.
 - **Scope:** baseline cache in `scanner.rs`, CLI output, MCP/daemon stats.
@@ -114,7 +112,7 @@ median latency reduction, with the full change interval from 12.424% to
 21.478% faster (`p < 0.05`). The eight-worker and one-worker finding fingerprint
 sets matched. This exceeds the 10% E3 acceptance threshold.
 
-### E4 — RegexSet candidate attribution
+### E4 — RegexSet candidate attribution — implemented and merged in PR #268
 
 - **Primary:** S4 throughput.
 - **Scope:** `pattern.rs` `CategoryScanner`, `scanner.rs` matching.
@@ -137,7 +135,7 @@ before measurement. The matcher regression verifies all occurrences, overlap
 attribution, capture groups, and a nonmatching pattern; the corpus precision
 and recall suite remains the acceptance gate.
 
-### E5 — MCP admission control
+### E5 — MCP admission control — implemented and merged in PR #269
 
 - **Primary:** S3 memory.
 - **Scope:** `aegis-mcp/src/main.rs` request handlers and MCP protocol.
@@ -146,27 +144,31 @@ and recall suite remains the acceptance gate.
   blocking task so request cancellation cannot release a live scan's slot.
 - **Acceptance:** an over-budget scan is rejected immediately and `ping`
   responds within 250 ms while all directory scan slots are occupied.
-- **Receipt:** MCP integration test; hosted CI validates the full platform set.
+- **Receipt:** deterministic MCP integration test verifies capacity rejection and ping responsiveness; package tests and strict Clippy passed locally, and hosted CI passed.
 
-### E6 — Documentation truth pass
+### E6 — Documentation truth pass — implemented and merged in PR #270
 
 - **Primary:** S5 evidence.
 - **Scope:** `README.md`, `docs/README.md`, `docs/planning/HANDOFF.md`.
 - **Acceptance:** no pattern count contradicts `docs/patterns/README.md`; the
   link check and doc-count test are green.
-- **Receipt:** CI jobs.
+- **Change:** extended the corpus-driven doc-count test to validate README
+  headline/count claims and all category rows; corrected stale `devops` (15 →
+  17) and `kubernetes` (11 → 12) counts; refreshed the handoff baseline and
+  removed historical test/coverage measurements from current status.
+- **Receipt:** focused `cargo test -p aegis-patterns --test doc_count_drift`
+  passed (2 tests); all 25 required PR checks passed.
 
 ## Order and gates
 
-`E1` is safe and source-only. `E2` affects every gate, so it lands after the
-other repositories have their own roadmaps and with an explicit notice. `E3`
-and `E4` need benchmarks. `E5` and `E6` close the loop.
+E1–E6 are implemented and merged. The remaining work is evidence-driven:
+measure representative production workloads for file-content streaming and
+matcher allocation before deciding whether another optimization phase is
+justified.
 
 ## Open questions
 
-- Whether baseline age/provenance should become policy is a product decision;
-  no expiry should be added until rollout and compatibility requirements are
-  specified.
-- The directory-scan and matcher allocations are observed in source. Their
-  production impact still needs workload measurements before implementation
-  priority is finalized.
+- Baseline age warnings do not expire or hide findings. Any change to that
+  behavior requires an explicit rollout and compatibility decision.
+- The file-content and matcher allocation costs still need representative
+  workload measurements before another optimization phase is prioritized.

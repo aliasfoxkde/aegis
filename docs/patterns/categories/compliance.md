@@ -628,7 +628,7 @@ LGPD (Brazilian GDPR) reference detected
 (?i)lgpd|lei\s*geral\s*de\s*proteção
 ```
 
-**Reference**: <https://www.gov.br/cidadania/pt-br/acesso-a-informacao/lgpd>
+**Reference**: <https://www.gov.br/pt-br/lgpd/lei-no-13-709-18-lei-geral-de-protecao-de-dados-lgpd-1>
 
 **Input that fires** (verified by the liveness test):
 
