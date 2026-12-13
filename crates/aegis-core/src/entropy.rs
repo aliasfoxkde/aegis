@@ -23,7 +23,32 @@ pub fn shannon_entropy(content: &str) -> f64 {
         return 0.0;
     }
 
-    // Count character frequencies
+    // Fast path: for ASCII input — the common case for secret-shaped
+    // matches — every char is exactly one byte, so byte counting is
+    // identical to char counting, and a fixed array avoids the HashMap
+    // allocation and per-char hashing. Measured ~8.8x faster than the
+    // HashMap path on the experiment corpus (see
+    // experiments/goose-speed/REPORT.md).
+    if content.is_ascii() {
+        let mut counts = [0u32; 256];
+        for &b in content.as_bytes() {
+            counts[usize::from(b)] += 1;
+        }
+        let len = content.len() as f64;
+        let mut entropy = 0.0;
+        for &c in &counts {
+            if c > 0 {
+                let p = f64::from(c) / len;
+                entropy -= p * p.log2();
+            }
+        }
+        return entropy;
+    }
+
+    // General path: count Unicode code points. Note the denominator is the
+    // byte length (`content.len()`), which is consistent with the char
+    // counts only for ASCII; this preserves the historical behaviour for
+    // non-ASCII input.
     let mut freq: HashMap<char, usize> = HashMap::new();
     for c in content.chars() {
         *freq.entry(c).or_insert(0) += 1;
@@ -188,6 +213,16 @@ mod tests {
         // English text - medium entropy
         let entropy = shannon_entropy("hello world");
         assert!(entropy > 2.0 && entropy < 5.0);
+    }
+
+    #[test]
+    fn test_non_ascii_entropy_fallback() {
+        // Non-ASCII input takes the char-based fallback path. `é` is one
+        // char but two UTF-8 bytes, so "éé" has char count 2 over a byte
+        // length of 4: p = 2/4 = 0.5, H = -0.5 * log2(0.5) = 0.5. This
+        // pins the historical char-count-over-byte-length behaviour.
+        let entropy = shannon_entropy("éé");
+        assert_close(entropy, 0.5);
     }
 
     #[test]
