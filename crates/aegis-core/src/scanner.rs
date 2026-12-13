@@ -1149,7 +1149,7 @@ impl Scanner {
         } else {
             // Sequential for smaller content
             let mut findings = Vec::new();
-            for scanner in &scanners {
+            for scanner in scanners {
                 findings.extend(Self::process_category_scanner(
                     scanner,
                     content,

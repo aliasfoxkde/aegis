@@ -2,8 +2,7 @@
 
 **Date:** 2026-12-12
 **Revision audited:** `main` @ `fc64de0` (E2 merged)
-**Evidence:** source audit, E2 hosted CI, and an E3 parallel-directory benchmark
-baseline; E3 candidate validation is in progress.
+**Evidence:** source audit, E2 hosted CI, and E3 before/after Criterion runs.
 **Branch:** `audit/hill-climb-roadmap-2026-12-12`, created from the revision
 above. Retarget onto `main` before merging; this document changes no code.
 
@@ -100,6 +99,19 @@ managed host queue, which is not exposed in this session.
   workers with identical findings.
 - **Receipt:** Criterion comparison on a fixed 128-file Rust fixture at eight
   workers, plus a sequential/eight-worker finding-fingerprint parity check.
+
+#### E3 experiment record — 2026-12-13
+
+The `pattern_matching` Criterion target scanned the same 128-file bundled
+pattern fixture with eight workers, after warming both pattern and extension
+caches. Both revisions used the exact same benchmark source and fixture. The
+baseline was `fc64de0` with only the benchmark target copied from the candidate;
+the candidate removed shared metrics writes and resolved extension scanners
+once per batch. Baseline median was 579.39 ms (95% interval 551.48–606.89 ms);
+candidate median was 479.93 ms (467.06–493.59 ms). Criterion reports a 17.166%
+median latency reduction, with the full change interval from 12.424% to
+21.478% faster (`p < 0.05`). The eight-worker and one-worker finding fingerprint
+sets matched. This exceeds the 10% E3 acceptance threshold.
 
 ### E4 — Single-pass regex attribution
 
