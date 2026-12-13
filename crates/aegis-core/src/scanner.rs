@@ -25,6 +25,8 @@ use crate::path_class::{apply_path_class, PathClassMatcher};
 use crate::pattern::{PatternDefinition, PatternRegistry, Severity};
 use crate::secret_triage::{triage_secret, SECRET_CATEGORY};
 
+const DIRECTORY_SCAN_BATCH_SIZE: usize = 256;
+
 fn ast_findings_to_findings(
     inspection: &crate::ast::AstInspection,
     content: &str,
@@ -1735,8 +1737,7 @@ impl Scanner {
         // Preserve walker failures as required failed units. Silently
         // dropping a WalkDir error can make an incomplete directory look
         // clean, especially when the inaccessible subtree contains secrets.
-        const ENTRY_BATCH_SIZE: usize = 256;
-        let mut entries = Vec::with_capacity(ENTRY_BATCH_SIZE);
+        let mut entries = Vec::with_capacity(DIRECTORY_SCAN_BATCH_SIZE);
         let mut merged_stats = ScanStats::default();
         let mut file_stats = ScanStats::default();
         let mut all_findings = Vec::new();
@@ -1784,7 +1785,7 @@ impl Scanner {
                         }
                     }
                     entries.push(entry);
-                    if entries.len() == ENTRY_BATCH_SIZE {
+                    if entries.len() == DIRECTORY_SCAN_BATCH_SIZE {
                         self.scan_entry_batch(&entries, root, &mut all_findings, &mut file_stats);
                         scanned_entries += entries.len();
                         entries.clear();
