@@ -50,6 +50,7 @@ be claimed.
 | Public API docs resolve | `cargo doc --workspace --no-deps` with `-D warnings` | CI "Rustdoc" |
 | Every enabled rule fires on a shipped example | `cargo test -p aegis-core --test pattern_liveness` | CI "Test" |
 | The report contract a CI gate reads | `cargo test -p aegis-cli --test ci_gate_contract` | CI "Test" |
+| The repository self-scan passes only for a complete, finding-free report | `scripts/test_validate_aegis_scan.py` | CI "Gate policy" and "Aegis Security Scan" |
 | Documented rule/category counts match the corpus | `cargo test -p aegis-patterns --test doc_count_drift` | CI "Test" |
 | Every lint suppression carries a dated, owned decision | `cargo test -p aegis-core --test lint_policy` and `scripts/check-allow-expiry.sh` | CI "Gate policy" |
 | A change does not weaken a configured gate | `scripts/check-gate-parity.py` | CI "Gate policy" |
@@ -59,7 +60,7 @@ be claimed.
 | Known dependency vulnerabilities | `cargo audit` and `cargo deny check` | CI "Security Audit", CI "Dependency Policy" |
 | Line-coverage floor | `scripts/coverage-floor.sh` (97.0%) | CI "Coverage" |
 | Patch-coverage floor (the production lines a change adds; Criterion benches are exercised by the benchmark workflow) | `scripts/patch-coverage-floor.py` (90.0%) | CI "Coverage"; its own unit test runs in CI "Gate policy" |
-| Vulnerabilities in this repository's own code | CodeQL and the repository's own scan | CI "CodeQL", `aegis-scan.yml` |
+| Vulnerabilities in this repository's own code | CodeQL and the repository's own scan | CI "CodeQL", `aegis-scan.yml` (findings and incomplete scans fail) |
 | The WASM bindings still compile | `cargo build --target wasm32-unknown-unknown --package aegis-wasm` | CI "WASM" |
 | The declared MSRV | `cargo check --workspace` on 1.88 | CI "MSRV 1.88" |
 | No unused dependencies | `cargo machete` | CI "Unused Dependencies" |

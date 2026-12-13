@@ -683,7 +683,7 @@ mod tests {
             .expect("junit renders");
         let rendered = output.to_string();
         assert!(
-            !rendered.contains("secret = 'abc'"),
+            !rendered.contains("secret = 'abc'"), // aegis:ignore:hardcoded-password -- synthetic fixture
             "line text leaked: {rendered}"
         );
     }
