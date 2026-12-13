@@ -1,11 +1,12 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Last updated:** 2026-12-13
-**Revision audited:** `main` @ `46d8e75` (E6 merged)
-**Evidence:** merged PRs #263, #266–#270; hosted CI for E2–E6; E3/E4
-before/after Criterion runs; scanner, MCP admission, and documentation drift
-regressions. This roadmap is the execution record; completed phases below are
-closed, while remaining workload questions stay explicitly open.
+**Revision audited:** `main` @ `bc6271c` (Lean layout fixtures merged)
+**Evidence:** merged PRs #263, #266–#274; hosted CI for E2–E6 and Lean audit
+fixtures; E3/E4 before/after Criterion runs; scanner, MCP admission, and
+documentation drift regressions. This roadmap is the execution record;
+completed phases below are closed, while remaining workload questions stay
+explicitly open.
 
 ## Objective for this repository
 
@@ -25,6 +26,29 @@ worse than no baseline.
 | P1 | Full file read per worker (10 MiB cap) | **Open:** measure production workloads before considering streaming file contents. |
 | P2 | MCP admits up to 32 in-flight requests, including scans, with no scan-memory budget | **Closed in E5 / PR #269:** two directory-scan slots, immediate overflow rejection, responsive ping. |
 | P2 | Documentation count drift (676 vs 683 patterns) | **Closed in E6 / PR #270:** totals and all 36 README category counts are guarded against the live registry. |
+
+#### File-size preflight 2026-12-13
+
+`git ls-files` plus working-tree `stat` measured tracked file sizes in five
+local repositories. These are repository-shape samples, not Aegis scan inputs:
+the inventory does not apply `.aegisignore`, repository ignore rules, or the
+scanner's extension dispatch, and it excludes untracked/ignored files.
+
+| Repository sample | Tracked files | p95 size | Max size | Files > 1 MiB | Files > 10 MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aegis | 336 | 0.035 MiB | 0.164 MiB | 0 | 0 |
+| backend-fixed | 858 | 0.033 MiB | 1.049 MiB | 1 | 0 |
+| Amortyx | 4,711 | 0.033 MiB | 1.480 MiB | 1 | 0 |
+| GitForge | 400 | 0.057 MiB | 0.779 MiB | 0 | 0 |
+| Kaggle Hill-Climb | 1,483 | 2.03 MiB | 32.50 MiB | 181 | 1 |
+
+The source-oriented checkouts are dominated by small files; the data-heavy
+Kaggle checkout has a different tail and at least one tracked file above
+Aegis's default 10 MiB cap. This does not prove the distribution of files Aegis
+actually reads. Managed scan measurement remains open: the local job-manager
+client and the live service returned different Aegis scan profile sets, so no
+scan receipt was available. Do not change whole-file reads or claim a
+production memory win from this preflight alone.
 
 ## Iterations
 
