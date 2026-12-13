@@ -34,6 +34,14 @@ branch.
 - PR #280, [the audit closeout](https://github.com/aliasfoxkde/aegis/pull/280), merged as `949c504` with all 23 required checks passing. It reconciles the #279 structural state fix and supported-shape matrix, refreshes the performance-roadmap revision, and closes the stale hosted-CI status for the Lean Phase 4 plan.
 - The managed job-manager profile discrepancy was traced to a service process started on 2026-12-04, before the current profile rename. Health showed no running or queued work; after restarting the service, its health check passed and the local client and service loaded the same registry. Aegis's own whole-tree self-scan intentionally has no local job-manager profile; the repository's GitHub Aegis Security Scan is its supported whole-tree lane. The file-size preflight and CI-derived input profile are recorded in the [performance roadmap](../planning/HILL_CLIMB_ROADMAP_2026-12-12.md#file-size-preflight-2026-12-13).
 
+### Closeout refresh — 2026-12-13
+
+- Aegis PR #282 merged as `ea4d75f` and PR #283 merged as `3cc1174`. The latter is the current clean, synced `main` head; no Aegis pull requests are open.
+- The external Harness Phase 8–9 work in PR #28 merged as `c12a78f`; its required CI passed. Harness PR #30, readiness against open provider circuits, merged as `2bf8466` after all 14 checks passed. Its final coverage report measured 98.22% functions, above the 98.2% floor.
+- Harness PR #29 merged as `29480ca` while its Coverage check was red. PR #30's later green coverage result is evidence that the current merged tree passes, but it does not make the #29 merge procedure compliant. The Harness branch-protection / merge-enforcement configuration needs a separate owner review; this is external to Aegis and is not claimed fixed here.
+- Rechecked all 11 Aegis worktrees against `main`: the release-tag checkout is clean historical state; six clean topic worktrees still contain unique commits; three worktrees have local modifications and remain preserved. The platform-handoff test, Goose experiment files, and qualification artifacts were not altered. The merged local branch refs `docs/aegis-truth` and `perf/mcp-admission` were removed after verifying both were ancestors of `main`.
+- The Harness checkout at `/home/mkinney/repos/backend-fixed` is clean on the merged PR #30 topic commit, whose GitHub branch was deleted. Its local topic branch remains checked out because the `master` branch is in the separate `/var/tmp/bf-consolidate` worktree. That worktree has a clean, unique planning commit (`6a34d36`) ahead of `gitforge/master`; it is preserved pending owner disposition rather than rewritten or pushed as part of Aegis cleanup.
+
 ### Worktree disposition snapshot — 2026-12-13
 
 This disposition snapshot reflects the state reviewed for PR #275. Its
@@ -96,8 +104,8 @@ before changing file-read behavior.
 |---|---|---|---|
 | P0 | Clear newly published RustSec findings and reconcile dependency PRs | Complete: PR #255 updated `serde_json` and `sha2`, regenerated notices, passed dependency checks, and merged; duplicate PR #254 is closed. | `cargo audit`, notices, dependency policy, and hosted required checks passed; no duplicate open dependency change. |
 | P0 | Finish scoped local-verification PR without bypassing policy | Complete: PR #272 added explicit hygiene/package/workspace scopes, bounded command timeouts, and a versioned JSON receipt. | Local package run and six contract tests passed; all required hosted checks passed; Phase 19 is closed in `docs/PLAN.md`. |
-| P1 | Close the harness job-manager defects and reconcile external Phase 8–9 work | The local/live profile mismatch is resolved: the service had remained on its 2026-12-04 process image; it was restarted only after health showed no active or queued jobs, and health passed afterward. Aegis whole-tree scans intentionally use GitHub CI, not a local manager profile. Harness PR #28 carries the rebased Phase 8–9 work; its promotion gate now requires holdout evidence, nonzero thresholds, distinct fixture hashes, and finite tolerance. Hosted validation remains pending. Its ledger keeps runtime holdout isolation, managed-job orchestration, durable trials, authenticated approval, and measured behavioral lift open. | Harness PR #28's CI passes and is merged; remaining runtime controls have an owner, implementation plan, and evidence, or are explicitly declined. |
-| P1 | Establish a durable worktree/branch reconciliation routine | Partial: two redundant checkouts and three stale remote refs were already removed; now also deleted the merged, patch-equivalent docs branch and detached the Goose worktree from its merged branch while preserving experiment files. Qualification artifacts and the external platform-handoff test remain preserved. Other branch heads have unique or historical material and need individual mapping. | Each remaining worktree/branch has a recorded owner, PR/upstream state, dirty-file classification, and disposition; no valuable uncommitted diff is stranded. |
+| P1 | Close the harness job-manager defects and reconcile external Phase 8–9 work | The stale local/live profile mismatch is resolved. Harness PR #28 is merged with required CI green; PR #30 also merged green. The promotion gate now requires holdout evidence, nonzero thresholds, distinct fixture hashes, and finite tolerance. Runtime holdout isolation, managed-job orchestration, durable trials, authenticated approval, and measured behavioral lift remain external follow-up. PR #29's red Coverage check was merged; treat enforcement as a separate Harness branch-protection gap. | External runtime controls have an owner, implementation plan, and evidence, or are explicitly declined; required checks block merges when red. |
+| P1 | Establish a durable worktree/branch reconciliation routine | Rechecked 11 Aegis worktrees against current `main`: six clean topic worktrees contain unique commits, three contain local changes, and the clean release-tag snapshot remains historical. The merged `docs/aegis-truth` and `perf/mcp-admission` refs were removed. Harness PR branches #28–#30 are merged and their remote refs are gone; one separate clean planning commit remains in `/var/tmp/bf-consolidate` and awaits owner disposition. | Each remaining worktree/branch has a recorded owner, PR/upstream state, dirty-file classification, and disposition; no valuable uncommitted diff is stranded. |
 | P1 | Expand structural scanning only with parser-backed evidence | The bounded `pull_request_target` first slice is complete in PR #249. Keep broader checkout/artifact/reusable-workflow/permissions and later-execution analysis deferred until a supported-shape matrix and fixture corpus are ready. | Supported-shape matrix, precision/recall evidence, explicit unsupported cases, and regression fixtures precede any broadening. |
 | P2 | Validate project-level Lean audit against diverse repositories | A real external Lean project with a Lake manifest containing 9 package entries and 3 Lean files audited completely in five runs (0.00995–0.01145 seconds; mean 0.01073 seconds), without executing Lean/Lake. A generated 500-project/5,000-file tree completed in three runs (0.8376–0.8902 seconds; mean 0.8595 seconds). Existing fixtures cover nested roots, Git/path manifest entries, non-default source directories, multiple workflows, mixed action pinning, and symlinked config. Custom manifest locations, a workspace with several actual project roots, and symlink-heavy trees remain unverified; synthetic performance is not a production guarantee. | Add representative fixtures for the remaining supported layouts and measure supported real repositories; keep the audit read-only and do not invoke Lean. |
 | P2 | Add cross-surface acceptance scenarios selectively | Decision: current CLI/MCP integration and output-contract suites already cover the identified wire behaviors; no uncovered scenario justified a Gherkin runtime or parallel acceptance layer in this audit. Revisit only when a concrete contract is missing. | A new user-visible contract is added in its native suite, or a future audit identifies a specific gap that benefits from Gherkin. |
@@ -154,14 +162,17 @@ before changing file-read behavior.
 
 ## Remaining sequence
 
-1. Reconcile the active `backend-fixed` branch with its remote base; file only
-   issues that still reproduce after that branch lands or is abandoned.
-2. Finish classifying historical local worktrees and branches. Preserve unique
+1. Reconcile the preserved `/var/tmp/bf-consolidate` planning commit with its
+   intended Harness remote after its owner confirms whether it should become a
+   PR; verify that Harness merge protection requires every blocking status.
+2. Finish classifying historical Aegis worktrees and branches. Preserve unique
    artifacts and delete only after matching their commits to merged PR heads.
-3. Build the structural supported-shape matrix and Lean layout fixtures before
-   broadening either analyzer.
-4. Measure representative file sizes and scan workloads before changing file
-   reads or the inspection ledger; preserve finding parity in any experiment.
+3. Add fixtures for custom Lake manifest locations, workspaces containing
+   several Lean project roots, and symlink-heavy trees before claiming those
+   Lean layouts supported.
+4. Measure representative external file sizes and scan workloads before
+   changing file reads or the inspection ledger; preserve finding parity in
+   any experiment.
 5. Keep `docs/PLAN.md`, this audit, and the performance roadmap aligned as
    phases close. Do not treat a planned item as complete without its recorded
    evidence and required CI.
