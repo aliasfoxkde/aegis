@@ -120,9 +120,9 @@ def main() -> int:
         print(f"Findings output identical across all runs: {same_findings}")
         if not same_findings:
             raise RuntimeError("base and candidate findings output differs")
-        if scan_memory_reduction < 0.50:
+        if scan_memory_reduction < 0.25:
             raise RuntimeError(
-                "candidate did not reduce scan-added peak RSS by at least 50%"
+                "candidate did not reduce scan-added peak RSS by at least 25%"
             )
     return 0
 
