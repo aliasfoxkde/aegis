@@ -22,6 +22,10 @@ use tokio::sync::RwLock;
 /// cancelled blocking scans keep their permit until the blocking task exits.
 const MAX_IN_FLIGHT_REQUESTS: usize = 32;
 
+/// Concurrent directory scans are memory-heavy; their admission budget is
+/// independent of the general request ceiling so other MCP tools stay usable.
+const MAX_CONCURRENT_DIRECTORY_SCANS: usize = 2;
+
 /// MCP server state
 pub struct ServerState {
     /// Scanner served to every tool call; installed by the lazy pattern
@@ -30,6 +34,9 @@ pub struct ServerState {
     /// compilation) can be moved off the async runtime with
     /// `spawn_blocking` while scans still see a consistent snapshot.
     pub scanner: RwLock<Arc<Scanner>>,
+    /// Bounds memory-heavy directory walks. Permits move into the blocking
+    /// task so cancellation cannot release capacity while a scan is running.
+    directory_scan_slots: Arc<tokio::sync::Semaphore>,
     /// Configuration in force for the session, seeded with defaults at
     /// startup.
     ///
@@ -83,6 +90,9 @@ impl ServerState {
         let config = Config::default();
         Self {
             scanner: RwLock::new(Arc::new(Scanner::new())),
+            directory_scan_slots: Arc::new(tokio::sync::Semaphore::new(
+                MAX_CONCURRENT_DIRECTORY_SCANS,
+            )),
             config: RwLock::new(config),
             installed_bundle: RwLock::new(None),
             bundle_version: RwLock::new(String::from("0.0.0")),
@@ -610,6 +620,17 @@ impl AegisRpcImpl {
                 });
             }
 
+            let scan_permit = state
+                .directory_scan_slots
+                .clone()
+                .try_acquire_owned()
+                .map_err(|_| jsonrpc_core::Error {
+                    code: jsonrpc_core::ErrorCode::ServerError(-32002),
+                    message: "server is at the concurrent directory scan limit; retry later"
+                        .to_string(),
+                    data: None,
+                })?;
+
             state.prepare_scanner().await?;
             // See scan_file: directory scans walk the filesystem
             // synchronously (plus a rayon parallel pass), so they must
@@ -617,7 +638,11 @@ impl AegisRpcImpl {
             let scanner = Arc::clone(&*state.scanner.read().await);
             let path_display = path.to_string_lossy().to_string();
             let scanner = apply_scan_overrides(&scanner, overrides.as_ref())?;
-            let spawned = tokio::task::spawn_blocking(move || scanner.scan_dir(&path)).await;
+            let spawned = tokio::task::spawn_blocking(move || {
+                let _permit = scan_permit;
+                scanner.scan_dir(&path)
+            })
+            .await;
             let (findings, scan_stats) = spawn_blocking_result(spawned, "directory scan failed")?;
 
             Ok(ScanResponse::from_parts(findings, scan_stats, path_display))
@@ -2052,6 +2077,40 @@ mod tests {
             .await
             .expect_err("sandbox must refuse directories outside cwd");
         assert_eq!(error.code, jsonrpc_core::ErrorCode::InvalidParams);
+    }
+
+    #[tokio::test]
+    async fn directory_scan_admission_rejects_overflow_without_blocking_ping() {
+        let state = ready_state().await;
+        let held = state
+            .directory_scan_slots
+            .clone()
+            .acquire_many_owned(
+                u32::try_from(MAX_CONCURRENT_DIRECTORY_SCANS)
+                    .expect("directory scan limit fits a semaphore permit count"),
+            )
+            .await
+            .expect("test can reserve all directory scan slots");
+        let rpc = Arc::new(AegisRpcImpl::new(state));
+
+        let error = rpc
+            .scan_dir(".".to_string())
+            .await
+            .expect_err("an over-budget directory scan should be rejected immediately");
+        assert_eq!(error.code, jsonrpc_core::ErrorCode::ServerError(-32002));
+
+        let mut io = IoHandler::new();
+        protocol::register(&mut io, rpc, protocol::new_cancellation_registry());
+        let response = tokio::time::timeout(
+            std::time::Duration::from_millis(250),
+            io.handle_request(r#"{"jsonrpc":"2.0","method":"ping","id":1}"#),
+        )
+        .await
+        .expect("ping should remain responsive while scan slots are saturated")
+        .expect("ping has a JSON-RPC response");
+        let response: Value = serde_json::from_str(&response).expect("ping response is JSON");
+        assert_eq!(response["result"], json!({}));
+        drop(held);
     }
 
     #[cfg(unix)]
