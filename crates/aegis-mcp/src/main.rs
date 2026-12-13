@@ -2108,8 +2108,7 @@ mod tests {
         .await
         .expect("ping should remain responsive while scan slots are saturated")
         .expect("ping has a JSON-RPC response");
-        let response: serde_json::Value =
-            serde_json::from_str(&response).expect("ping response is JSON");
+        let response: Value = serde_json::from_str(&response).expect("ping response is JSON");
         assert_eq!(response["result"], json!({}));
         drop(held);
     }
