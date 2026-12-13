@@ -1,9 +1,9 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Date:** 2026-12-12
-**Revision audited:** `main` @ `76eeda2` (E3 merged)
-**Evidence:** source audit, E2/E3 hosted CI, E3/E4 before/after Criterion
-runs, and E4 capture-attribution regression; E4 full validation is pending.
+**Revision audited:** `main` @ `d9c2653` (E4 merged)
+**Evidence:** source audit, E2–E4 hosted CI, E3/E4 before/after Criterion
+runs, E4 capture-attribution regression, and E5 MCP admission implementation.
 **Branch:** `audit/hill-climb-roadmap-2026-12-12`, created from the revision
 above. Retarget onto `main` before merging; this document changes no code.
 
@@ -140,11 +140,13 @@ and recall suite remains the acceptance gate.
 ### E5 — MCP admission control
 
 - **Primary:** S3 memory.
-- **Scope:** `aegis-mcp/src/main.rs`, `protocol.rs`.
-- **Change:** bound concurrent directory scans and their memory.
-- **Acceptance:** a concurrent `scan_dir` load test keeps peak memory under the
-  budget while `ping` latency stays bounded.
-- **Receipt:** integration test.
+- **Scope:** `aegis-mcp/src/main.rs` request handlers and MCP protocol.
+- **Change:** cap directory scans independently at two active blocking jobs;
+  reject overflow with a retryable server error; keep each permit inside its
+  blocking task so request cancellation cannot release a live scan's slot.
+- **Acceptance:** an over-budget scan is rejected immediately and `ping`
+  responds within 250 ms while all directory scan slots are occupied.
+- **Receipt:** MCP integration test; hosted CI validates the full platform set.
 
 ### E6 — Documentation truth pass
 
