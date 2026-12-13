@@ -350,7 +350,7 @@ pub fn get() -> Vec<Pattern> {
             confidence: "medium".to_string(),
             min_entropy: None,
             description: "LGPD (Brazilian GDPR) reference detected".to_string(),
-            reference: Some("https://www.gov.br/cidadania/pt-br/acesso-a-informacao/lgpd".to_string()),
+            reference: Some("https://www.gov.br/pt-br/lgpd/lei-no-13-709-18-lei-geral-de-protecao-de-dados-lgpd-1".to_string()),
             tags: vec!["compliance".to_string(), "lgpd".to_string(), "privacy".to_string()],
             env_var: false,
             binary: false,
