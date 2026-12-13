@@ -11,8 +11,10 @@ use aegis_core::Scanner;
 use aegis_patterns::Pattern;
 use criterion::{criterion_group, criterion_main, Criterion};
 
+use std::fs;
 /// criterion's own `black_box` is deprecated in favor of the std hint.
 use std::hint::black_box;
+use tempfile::TempDir;
 
 /// Build a synthetic-but-realistic source: repetitive code lines (the
 /// common case for the combined-regex pre-filter) interspersed with a few
@@ -111,5 +113,55 @@ fn bench_extension_dispatch(c: &mut Criterion) {
     group.finish();
 }
 
-criterion_group!(benches, bench_scan_string, bench_extension_dispatch);
+fn directory_fixture() -> TempDir {
+    let dir = tempfile::tempdir().expect("create directory fixture");
+    let source = synthetic_source(256);
+    for index in 0..128 {
+        fs::write(dir.path().join(format!("module_{index}.rs")), &source)
+            .expect("write directory fixture");
+    }
+    dir
+}
+
+fn bench_parallel_directory_scan(c: &mut Criterion) {
+    let dir = directory_fixture();
+    let scanner = bundled_scanner().with_options(aegis_core::ScanOptions {
+        workers: 8,
+        ..Default::default()
+    });
+    let sequential = bundled_scanner().with_options(aegis_core::ScanOptions {
+        workers: 1,
+        ..Default::default()
+    });
+    // Warm pattern and extension caches before measuring the concurrent walk.
+    let (parallel_findings, _) = scanner.scan_dir(dir.path()).expect("warm directory scan");
+    let (sequential_findings, _) = sequential
+        .scan_dir(dir.path())
+        .expect("sequential parity scan");
+    let mut parallel_fingerprints: Vec<_> = parallel_findings
+        .iter()
+        .map(|finding| finding.fingerprint.as_str())
+        .collect();
+    let mut sequential_fingerprints: Vec<_> = sequential_findings
+        .iter()
+        .map(|finding| finding.fingerprint.as_str())
+        .collect();
+    parallel_fingerprints.sort_unstable();
+    sequential_fingerprints.sort_unstable();
+    assert_eq!(parallel_fingerprints, sequential_fingerprints);
+
+    let mut group = c.benchmark_group("directory_scan");
+    group.throughput(criterion::Throughput::Elements(128));
+    group.bench_function("bundled_registry_128_rs_files_8_workers", |b| {
+        b.iter(|| scanner.scan_dir(black_box(dir.path())));
+    });
+    group.finish();
+}
+
+criterion_group!(
+    benches,
+    bench_scan_string,
+    bench_extension_dispatch,
+    bench_parallel_directory_scan
+);
 criterion_main!(benches);

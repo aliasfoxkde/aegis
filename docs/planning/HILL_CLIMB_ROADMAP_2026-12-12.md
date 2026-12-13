@@ -1,9 +1,9 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Date:** 2026-12-12
-**Revision audited:** `main` @ `773db5f`
-**Evidence:** static source audit; no build or test was run because host I/O
-pressure was critical.
+**Revision audited:** `main` @ `fc64de0` (E2 merged)
+**Evidence:** source audit, E2 hosted CI, and an E3 parallel-directory benchmark
+baseline; E3 candidate validation is in progress.
 **Branch:** `audit/hill-climb-roadmap-2026-12-12`, created from the revision
 above. Retarget onto `main` before merging; this document changes no code.
 
@@ -59,7 +59,7 @@ ledger representation while preserving the public receipt contract.
 
 ### E2 — Baseline lifecycle
 
-**Implementation complete; awaiting the PR's full CI matrix.** Baselines now
+**Implemented and merged in PR #266.** Baselines now
 carry additive schema/creation/version metadata; legacy arrays and metadata-
 free reports still load. Reports expose `stats.baseline_suppressed_count`,
 including string, file, environment, diff, staged, daemon, and MCP scans.
@@ -93,10 +93,13 @@ managed host queue, which is not exposed in this session.
 
 - **Primary:** S4 throughput.
 - **Scope:** extension cache and `metrics_sink`.
-- **Change:** read the cache once per worker, batch metrics.
+- **Change:** resolve extension scanners once per walk batch and share them as
+  immutable values across workers; return per-file anomaly metrics to the
+  batch and aggregate them without a shared write lock.
 - **Acceptance:** the `pattern_matching` bench improves at least 10% at eight
   workers with identical findings.
-- **Receipt:** Criterion comparison.
+- **Receipt:** Criterion comparison on a fixed 128-file Rust fixture at eight
+  workers, plus a sequential/eight-worker finding-fingerprint parity check.
 
 ### E4 — Single-pass regex attribution
 
