@@ -52,6 +52,7 @@ jobs:
           cargo build --locked --release --package aegis-cli
           cp target/release/aegis "$RUNNER_TEMP/aegis-candidate"
       - name: Compare peak RSS and findings
+        shell: bash
         run: |
           python3 scripts/bench-directory-rss.py \
             --base-bin "$RUNNER_TEMP/aegis-base" \
