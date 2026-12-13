@@ -1,10 +1,11 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Last updated:** 2026-12-13
-**Revision audited:** `main` @ `bc6271c` (Lean layout fixtures merged)
-**Evidence:** merged PRs #263, #266–#274; hosted CI for E2–E6 and Lean audit
-fixtures; E3/E4 before/after Criterion runs; scanner, MCP admission, and
-documentation drift regressions. This roadmap is the execution record;
+**Revision audited:** `main` @ `ca3ee86` (managed-scan workload evidence recorded)
+**Evidence:** merged PRs #263, #266–#275; hosted CI for E2–E6, Lean audit
+fixtures, and managed-scan evidence documentation; E3/E4 before/after Criterion
+runs; scanner, MCP admission, and documentation drift regressions. This
+roadmap is the execution record;
 completed phases below are closed, while remaining workload questions stay
 explicitly open.
 
