@@ -157,7 +157,7 @@ fn test_baseline_refresh_writes_a_versioned_report_even_with_findings() {
     );
     let document: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&output_path).unwrap()).unwrap();
-    assert_ne!(document["findings"].as_array().unwrap().as_slice(), []);
+    assert_ne!(document["findings"], serde_json::json!([]));
     assert_eq!(document["baseline_metadata"]["schema_version"], 1);
 
     let scan = cfg
@@ -174,7 +174,7 @@ fn test_baseline_refresh_writes_a_versioned_report_even_with_findings() {
         .unwrap();
     assert!(scan.status.success());
     let report: serde_json::Value = serde_json::from_slice(&scan.stdout).unwrap();
-    assert_eq!(report["findings"].as_array().unwrap().as_slice(), []);
+    assert_eq!(report["findings"], serde_json::json!([]));
     assert_eq!(report["stats"]["baseline_suppressed_count"], 1);
 }
 
