@@ -39,9 +39,11 @@ Comprehensive security scanning tool for DevOps, CI/CD pipelines, and AI systems
 - [Enhancement Roadmap](ENHANCEMENT_ROADMAP.md) - Archived research snapshot
 - [Expansion Plan](planning/EXPANSION_PLAN.md) - Where the work goes next
 - [Planning Handoff](planning/HANDOFF.md) - State of play for the next agent
+- [Hill-climb roadmap, 2026-12-12](planning/HILL_CLIMB_ROADMAP_2026-12-12.md) - Ordered scanner, baseline, throughput, MCP, and documentation work
 
 ## Audits and evidence
 
+- [Systematic gap audit, 2026-12-09](audits/2026-12-09-systematic-gap-audit.md) - Current implementation evidence and cross-repository follow-up
 - [Gap analysis, 2026-11-23](audits/2026-11-23-gap-analysis.md) - The
   current open findings and the ordered work to close them
 - [Lean project audit plan](audits/2026-12-03-lean-project-audit-plan.md) - Implementation decisions, scope, and validation record

@@ -12,7 +12,7 @@
 - **CI/CD Integration** - GitHub Actions, GitLab CI, Jenkins, Azure DevOps
 - **MCP Server** - Model Context Protocol server for AI tool integration
 - **Risk Scoring** - Intelligent risk assessment and prioritization
-- **Multiple Output Formats** - Human-readable, JSON, and SARIF
+- **Multiple Output Formats** - Human-readable, JSON, SARIF, and JUnit
 - **YAML Patterns** - Easy contribution via YAML pattern files
 
 ## Quick Install
@@ -134,7 +134,9 @@ Browse all [683 detection patterns](docs/patterns/README.md).
 - [Installation](docs/guides/INSTALLATION.md) - Binary releases, Docker, package managers
 - [Quick Start](docs/guides/QUICK_START.md) - Basic usage and common workflows
 - [CLI Reference](docs/guides/CLI.md) - All available commands
+- [Structural analysis](docs/guides/STRUCTURAL_ANALYSIS.md) - Repository-level CI and workflow checks
 - [Lean formal-verification signals](docs/guides/LEAN_FORMAL_VERIFICATION.md) - Static Lean source markers and their limits
+- [Lean project audit and CI](docs/guides/LEAN_PROJECT_AUDIT.md) - Fast Lean project inventory and CI boundaries
 - [Configuration](docs/guides/CONFIGURATION.md) - Profiles and options
 - [CI/CD Integration](docs/guides/CICD_INTEGRATION.md) - GitHub, GitLab, Jenkins, Azure
 - [MCP Server](docs/guides/MCP.md) - AI tool integration
@@ -218,14 +220,14 @@ aegis/
 │   ├── aegis-daemon/     # Daemon mode
 │   ├── aegis-bundler/    # Pattern bundler
 │   ├── aegis-wasm/       # WebAssembly binding
-│   └── aegis-patterns/    # 676 pattern definitions
+│   └── aegis-patterns/    # 683 pattern definitions
 ├── config/profiles/       # Configuration profiles
 └── docs/                  # Documentation
 ```
 
 ## Contributing Patterns
 
-The 676 shipped patterns live as Rust definitions in
+The 683 shipped patterns live as Rust definitions in
 `crates/aegis-patterns/src/` and are compiled into every binary. For
 one-off organization rules without a code change, a `.aegis.yml` /
 `.aegis.yaml` at the scan root accepts custom patterns (fail-loud
