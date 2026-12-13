@@ -2,7 +2,7 @@
 set -euo pipefail
 
 summary=${GITHUB_STEP_SUMMARY:-/dev/null}
-bench_targets=(clone_detection pattern_matching scanner_init)
+bench_targets=(clone_detection entropy pattern_matching scanner_init)
 
 run_benches() {
   local baseline_flag=$1

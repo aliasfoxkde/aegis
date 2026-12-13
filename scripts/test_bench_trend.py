@@ -38,8 +38,8 @@ class BenchTrendTest(unittest.TestCase):
     def test_seed_uses_only_core_criterion_benches(self) -> None:
         status, args = self.run_script(baseline=False)
         self.assertEqual(status, 0)
-        self.assertEqual(args.count("--bench\n"), 3)
-        for target in ("clone_detection", "pattern_matching", "scanner_init"):
+        self.assertEqual(args.count("--bench\n"), 4)
+        for target in ("clone_detection", "entropy", "pattern_matching", "scanner_init"):
             self.assertIn(f"--bench\n{target}\n--\n--save-baseline\nprev", args)
         self.assertNotIn("--benches", args)
         self.assertIn("--save-baseline\nprev", args)
@@ -48,8 +48,8 @@ class BenchTrendTest(unittest.TestCase):
     def test_compare_uses_only_core_criterion_benches(self) -> None:
         status, args = self.run_script(baseline=True)
         self.assertEqual(status, 0)
-        self.assertEqual(args.count("--bench\n"), 3)
-        for target in ("clone_detection", "pattern_matching", "scanner_init"):
+        self.assertEqual(args.count("--bench\n"), 4)
+        for target in ("clone_detection", "entropy", "pattern_matching", "scanner_init"):
             self.assertIn(f"--bench\n{target}\n--\n--baseline\nprev", args)
         self.assertNotIn("--benches", args)
         self.assertIn("--baseline\nprev", args)
