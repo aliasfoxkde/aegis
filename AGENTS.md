@@ -54,6 +54,7 @@ be claimed.
 | Documented rule/category counts match the corpus | `cargo test -p aegis-patterns --test doc_count_drift` | CI "Test" |
 | Every lint suppression carries a dated, owned decision | `cargo test -p aegis-core --test lint_policy` and `scripts/check-allow-expiry.sh` | CI "Gate policy" |
 | A change does not weaken a configured gate | `scripts/check-gate-parity.py` | CI "Gate policy" |
+| External Dockerfile base images use immutable digests | `scripts/check-container-image-pins.py` | CI "Gate policy"; its policy tests run in the same job |
 | License allow-list parity (cargo-deny ↔ cargo-about) | `scripts/check-license-parity.sh` | CI "Third-Party Notices" |
 | Advisory waivers parity (cargo-audit ↔ cargo-deny) | `scripts/check-advisory-parity.sh` | CI "Dependency Policy" |
 | The fuzz lockfile pins the workspace | `scripts/check-fuzz-lock.sh` | CI "Dependency Policy" |

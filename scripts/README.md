@@ -12,6 +12,7 @@ standalone; release scripts are driven by `.gitforce.yml`.
 | `check-allow-expiry.sh` | Fail when a lint suppression has no dated, owned decision, or its expiry has passed or is near. |
 | `check-fuzz-lock.sh` | Fail unless `fuzz/Cargo.lock` pins the same `aegis-core` version as the workspace. |
 | `check-gate-parity.py` | Fail when a change weakens a configured quality gate — a lint relaxed, a waiver added, a coverage floor dropped, or a gate that stopped running (a CI step, a workflow file, `deny.toml`, or `codecov.yml` removed). Stdlib only. Tested by `scripts/test_check_gate_parity.py`. |
+| `check-container-image-pins.py` | Require every external Dockerfile base image to use an immutable SHA-256 digest. Runs in CI Gate policy; tested by `scripts/test_check_container_image_pins.py`. |
 | `check-license-parity.sh` | Fail unless `deny.toml` and `about.toml` carry identical license allow lists. |
 | `check-test-count.py` | Fail when the recorded test count no longer matches the measured one: each test lane measures its own platform's count and checks it against the per-platform table in `docs/PLAN.md`, and the prose in `AGENTS.md` is checked against that table. Stdlib only. Tested by `scripts/test_test_count.py`. |
 | `verify-change.py` | Run explicit hygiene, package, or workspace verification scopes with bounded commands and a JSON receipt; it never infers package impact from changed paths. Tested by `scripts/test_verify_change.py`. |

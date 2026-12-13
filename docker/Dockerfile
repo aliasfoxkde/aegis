@@ -17,7 +17,7 @@
 # -----------------------------------------------------------------------------
 # 1.88 is the workspace MSRV (rust-version in Cargo.toml); locked
 # dependencies (time, ignore) require it.
-FROM rust:1.88-slim AS builder
+FROM rust:1.88-slim@sha256:38bc5a86d998772d4aec2348656ed21438d20fcdce2795b56ca434cf21430d89 AS builder
 
 WORKDIR /build
 
@@ -40,7 +40,7 @@ RUN cargo build --release --locked -p aegis-cli -p aegis-daemon -p aegis-mcp
 # -----------------------------------------------------------------------------
 # Stage 2: Runtime
 # -----------------------------------------------------------------------------
-FROM debian:bookworm-slim AS runtime
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS runtime
 
 # ca-certificates: HTTPS reference validation is not performed at scan
 # time, but TLS roots keep any network use honest. tzdata: timestamps in

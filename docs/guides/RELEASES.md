@@ -105,13 +105,20 @@ sources carry the same property: a crate unpacked under `$CARGO_HOME`
 is compiled from that absolute path, so two builders with different
 cargo homes drift the same way. `scripts/release/build.sh` therefore
 passes `--remap-path-prefix` for the workspace *and* for the cargo home
-(`remap_path_prefix` in `scripts/release/lib.sh`), which makes the
-compiled paths relative and a release byte-reproducible wherever it is
-built. Verified in `aegis-builder:1`: builds of one tag at two
+(`remap_path_prefix` in `scripts/release/lib.sh`), removing those
+path-based sources of drift. Verified in the same `aegis-builder:1` image:
+builds of one tag at two
 different paths, with two different cargo homes, produce the identical
 binary, while a build that remaps only the workspace path does not. The
 `aegis-wasm.wasm` module and the `source.tar.gz`/`source.zip` archives
 were never affected and stay byte-identical.
+
+The Dockerfiles pin their Rust and Debian base image indexes. The release
+builder pins `cargo-zigbuild` and verifies the Zig archive hash. Debian apt
+package resolution is still live rather than snapshot-pinned, so rebuilding
+the builder image at a later date can change installed system packages. The
+byte-reproducibility result above is evidence for the same built image and
+build inputs, not a guarantee that a future image rebuild is identical.
 
 The one intentionally volatile asset is `attestation.json`: its
 `built_at` records the real build time, and it embeds the asset digests.
