@@ -1,8 +1,8 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Last updated:** 2026-12-13
-**Revision audited:** `main` @ `148054a` (self-scan findings gate enforced)
-**Evidence:** merged PRs #263, #266–#277; hosted CI for E2–E6, Lean audit
+**Revision audited:** `main` @ `080d67d` (structural checkout state preserved)
+**Evidence:** merged PRs #263, #266–#279; hosted CI for E2–E6, Lean audit
 fixtures, managed-scan and self-scan evidence; E3/E4 before/after Criterion
 runs; scanner, MCP admission, and documentation drift regressions. This
 roadmap is the execution record;
