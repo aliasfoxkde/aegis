@@ -1,9 +1,9 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Last updated:** 2026-12-13
-**Revision audited:** `main` @ `ca3ee86` (managed-scan workload evidence recorded)
-**Evidence:** merged PRs #263, #266–#275; hosted CI for E2–E6, Lean audit
-fixtures, and managed-scan evidence documentation; E3/E4 before/after Criterion
+**Revision audited:** `main` @ `148054a` (self-scan findings gate enforced)
+**Evidence:** merged PRs #263, #266–#277; hosted CI for E2–E6, Lean audit
+fixtures, managed-scan and self-scan evidence; E3/E4 before/after Criterion
 runs; scanner, MCP admission, and documentation drift regressions. This
 roadmap is the execution record;
 completed phases below are closed, while remaining workload questions stay
@@ -45,11 +45,33 @@ scanner's extension dispatch, and it excludes untracked/ignored files.
 
 The source-oriented checkouts are dominated by small files; the data-heavy
 Kaggle checkout has a different tail and at least one tracked file above
-Aegis's default 10 MiB cap. This does not prove the distribution of files Aegis
-actually reads. Managed scan measurement remains open: the local job-manager
-client and the live service returned different Aegis scan profile sets, so no
-scan receipt was available. Do not change whole-file reads or claim a
-production memory win from this preflight alone.
+Aegis's default 10 MiB cap. This inventory does not prove the distribution of
+files Aegis reads.
+
+#### CI self-scan input profile 2026-12-13
+
+PR #277's official `Aegis Security Scan` uploaded a complete SARIF inspection
+ledger with zero findings (run `49137459380`, source `44e6b72`). The ledger's
+required, analyzed primary file units were joined to the exact PR checkout to
+measure their sizes; all 134 paths resolved. The full SARIF ledger contained
+1,539 units, including excluded build outputs and optional AST units, so those
+are not counted as scanned source files below.
+
+| Input measure | Value |
+| --- | ---: |
+| Required analyzed primary files | 134 |
+| Total size of required analyzed primary files | 1,628,933 bytes (1.55 MiB) |
+| p95 file size | 48,004 bytes |
+| Largest file | 158,942 bytes |
+| Files above 1 MiB / 10 MiB | 0 / 0 |
+
+This is an actual scan-input distribution for Aegis's own repository. It does
+not represent larger client repositories, and the workflow does not yet record
+isolated scanner wall time or peak RSS. Keep changes to whole-file reads and
+the inspection ledger open until representative external workloads, an
+apples-to-apples benchmark, memory measurements, and finding parity are
+available. Aegis whole-tree scans use this GitHub CI lane; the backend-fixed
+local job manager intentionally does not expose a generic Aegis scan profile.
 
 ## Iterations
 
