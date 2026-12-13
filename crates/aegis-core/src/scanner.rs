@@ -1131,7 +1131,7 @@ impl Scanner {
             &owned_scanners
         };
 
-        // Use category scanners with combined regex pre-filtering
+        // Use category scanners with regex-set candidate selection.
         let findings: Vec<Finding> = if content.len() > 5000 && scanners.len() > 4 {
             // Parallelize across categories for large content
             scanners
@@ -1382,13 +1382,8 @@ impl Scanner {
             content
         };
 
-        // Fast pre-filter: if combined regex doesn't match, skip entire category
-        if !scanner.might_match(pattern_content) {
-            return findings;
-        }
-
-        // Find matches using individual patterns; each match carries the
-        // pattern that produced it
+        // A set scan returns matching pattern IDs, then individual regexes
+        // recover spans and captures only for those candidates.
         let matches = scanner.find_matches(pattern_content);
 
         for m in matches {

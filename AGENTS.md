@@ -14,7 +14,7 @@ All of these were verified to pass from the repository root on the current worki
 # Build
 cargo build --workspace --release
 
-# Test (1057 tests across 32 test binaries on Linux and macOS; 1026 on Windows — includes baseline lifecycle, Lean project audit, structural workflow, JUnit output fixtures, MCP per-scan option guards, entropy equivalence, streaming scan batches, and worker-count scan parity)
+# Test (1058 tests across 32 test binaries on Linux and macOS; 1027 on Windows — includes baseline lifecycle, Lean project audit, structural workflow, JUnit output fixtures, MCP per-scan option guards, entropy equivalence, streaming scan batches, worker-count parity, and RegexSet capture parity)
 cargo test --workspace
 
 # Lint (enforced: clean, zero warnings)

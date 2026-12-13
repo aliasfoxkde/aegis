@@ -8,7 +8,7 @@
 //! - Optional entropy threshold for secrets
 
 use parking_lot::RwLock;
-use regex::Regex;
+use regex::{Regex, RegexSet};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::fmt;
@@ -448,12 +448,12 @@ impl Pattern {
     }
 }
 
-/// Category scanner with combined regex pre-filtering
-/// Groups patterns by category and uses combined regex as a gate
+/// Category scanner with set-based candidate selection.
+/// Groups patterns by category and identifies matching rules in one set scan.
 #[derive(Clone)]
 pub struct CategoryScanner {
-    /// Combined regex for quick pre-filter (one per category)
-    combined: Regex,
+    /// Identifies all patterns that match without capturing their spans.
+    pattern_set: RegexSet,
     /// Category name
     category: String,
     /// Individual patterns within this category
@@ -466,7 +466,7 @@ impl CategoryScanner {
     /// # Errors
     ///
     /// Returns [`PatternError::InvalidRegex`] when `patterns` is empty or
-    /// when the combined alternation of their patterns does not compile.
+    /// when the set of patterns does not compile.
     pub fn new(category: &str, patterns: Vec<Pattern>) -> Result<Self, PatternError> {
         if patterns.is_empty() {
             return Err(PatternError::InvalidRegex(
@@ -474,18 +474,11 @@ impl CategoryScanner {
             ));
         }
 
-        // Build alternation pattern: (?:p1)|(?:p2)|(?:p3)...
-        let parts: Vec<String> = patterns
-            .iter()
-            .map(|p| format!("(?:{})", p.pattern_str()))
-            .collect();
-        let combined_pattern = parts.join("|");
-
-        let combined =
-            Regex::new(&combined_pattern).map_err(|e| PatternError::InvalidRegex(e.to_string()))?;
+        let pattern_set = RegexSet::new(patterns.iter().map(Pattern::pattern_str))
+            .map_err(|e| PatternError::InvalidRegex(e.to_string()))?;
 
         Ok(Self {
-            combined,
+            pattern_set,
             category: category.to_string(),
             patterns,
         })
@@ -494,7 +487,7 @@ impl CategoryScanner {
     /// Check if this category might have any matches (fast pre-filter)
     #[must_use]
     pub fn might_match(&self, content: &str) -> bool {
-        self.combined.is_match(content)
+        self.pattern_set.is_match(content)
     }
 
     /// Get the category name
@@ -521,8 +514,8 @@ impl CategoryScanner {
         &self.patterns
     }
 
-    /// Find matches using the combined regex as a pre-filter, then run each
-    /// pattern individually.
+    /// Find matching pattern IDs in one set scan, then capture matches only
+    /// for those patterns.
     ///
     /// Every match is attributed to the pattern that produced it. Earlier
     /// versions re-matched each hit against the pattern list and attributed it
@@ -530,16 +523,10 @@ impl CategoryScanner {
     /// patterns and misattributed findings.
     #[must_use]
     pub fn find_matches<'a>(&'a self, content: &'a str) -> Vec<AttributedMatch<'a>> {
-        // Fast path: if combined regex doesn't match, skip all patterns in this category
-        if !self.combined.is_match(content) {
-            return Vec::new();
-        }
-
-        // Slow path: check each pattern individually
+        let matching_patterns = self.pattern_set.matches(content);
         let mut matches = Vec::new();
         for (pattern_index, pattern) in self.patterns.iter().enumerate() {
-            // Skip if not enabled
-            if !pattern.is_enabled() {
+            if !matching_patterns.matched(pattern_index) || !pattern.is_enabled() {
                 continue;
             }
 
@@ -824,12 +811,12 @@ impl PatternRegistry {
         self.patterns.read().is_empty()
     }
 
-    /// Build category scanners with combined regex pre-filtering, narrowed
+    /// Build category scanners with regex-set candidate selection, narrowed
     /// to a file extension before any regex is compiled.
     ///
-    /// Groups the applicable patterns by category and creates one combined
-    /// regex gate per category, so a whole category is skipped when its
-    /// combined regex does not match. `ext = None` keeps only universal
+    /// Groups the applicable patterns by category and creates one regex set
+    /// per category, so only potentially matching individual patterns need
+    /// capture scans. `ext = None` keeps only universal
     /// patterns (extension-scoped ones never run on extension-less sources).
     pub fn build_category_scanners_for_extension(
         &self,
@@ -858,11 +845,11 @@ impl PatternRegistry {
             match CategoryScanner::new(&category, cat_patterns.clone()) {
                 Ok(scanner) => scanners.push(scanner),
                 Err(error) => {
-                    // If combined regex fails, fall back to individual pattern batches
+                    // If the category set fails, fall back to individual patterns.
                     tracing::warn!(
                         category,
                         error = %error,
-                        "combined category regex failed; falling back to individual patterns"
+                        "category regex set failed; falling back to individual patterns"
                     );
                     for p in cat_patterns.clone() {
                         if let Ok(single) = CategoryScanner::new(&category, vec![p.clone()]) {
@@ -1808,6 +1795,36 @@ mod tests {
             .find(|m| m.pattern.name() == "secret-token")
             .unwrap();
         assert_eq!(token_hit.matched_text, "token = 'abc'");
+    }
+
+    #[test]
+    fn test_find_matches_scans_candidates_and_preserves_all_captures() {
+        let scanner = CategoryScanner::new(
+            "test",
+            vec![
+                Pattern::new(definition("token-pair", "test", r"(?P<key>token)=(\w+)")).unwrap(),
+                Pattern::new(definition("token-prefix", "test", r"token=\w+")).unwrap(),
+                Pattern::new(definition("never-matches", "test", r"not-present")).unwrap(),
+            ],
+        )
+        .unwrap();
+        let content = "token=alpha token=beta";
+
+        assert!(scanner.might_match(content));
+        assert!(!scanner.might_match("unrelated content"));
+        let matches = scanner.find_matches(content);
+        assert_eq!(matches.len(), 4);
+        let captured: Vec<_> = matches
+            .iter()
+            .filter(|matched| matched.pattern.name() == "token-pair")
+            .collect();
+        assert_eq!(captured.len(), 2);
+        assert_eq!(captured[0].matched_text, "token=alpha");
+        assert_eq!(captured[0].groups, vec![Some("token"), Some("alpha")]);
+        assert_eq!(captured[1].matched_text, "token=beta");
+        assert!(!matches
+            .iter()
+            .any(|matched| matched.pattern.name() == "never-matches"));
     }
 
     #[test]

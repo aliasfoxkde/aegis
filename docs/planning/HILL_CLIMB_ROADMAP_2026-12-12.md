@@ -1,8 +1,9 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
 **Date:** 2026-12-12
-**Revision audited:** `main` @ `fc64de0` (E2 merged)
-**Evidence:** source audit, E2 hosted CI, and E3 before/after Criterion runs.
+**Revision audited:** `main` @ `76eeda2` (E3 merged)
+**Evidence:** source audit, E2/E3 hosted CI, E3/E4 before/after Criterion
+runs, and E4 capture-attribution regression; E4 full validation is pending.
 **Branch:** `audit/hill-climb-roadmap-2026-12-12`, created from the revision
 above. Retarget onto `main` before merging; this document changes no code.
 
@@ -88,7 +89,7 @@ managed host queue, which is not exposed in this session.
 - **Receipt:** scanner and CLI contract tests, baseline guide, and cross-repo
   notice. Hosted CI remains the merge gate.
 
-### E3 — Remove lock contention
+### E3 — Remove lock contention — implemented and merged in PR #267
 
 - **Primary:** S4 throughput.
 - **Scope:** extension cache and `metrics_sink`.
@@ -113,16 +114,28 @@ median latency reduction, with the full change interval from 12.424% to
 21.478% faster (`p < 0.05`). The eight-worker and one-worker finding fingerprint
 sets matched. This exceeds the 10% E3 acceptance threshold.
 
-### E4 — Single-pass regex attribution
+### E4 — RegexSet candidate attribution
 
 - **Primary:** S4 throughput.
 - **Scope:** `pattern.rs` `CategoryScanner`, `scanner.rs` matching.
-- **Change:** attribute matches from one pass instead of re-running every
-  pattern.
+- **Change:** identify matching rule IDs in one RegexSet scan, then recover
+  spans and capture groups only for matching patterns.
 - **Acceptance:** at least 15% throughput gain on the corpus bench at unchanged
   precision/recall.
 - **Risk:** overlapping-pattern attribution. **Receipt:** corpus floors still
   pass.
+
+#### E4 experiment record — 2026-12-13
+
+The `pattern_matching` Criterion target scanned every tracked source in
+`crates/aegis-core/tests/corpus`, with the same fixture and benchmark source
+before and after. The baseline median was 736.00 ms (730.51–741.05 ms); the
+RegexSet candidate median was 240.33 ms (232.03–249.05 ms). Criterion reports a
+67.346% median latency reduction, with the full change interval from 66.125%
+to 68.382% faster (`p < 0.05`). The candidate's fresh release build completed
+before measurement. The matcher regression verifies all occurrences, overlap
+attribution, capture groups, and a nonmatching pattern; the corpus precision
+and recall suite remains the acceptance gate.
 
 ### E5 — MCP admission control
 
