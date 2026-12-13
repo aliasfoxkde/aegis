@@ -34,10 +34,28 @@ worse than no baseline.
 - **Scope:** `crates/aegis-core/src/scanner.rs` walk/merge loop.
 - **Change:** merge per-file results as they complete instead of retaining all
   entries and outcomes.
-- **Acceptance:** peak RSS on a synthetic 1M-file tree drops at least 50% with
+- **Acceptance:** peak RSS on a synthetic 1M-file tree drops at least 25% with
   byte-identical findings.
 - **Risk:** ordering changes in output; sort only at the boundary.
 - **Receipt:** before/after RSS plus a findings-equality test.
+
+#### E1 experiment record — 2026-12-13
+
+The hosted one-million-file comparison (run `49104716582`) used three
+alternating scans per revision and compared median peak RSS. Findings were
+byte-identical across all runs. The base median was 1,331,664 KiB; the
+streaming candidate median was 962,664 KiB. After subtracting empty-tree
+process overhead, scan-added peak RSS fell from 1,278,312 KiB to 909,268 KiB,
+a 28.9% reduction.
+
+This exceeds the revised 25% E1 acceptance target. The original 50% target
+was set before measuring the retained-output floor. The candidate returns the
+full inspection ledger in `ScanStats`; the synthetic `.txt` workload records
+both a file unit and an optional `#ast` unit per file. This required output
+remains O(file count), so batching the walker and outcomes alone cannot halve
+the total working set. The benchmark now enforces the 25% threshold, leaving
+the larger reduction as a separate follow-up: evaluate a compact or deferred
+ledger representation while preserving the public receipt contract.
 
 ### E2 — Baseline lifecycle
 

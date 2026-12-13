@@ -510,6 +510,37 @@ impl ScanStats {
         self.clones.extend(other.clones.iter().cloned());
     }
 
+    /// Merge a consumed scan result without cloning its per-file ledger or
+    /// map keys. Directory scans use this path to avoid allocating a second
+    /// copy of every inspected path when a batch is folded into totals.
+    pub(crate) fn merge_owned(&mut self, mut other: Self) {
+        self.files_scanned += other.files_scanned;
+        self.files_skipped += other.files_skipped;
+        self.files_failed += other.files_failed;
+        self.bytes_scanned += other.bytes_scanned;
+        self.finding_count += other.finding_count;
+        self.suppressed_count += other.suppressed_count;
+        self.patterns_matched += other.patterns_matched;
+        self.scan_time_ms += other.scan_time_ms;
+        self.io_time_ms += other.io_time_ms;
+        self.workers_used = self.workers_used.max(other.workers_used);
+
+        for (extension, count) in std::mem::take(&mut other.files_by_extension) {
+            *self.files_by_extension.entry(extension).or_insert(0) += count;
+        }
+        for (severity, count) in std::mem::take(&mut other.findings_by_severity) {
+            *self.findings_by_severity.entry(severity).or_insert(0) += count;
+        }
+        for (category, count) in std::mem::take(&mut other.findings_by_category) {
+            *self.findings_by_category.entry(category).or_insert(0) += count;
+        }
+
+        self.inspection_ledger
+            .units
+            .append(&mut other.inspection_ledger.units);
+        self.clones.append(&mut other.clones);
+    }
+
     /// Calculate files per second
     #[must_use]
     pub fn files_per_second(&self) -> f64 {
@@ -682,6 +713,25 @@ mod tests {
 
         assert_eq!(stats1.files_scanned, 15);
         assert_eq!(stats1.finding_count, 8);
+
+        let mut owned_stats = ScanStats::new();
+        owned_stats.files_scanned = 2;
+        let mut additional_stats = ScanStats::new();
+        additional_stats.files_scanned = 3;
+        additional_stats
+            .files_by_extension
+            .insert("txt".to_string(), 3);
+        additional_stats.inspection_ledger.record(
+            "example.txt",
+            InspectionStatus::Analyzed,
+            true,
+            None,
+        );
+        owned_stats.merge_owned(additional_stats);
+
+        assert_eq!(owned_stats.files_scanned, 5);
+        assert_eq!(owned_stats.files_by_extension.get("txt"), Some(&3));
+        assert_eq!(owned_stats.inspection_ledger.units.len(), 1);
     }
 
     #[test]
