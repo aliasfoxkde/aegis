@@ -28,13 +28,14 @@ branch.
 - Explicit local verification merged in [PR #272](https://github.com/aliasfoxkde/aegis/pull/272) as `0958bd7`. Its package-mode end-to-end run, six contract tests, fast checks, gate parity, and all required hosted checks passed. `docs/PLAN.md` now closes Phase 19.
 - The current worktree audit removed two redundant local checkouts: the GraphQL `-maxdepth` fix is present in `main`, and the PR #208 helper script targeted a removed worktree while its fixes are already present. Other unique or externally owned dirty material remains preserved; a repository-wide branch/worktree purge has not been claimed.
 - Lean project-audit layout fixtures merged in [PR #274](https://github.com/aliasfoxkde/aegis/pull/274) as `bc6271c`, including multi-entry Git/path manifest data, non-default source directories, nested projects, multiple workflows, and mixed action pinning. All required CI passed after fixing a Windows-native path assertion and rerunning a transient `lean-lang.org` Links failure.
+- Managed-scan workload and profile-registry evidence merged in [PR #275](https://github.com/aliasfoxkde/aegis/pull/275) as `ca3ee86`. It records tracked-file preflight measurements as limited repository-shape data, confirms the local/live profile mismatch, and keeps production scan profiling open because no managed scan receipt was available. All 25 hosted checks passed.
 - A tracked-file-size preflight was measured for five local repositories and recorded in the [performance roadmap](../planning/HILL_CLIMB_ROADMAP_2026-12-12.md#file-size-preflight-2026-12-13). It is not an effective scan-input profile. Managed scan admission exposed a profile-registry mismatch between the local harness client and live queue; no scan receipt was produced.
 
 ### Worktree disposition snapshot — 2026-12-13
 
-`main` is clean at `bc6271c` while this status refresh is prepared. The
-temporary worktree for this documentation PR is not part of the retained
-inventory and is removed after merge.
+This disposition snapshot reflects the state reviewed for PR #275. Its
+temporary worktree was removed after merge. The current main head is recorded
+in the status update above.
 
 | Worktree / branch | State and evidence | Disposition |
 | --- | --- | --- |
