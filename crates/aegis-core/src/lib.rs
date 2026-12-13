@@ -78,7 +78,7 @@ pub use remediation::{
 };
 pub use risk::{RiskClassification, RiskLevel, RiskScore};
 pub use sbom::{Sbom, SbomComponent, SbomDependency, SbomFormat, SbomFormat::Spdx, SbomGenerator};
-pub use scanner::{ScanError, ScanOptions, Scanner};
+pub use scanner::{BaselineMetadata, ScanError, ScanOptions, Scanner};
 pub use secret_triage::{triage_secret, SecretTriage, TriageOutcome};
 pub use suppression::Suppression;
 

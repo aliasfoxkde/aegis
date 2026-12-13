@@ -411,6 +411,9 @@ pub struct ScanStats {
     /// Findings held back by inline `aegis:ignore` directives
     #[serde(default)]
     pub suppressed_count: u64,
+    /// Findings filtered by exact fingerprint matches in a baseline.
+    #[serde(default)]
+    pub baseline_suppressed_count: u64,
     /// Number of patterns matched
     pub patterns_matched: usize,
     /// Time spent scanning (milliseconds)
@@ -487,6 +490,7 @@ impl ScanStats {
         self.bytes_scanned += other.bytes_scanned;
         self.finding_count += other.finding_count;
         self.suppressed_count += other.suppressed_count;
+        self.baseline_suppressed_count += other.baseline_suppressed_count;
         self.patterns_matched += other.patterns_matched;
         self.scan_time_ms += other.scan_time_ms;
         self.io_time_ms += other.io_time_ms;
@@ -520,6 +524,7 @@ impl ScanStats {
         self.bytes_scanned += other.bytes_scanned;
         self.finding_count += other.finding_count;
         self.suppressed_count += other.suppressed_count;
+        self.baseline_suppressed_count += other.baseline_suppressed_count;
         self.patterns_matched += other.patterns_matched;
         self.scan_time_ms += other.scan_time_ms;
         self.io_time_ms += other.io_time_ms;
@@ -572,6 +577,12 @@ impl fmt::Display for ScanStats {
             self.bytes_scanned as f64 / (1024.0 * 1024.0)
         )?;
         writeln!(f, "  Findings: {}", self.finding_count)?;
+        writeln!(f, "  Inline-suppressed findings: {}", self.suppressed_count)?;
+        writeln!(
+            f,
+            "  Baseline-suppressed findings: {}",
+            self.baseline_suppressed_count
+        )?;
         writeln!(f, "  Scan time: {:.2}s", self.scan_time_ms as f64 / 1000.0)?;
         writeln!(
             f,

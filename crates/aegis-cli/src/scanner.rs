@@ -158,6 +158,9 @@ pub fn build_scanner_from_opts(opts: &ScanOptions) -> Result<Scanner> {
 /// Fold findings into the coverage counters so reports, receipts, and the
 /// JSON `stats` block agree with the `findings` list they accompany.
 fn stats_with_findings(mut stats: ScanStats, findings: &[Finding]) -> ScanStats {
+    stats.finding_count = 0;
+    stats.findings_by_severity.clear();
+    stats.findings_by_category.clear();
     for finding in findings {
         stats.add_finding(finding);
     }
@@ -231,15 +234,18 @@ pub fn perform_scan(scanner: &Scanner, opts: &ScanOptions) -> Result<(Vec<Findin
     let (findings, stats): (Vec<Finding>, ScanStats) = if let Some(diff_path) = &opts.diff {
         // Scan only changed lines from a diff file
         let diff_content = std::fs::read_to_string(diff_path)?;
-        let findings = scanner.scan_diff(&diff_content, "diff");
-        let stats = stats_with_findings(
-            ScanStats::for_content(format!("diff:{}", diff_path.display()), diff_content.len()),
-            &findings,
-        );
+        let (findings, baseline_suppressed_count) =
+            scanner.scan_diff_with_stats(&diff_content, "diff");
+        let mut stats =
+            ScanStats::for_content(format!("diff:{}", diff_path.display()), diff_content.len());
+        stats.baseline_suppressed_count = baseline_suppressed_count;
+        let stats = stats_with_findings(stats, &findings);
         (findings, stats)
     } else if opts.scan_env {
-        let findings = scanner.scan_env();
-        let stats = stats_with_findings(ScanStats::for_environment(), &findings);
+        let (findings, baseline_suppressed_count) = scanner.scan_env_with_stats();
+        let mut stats = ScanStats::for_environment();
+        stats.baseline_suppressed_count = baseline_suppressed_count;
+        let stats = stats_with_findings(stats, &findings);
         (findings, stats)
     } else if opts.scan_stdin {
         // Stdin content is drained in async context by the caller and
@@ -426,9 +432,12 @@ fn scan_staged(scanner: &Scanner, opts: &ScanOptions) -> Result<(Vec<Finding>, S
         }
         let content = std::str::from_utf8(&blob)
             .map_err(|e| anyhow::anyhow!("staged file {file} is not valid UTF-8: {e}"))?;
-        let file_findings = scanner.scan_string(content, &file);
+        let (file_findings, file_stats) =
+            scanner.scan_string_with_stats_from(content, &file, Some(&opts.path));
         stats.files_scanned += 1;
         stats.bytes_scanned += blob.len() as u64;
+        stats.suppressed_count += file_stats.suppressed_count;
+        stats.baseline_suppressed_count += file_stats.baseline_suppressed_count;
         stats
             .inspection_ledger
             .record(file.clone(), InspectionStatus::Analyzed, true, None);
@@ -504,6 +513,91 @@ pub fn execute_scan(opts: &ScanOptions) -> Result<ScanResult> {
     finish(opts, findings, stats)
 }
 
+/// Refresh a JSON baseline from a complete directory scan and replace it atomically.
+///
+/// The destination must be outside the scanned tree or below its `.aegis/`
+/// directory, which the scanner excludes. The existing file is preserved if
+/// scanning or serialization fails.
+///
+/// # Errors
+///
+/// Returns an error for non-directory scan options, an unsafe destination, an
+/// incomplete scan receipt, or any filesystem operation that fails.
+pub fn refresh_baseline(opts: &ScanOptions) -> Result<ScanResult> {
+    use std::io::Write as _;
+
+    if opts.scan_file || opts.scan_env || opts.scan_stdin || opts.diff.is_some() || opts.staged {
+        anyhow::bail!("baseline refresh requires a directory scan");
+    }
+    let destination = opts
+        .output_file
+        .as_deref()
+        .ok_or_else(|| anyhow::anyhow!("baseline refresh requires an output path"))?;
+    let root = std::fs::canonicalize(&opts.path)?;
+    if !root.is_dir() {
+        anyhow::bail!("baseline refresh requires a directory scan root");
+    }
+    let destination_absolute = if destination.is_absolute() {
+        destination.to_path_buf()
+    } else {
+        std::env::current_dir()?.join(destination)
+    };
+    let parent = destination_absolute
+        .parent()
+        .ok_or_else(|| anyhow::anyhow!("baseline output must have a parent directory"))?;
+    std::fs::create_dir_all(parent)?;
+    let parent = std::fs::canonicalize(parent)?;
+    let destination = parent.join(
+        destination_absolute
+            .file_name()
+            .ok_or_else(|| anyhow::anyhow!("baseline output must name a file"))?,
+    );
+    if destination.starts_with(&root) && !destination.starts_with(root.join(".aegis")) {
+        anyhow::bail!("baseline output inside the scanned tree must be under .aegis/");
+    }
+
+    let scan_options = ScanOptions {
+        path: root,
+        baseline: None,
+        output_file: None,
+        format: OutputFormat::Json,
+        quiet: true,
+        ..clone_scan_options(opts)
+    };
+    let result = execute_scan(&scan_options)?;
+    if !result.receipt.allows_safe() {
+        anyhow::bail!("refusing to replace baseline: scan was incomplete");
+    }
+
+    let mut temporary = tempfile::NamedTempFile::new_in(&parent)?;
+    temporary.write_all(result.output.as_bytes())?;
+    temporary.as_file().sync_all()?;
+    temporary.persist(&destination)?;
+    Ok(result)
+}
+
+fn clone_scan_options(opts: &ScanOptions) -> ScanOptions {
+    ScanOptions {
+        path: opts.path.clone(),
+        scan_file: opts.scan_file,
+        scan_env: opts.scan_env,
+        scan_stdin: opts.scan_stdin,
+        follow_symlinks: opts.follow_symlinks,
+        categories: opts.categories.clone(),
+        severity_threshold: opts.severity_threshold.clone(),
+        output_file: opts.output_file.clone(),
+        baseline: opts.baseline.clone(),
+        all: opts.all,
+        diff: opts.diff.clone(),
+        staged: opts.staged,
+        anomaly_detectors: opts.anomaly_detectors.clone(),
+        detect_clones: opts.detect_clones,
+        path_classes: opts.path_classes.clone(),
+        format: opts.format.clone(),
+        quiet: opts.quiet,
+    }
+}
+
 /// Execute scan from stdin content (testable)
 ///
 /// # Errors
@@ -513,11 +607,8 @@ pub fn execute_scan(opts: &ScanOptions) -> Result<ScanResult> {
 pub fn execute_scan_with_stdin(opts: &ScanOptions, stdin_content: &str) -> Result<ScanResult> {
     validate_scan_request(opts)?;
     let scanner = build_scanner_from_opts(opts)?;
-    let findings = scanner.scan_string(stdin_content, "stdin");
-    let stats = stats_with_findings(
-        ScanStats::for_content("string:stdin", stdin_content.len()),
-        &findings,
-    );
+    let (findings, stats) = scanner.scan_string_with_stats(stdin_content, "stdin");
+    let stats = stats_with_findings(stats, &findings);
     finish(opts, findings, stats)
 }
 

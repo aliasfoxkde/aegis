@@ -1,7 +1,7 @@
 //! Output formatting
 
 use crate::OutputFormat;
-use aegis_core::{Finding, RiskScore, ScanStats};
+use aegis_core::{BaselineMetadata, Finding, RiskScore, ScanStats};
 
 /// Buffered report writer: renders a scan into the format chosen at
 /// construction, accumulating the document in memory so callers can print,
@@ -174,9 +174,14 @@ impl Output {
         struct JsonOutput<'a> {
             findings: &'a [Finding],
             stats: &'a ScanStats,
+            baseline_metadata: BaselineMetadata,
         }
 
-        let output = JsonOutput { findings, stats };
+        let output = JsonOutput {
+            findings,
+            stats,
+            baseline_metadata: BaselineMetadata::current(),
+        };
         let json = serde_json::to_string_pretty(&output).map_err(|_| std::fmt::Error)?;
         writeln!(self.buffer, "{json}")?;
         Ok(())
@@ -775,6 +780,16 @@ mod tests {
         output.write_findings(&[finding], &stats, &risk).unwrap();
         let document: serde_json::Value = serde_json::from_str(&output.buffer).unwrap();
         let location = &document["findings"][0]["location"];
+
+        let baseline_metadata = &document["baseline_metadata"];
+        assert_eq!(baseline_metadata["schema_version"], 1);
+        assert!(
+            baseline_metadata["created_at_unix_seconds"]
+                .as_u64()
+                .unwrap()
+                > 0
+        );
+        assert_eq!(baseline_metadata["aegis_version"], aegis_core::VERSION);
 
         assert_eq!(location["file"], "test.rs");
         assert_eq!(location["line"], 10);

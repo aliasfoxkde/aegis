@@ -26,6 +26,82 @@ use crate::pattern::{PatternDefinition, PatternRegistry, Severity};
 use crate::secret_triage::{triage_secret, SECRET_CATEGORY};
 
 const DIRECTORY_SCAN_BATCH_SIZE: usize = 256;
+/// The current metadata schema for JSON reports that can be used as baselines.
+pub const BASELINE_METADATA_SCHEMA_VERSION: u16 = 1;
+/// Baselines older than this are reported as stale but remain active.
+pub const BASELINE_STALE_AFTER_SECONDS: u64 = 90 * 24 * 60 * 60;
+
+/// Informational lifecycle data added to newly generated JSON scan reports.
+///
+/// Metadata never changes which fingerprints a baseline suppresses. Legacy
+/// arrays and full reports without this object remain supported.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct BaselineMetadata {
+    /// Version of this metadata object's schema.
+    pub schema_version: u16,
+    /// Whole seconds since the Unix epoch when the report was generated.
+    pub created_at_unix_seconds: u64,
+    /// Aegis version that generated the report.
+    pub aegis_version: String,
+}
+
+impl BaselineMetadata {
+    /// Create metadata for a report generated now.
+    #[must_use]
+    pub fn current() -> Self {
+        Self {
+            schema_version: BASELINE_METADATA_SCHEMA_VERSION,
+            created_at_unix_seconds: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |duration| duration.as_secs()),
+            aegis_version: env!("CARGO_PKG_VERSION").to_string(),
+        }
+    }
+
+    /// Whether this baseline is older than the warning-only freshness window.
+    #[must_use]
+    pub fn is_stale_at(&self, now_unix_seconds: u64) -> bool {
+        now_unix_seconds.saturating_sub(self.created_at_unix_seconds) > BASELINE_STALE_AFTER_SECONDS
+    }
+}
+
+#[derive(Debug, Clone)]
+struct BaselineData {
+    fingerprints: HashSet<String>,
+    metadata: Option<BaselineMetadata>,
+}
+
+fn current_unix_seconds() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |duration| duration.as_secs())
+}
+
+fn warn_baseline_metadata(path: &Path, metadata: Option<&BaselineMetadata>) {
+    let Some(metadata) = metadata else {
+        tracing::warn!(
+            baseline = %path.display(),
+            "legacy baseline has no lifecycle metadata; its exact fingerprints remain active; refresh it with `aegis baseline refresh` to record age"
+        );
+        return;
+    };
+
+    if metadata.schema_version != BASELINE_METADATA_SCHEMA_VERSION {
+        tracing::warn!(
+            baseline = %path.display(),
+            schema_version = metadata.schema_version,
+            "baseline metadata schema is not recognized; applying its exact fingerprints without an age check"
+        );
+    } else if metadata.is_stale_at(current_unix_seconds()) {
+        let age_days = current_unix_seconds().saturating_sub(metadata.created_at_unix_seconds)
+            / (24 * 60 * 60);
+        tracing::warn!(
+            baseline = %path.display(),
+            age_days,
+            "baseline is older than 90 days; it remains active and still suppresses only exact fingerprints; refresh it to review the recorded set"
+        );
+    }
+}
 
 fn ast_findings_to_findings(
     inspection: &crate::ast::AstInspection,
@@ -236,7 +312,7 @@ pub struct Scanner {
     /// Baseline fingerprints loaded once when options are set. `Some(Err)`
     /// records a load failure so it can be reported instead of silently
     /// scanning unfiltered.
-    baseline_cache: std::sync::OnceLock<Result<HashSet<String>, String>>,
+    baseline_cache: std::sync::OnceLock<Result<BaselineData, String>>,
     /// Per-file metrics collected during a directory walk and analyzed by the
     /// statistical anomaly post-pass. Shared across rayon workers; drained by
     /// `scan_dir` after the parallel phase.
@@ -263,6 +339,10 @@ pub struct Scanner {
 /// content is neither a `{findings, stats}` document nor a bare findings
 /// array of fingerprints.
 pub fn load_baseline_fingerprints(path: &Path) -> Result<HashSet<String>, BaselineError> {
+    load_baseline_data(path).map(|baseline| baseline.fingerprints)
+}
+
+fn load_baseline_data(path: &Path) -> Result<BaselineData, BaselineError> {
     #[derive(serde::Deserialize)]
     struct BaselineFinding {
         fingerprint: String,
@@ -270,6 +350,8 @@ pub fn load_baseline_fingerprints(path: &Path) -> Result<HashSet<String>, Baseli
     #[derive(serde::Deserialize)]
     struct BaselineDocument {
         findings: Vec<BaselineFinding>,
+        #[serde(default)]
+        baseline_metadata: Option<BaselineMetadata>,
     }
 
     let content = std::fs::read_to_string(path).map_err(|e| BaselineError {
@@ -278,11 +360,14 @@ pub fn load_baseline_fingerprints(path: &Path) -> Result<HashSet<String>, Baseli
     })?;
 
     if let Ok(document) = serde_json::from_str::<BaselineDocument>(&content) {
-        return Ok(document
-            .findings
-            .into_iter()
-            .map(|finding| finding.fingerprint)
-            .collect());
+        return Ok(BaselineData {
+            fingerprints: document
+                .findings
+                .into_iter()
+                .map(|finding| finding.fingerprint)
+                .collect(),
+            metadata: document.baseline_metadata,
+        });
     }
 
     let findings: Vec<BaselineFinding> =
@@ -290,10 +375,13 @@ pub fn load_baseline_fingerprints(path: &Path) -> Result<HashSet<String>, Baseli
             path: path.display().to_string(),
             message: format!("expected `--format json` output from a previous scan: {e}"),
         })?;
-    Ok(findings
-        .into_iter()
-        .map(|finding| finding.fingerprint)
-        .collect())
+    Ok(BaselineData {
+        fingerprints: findings
+            .into_iter()
+            .map(|finding| finding.fingerprint)
+            .collect(),
+        metadata: None,
+    })
 }
 
 /// A baseline file could not be loaded or parsed.
@@ -529,9 +617,11 @@ impl Scanner {
             // baseline is reported instead of silently ignored. `set` only
             // reports `Err` when a baseline is already cached; that first
             // load wins and the rejected value is dropped.
-            let cached = self
-                .baseline_cache
-                .set(load_baseline_fingerprints(&path).map_err(|e| e.to_string()));
+            let loaded = load_baseline_data(&path).map_err(|e| e.to_string());
+            if let Ok(data) = &loaded {
+                warn_baseline_metadata(&path, data.metadata.as_ref());
+            }
+            let cached = self.baseline_cache.set(loaded);
             if cached.is_err() {
                 tracing::debug!("baseline already cached; keeping the earlier load");
             }
@@ -850,8 +940,14 @@ impl Scanner {
     /// against real-file baselines — missing baselined findings at their
     /// true lines while suppressing findings whose synthetic line collides
     /// with an unrelated baseline entry.
-    pub fn scan_diff(&self, diff_content: &str, _source: &str) -> Vec<Finding> {
+    pub fn scan_diff(&self, diff_content: &str, source: &str) -> Vec<Finding> {
+        self.scan_diff_with_stats(diff_content, source).0
+    }
+
+    /// Scan a diff and return how many findings the configured baseline removed.
+    pub fn scan_diff_with_stats(&self, diff_content: &str, _source: &str) -> (Vec<Finding>, u64) {
         let mut all_findings = Vec::new();
+        let mut baseline_suppressed_count = 0_u64;
 
         // Group by file in path order so multi-file output is deterministic;
         // within a file, hunks keep their diff order.
@@ -872,7 +968,7 @@ impl Scanner {
                 // Scan without baseline filtering; the addition-only text
                 // only has synthetic line numbers, which no baseline was
                 // written against.
-                let (mut findings, _, _) =
+                let (mut findings, _, _, _) =
                     self.scan_string_with_inspection_ext(&content, &file, ext.as_deref(), false);
                 for finding in &mut findings {
                     finding.location.file.clone_from(&file);
@@ -888,14 +984,16 @@ impl Scanner {
                 // Now that identities reflect real target coordinates, apply
                 // the baseline — the single filtering pass for the diff
                 // pipeline.
-                all_findings.extend(self.filter_baseline(findings));
+                let (findings, suppressed) = self.filter_baseline(findings);
+                baseline_suppressed_count += suppressed;
+                all_findings.extend(findings);
             }
         }
 
         // A diff names the files it touches, so its findings are classified
         // against the paths the diff carries.
         self.apply_path_classes(&mut all_findings, None);
-        all_findings
+        (all_findings, baseline_suppressed_count)
     }
 
     /// Scan a string
@@ -920,9 +1018,23 @@ impl Scanner {
     /// path gets, so a wire surface serving in-memory content reports the
     /// same channels a file scan does.
     pub fn scan_string_with_stats(&self, content: &str, source: &str) -> (Vec<Finding>, ScanStats) {
+        self.scan_string_with_stats_from(content, source, None)
+    }
+
+    /// Scan in-memory content and classify findings relative to `root`.
+    ///
+    /// This is useful for staged files whose source labels are repository-
+    /// relative paths rather than absolute filesystem paths.
+    pub fn scan_string_with_stats_from(
+        &self,
+        content: &str,
+        source: &str,
+        root: Option<&Path>,
+    ) -> (Vec<Finding>, ScanStats) {
         let start = Instant::now();
-        let (findings, ast_inspection, suppressed_count) =
+        let (mut findings, ast_inspection, suppressed_count, baseline_suppressed_count) =
             self.scan_string_with_inspection(content, source);
+        self.apply_path_classes(&mut findings, root);
 
         let mut clones = Vec::new();
         let mut clone_error = None;
@@ -942,6 +1054,7 @@ impl Scanner {
             files_scanned: 1,
             bytes_scanned: content.len() as u64,
             suppressed_count,
+            baseline_suppressed_count,
             patterns_matched: distinct_patterns(&findings),
             scan_time_ms: u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX),
             workers_used: 1,
@@ -974,6 +1087,9 @@ impl Scanner {
                 Some(reason),
             );
         }
+        for finding in &findings {
+            stats.add_finding(finding);
+        }
         (findings, stats)
     }
 
@@ -989,7 +1105,7 @@ impl Scanner {
         &self,
         content: &str,
         source: &str,
-    ) -> (Vec<Finding>, crate::ast::AstInspection, u64) {
+    ) -> (Vec<Finding>, crate::ast::AstInspection, u64, u64) {
         let ext = Self::extension_of_source(source);
         self.scan_string_with_inspection_ext(content, source, ext.as_deref(), true)
     }
@@ -1000,7 +1116,7 @@ impl Scanner {
         source: &str,
         ext: Option<&str>,
         apply_baseline: bool,
-    ) -> (Vec<Finding>, crate::ast::AstInspection, u64) {
+    ) -> (Vec<Finding>, crate::ast::AstInspection, u64, u64) {
         // Parse suppressions from content
         let mut suppression_mgr = SuppressionManager::new();
         suppression_mgr.parse_content(content);
@@ -1084,10 +1200,10 @@ impl Scanner {
         // Filter findings against baseline if configured. `scan_diff` opts
         // out here and filters itself once findings carry real target
         // coordinates — see [`Scanner::scan_diff`].
-        let findings = if apply_baseline {
+        let (findings, baseline_suppressed_count) = if apply_baseline {
             self.filter_baseline(findings)
         } else {
-            findings
+            (findings, 0)
         };
 
         // Safety net against duplicate emission: one finding per
@@ -1099,7 +1215,12 @@ impl Scanner {
             .collect();
 
         let suppressed_count = suppression_mgr.suppressed_count();
-        (findings, ast_inspection, suppressed_count)
+        (
+            findings,
+            ast_inspection,
+            suppressed_count,
+            baseline_suppressed_count,
+        )
     }
 
     /// Mark a finding whose line carries a synthetic-value annotation.
@@ -1200,21 +1321,35 @@ impl Scanner {
     /// is reported through `tracing` and the scan proceeds unfiltered so
     /// a broken baseline never masquerades as a clean result. The CLI
     /// pre-validates baselines and fails loudly before scanning.
-    fn filter_baseline(&self, findings: Vec<Finding>) -> Vec<Finding> {
+    fn filter_baseline(&self, findings: Vec<Finding>) -> (Vec<Finding>, u64) {
         let Some(baseline_path) = self.options.baseline.clone() else {
-            return findings;
+            return (findings, 0);
         };
         let cached = self
             .baseline_cache
-            .get_or_init(|| load_baseline_fingerprints(&baseline_path).map_err(|e| e.to_string()));
+            .get_or_init(|| load_baseline_data(&baseline_path).map_err(|e| e.to_string()));
         match cached {
-            Ok(known) => findings
-                .into_iter()
-                .filter(|finding| !known.contains(&finding.fingerprint))
-                .collect(),
+            Ok(known) => {
+                let mut suppressed = HashSet::new();
+                let filtered = findings
+                    .into_iter()
+                    .filter(|finding| {
+                        if known.fingerprints.contains(&finding.fingerprint) {
+                            suppressed.insert(finding.fingerprint.clone());
+                            false
+                        } else {
+                            true
+                        }
+                    })
+                    .collect();
+                (
+                    filtered,
+                    u64::try_from(suppressed.len()).unwrap_or(u64::MAX),
+                )
+            }
             Err(error) => {
                 tracing::error!("baseline unusable, scanning unfiltered: {error}");
-                findings
+                (findings, 0)
             }
         }
     }
@@ -1472,7 +1607,7 @@ impl Scanner {
                 self.metrics_sink.write().push(metrics);
             }
         }
-        let (mut findings, ast_inspection, suppressed_count) =
+        let (mut findings, ast_inspection, suppressed_count, mut baseline_suppressed_count) =
             self.scan_string_with_inspection(&content, &source);
         if crate::structure::is_workflow_path(&source)
             && (self.options.categories.is_empty()
@@ -1502,7 +1637,9 @@ impl Scanner {
                     })
                     .collect();
             structural_findings.retain(|finding| self.passes_post_filters(finding));
-            findings.extend(self.filter_baseline(structural_findings));
+            let (structural_findings, suppressed) = self.filter_baseline(structural_findings);
+            baseline_suppressed_count += suppressed;
+            findings.extend(structural_findings);
         }
 
         // A classified path — documentation, test fixtures — reports its
@@ -1544,6 +1681,7 @@ impl Scanner {
             files_scanned: 1,
             bytes_scanned: metadata.len(),
             suppressed_count,
+            baseline_suppressed_count,
             patterns_matched: distinct_patterns(&findings),
             scan_time_ms: scan_time,
             io_time_ms: io_time,
@@ -1846,7 +1984,9 @@ impl Scanner {
         let mut anomaly_findings =
             Self::anomaly_findings(&metrics, self.options.anomaly_detectors.as_deref());
         anomaly_findings.retain(|finding| self.passes_post_filters(finding));
-        let mut anomaly_findings = self.filter_baseline(anomaly_findings);
+        let (mut anomaly_findings, baseline_suppressed_count) =
+            self.filter_baseline(anomaly_findings);
+        merged_stats.baseline_suppressed_count += baseline_suppressed_count;
         // The anomaly pass runs after the per-file walk, so its findings
         // never carried the file walk's classification. They are classified
         // here instead, against the same root.
@@ -1899,7 +2039,12 @@ impl Scanner {
     /// finding that ignores them is a finding the operator asked to filter
     /// out.
     pub fn scan_env(&self) -> Vec<Finding> {
-        self.scan_env_vars(std::env::vars())
+        self.scan_env_with_stats().0
+    }
+
+    /// Scan process environment variables and report baseline suppressions.
+    pub fn scan_env_with_stats(&self) -> (Vec<Finding>, u64) {
+        self.scan_env_vars_with_stats(std::env::vars())
     }
 
     /// Scan the given environment variables.
@@ -1908,6 +2053,14 @@ impl Scanner {
     /// so the filters above can be tested without mutating the environment
     /// of a test binary that other tests share.
     pub fn scan_env_vars<I>(&self, vars: I) -> Vec<Finding>
+    where
+        I: IntoIterator<Item = (String, String)>,
+    {
+        self.scan_env_vars_with_stats(vars).0
+    }
+
+    /// Scan supplied environment variables and return baseline suppressions.
+    pub fn scan_env_vars_with_stats<I>(&self, vars: I) -> (Vec<Finding>, u64)
     where
         I: IntoIterator<Item = (String, String)>,
     {
@@ -1944,11 +2097,11 @@ impl Scanner {
             }
         }
 
-        let mut findings = self.filter_baseline(findings);
+        let (mut findings, baseline_suppressed_count) = self.filter_baseline(findings);
         // An environment finding is classified like any other finding: the
         // class is recorded as a tag, so a report says where it came from.
         self.apply_path_classes(&mut findings, None);
-        findings
+        (findings, baseline_suppressed_count)
     }
 }
 
@@ -2561,7 +2714,9 @@ mod tests {
         assert_eq!(finding.severity, "high");
         assert_eq!(
             finding.reference.as_deref(),
-            Some("https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target")
+            Some(
+                "https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target"
+            )
         );
         let json = serde_json::to_value(finding).unwrap();
         assert_eq!(json["kind"], "structural");
@@ -3166,14 +3321,23 @@ mod tests {
         let baseline_fingerprints: Vec<String> =
             findings.iter().map(|f| f.fingerprint.clone()).collect();
 
-        // Write baseline with the finding fingerprints
+        // Write a stale but versioned baseline. Age is a warning only; the
+        // recorded exact fingerprint must remain suppressible.
         let baseline_json: Vec<serde_json::Value> = baseline_fingerprints
             .iter()
             .map(|fp| serde_json::json!({"fingerprint": fp}))
             .collect();
         std::fs::write(
             &baseline_file,
-            serde_json::to_string(&baseline_json).unwrap(),
+            serde_json::to_string(&serde_json::json!({
+                "baseline_metadata": {
+                    "schema_version": 1,
+                    "created_at_unix_seconds": 0,
+                    "aegis_version": "0.6.4"
+                },
+                "findings": baseline_json
+            }))
+            .unwrap(),
         )
         .unwrap();
 
@@ -3187,12 +3351,20 @@ mod tests {
         let scanner_with_baseline = scanner_with_baseline.with_options(options);
 
         // Scan the same content - should be filtered
-        let filtered_findings =
-            scanner_with_baseline.scan_string("AKIAIOSFODNN7EXAMPLE", "test.rs");
+        let (filtered_findings, stats) =
+            scanner_with_baseline.scan_string_with_stats("AKIAIOSFODNN7EXAMPLE", "test.rs");
         assert!(
             filtered_findings.is_empty(),
             "Baseline should filter known findings"
         );
+        assert_eq!(stats.baseline_suppressed_count, 1);
+
+        // Fingerprints include the source line, so moving a finding creates a
+        // new baseline entry rather than silently suppressing it.
+        let (shifted_findings, shifted_stats) =
+            scanner_with_baseline.scan_string_with_stats("\nAKIAIOSFODNN7EXAMPLE", "test.rs");
+        assert_eq!(shifted_findings.len(), 1);
+        assert_eq!(shifted_stats.baseline_suppressed_count, 0);
     }
 
     #[test]

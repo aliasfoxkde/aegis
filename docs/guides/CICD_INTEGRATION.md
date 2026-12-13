@@ -216,9 +216,9 @@ Cluster usage is the scheduled-scan CronJob in `kubernetes/cronjob.yaml`
 
 ## CI/CD Best Practices
 
-1. **Baseline**: Record a baseline of current findings once
+1. **Baseline**: Record or refresh a baseline from a complete scan
    ```bash
-   aegis --format json scan . --output-file baseline.json
+   aegis baseline refresh . --output .aegis/baseline.json
    ```
 
 2. **Baseline Gate**: Only new findings fail the build. The
@@ -229,6 +229,10 @@ Cluster usage is the scheduled-scan CronJob in `kubernetes/cronjob.yaml`
    ```bash
    aegis scan . --baseline .aegis/baseline.json
    ```
+
+   Baselines carry creation metadata and stale ones warn after 90 days;
+   findings remain active until the baseline is refreshed. See the
+   [baseline guide](BASELINES.md) for compatibility and rollout details.
 
 3. **Diff Mode**: Scan only the changed lines of a PR
    ```bash

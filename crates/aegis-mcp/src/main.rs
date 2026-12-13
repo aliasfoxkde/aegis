@@ -472,18 +472,6 @@ impl ScanResponse {
             receipt,
         }
     }
-
-    fn for_string(findings: Vec<aegis_core::Finding>, source: &str, bytes: usize) -> Self {
-        Self::from_parts(
-            findings,
-            ScanStats::for_content(format!("string:{source}"), bytes),
-            format!("string:{source}"),
-        )
-    }
-
-    fn for_environment(findings: Vec<aegis_core::Finding>) -> Self {
-        Self::from_parts(findings, ScanStats::for_environment(), "environment")
-    }
 }
 
 /// List patterns response
@@ -554,11 +542,10 @@ impl AegisRpcImpl {
         Box::pin(async move {
             state.prepare_scanner().await?;
             let scanner = Arc::clone(&*state.scanner.read().await);
-            let bytes = content.len();
             let scanner = apply_scan_overrides(&scanner, overrides.as_ref())?;
             let spawned = tokio::task::spawn_blocking(move || {
-                let findings = scanner.scan_string(&content, &source);
-                ScanResponse::for_string(findings, &source, bytes)
+                let (findings, stats) = scanner.scan_string_with_stats(&content, &source);
+                ScanResponse::from_parts(findings, stats, format!("string:{source}"))
             })
             .await;
             spawn_blocking_join(spawned, "string scan failed")
@@ -643,8 +630,13 @@ impl AegisRpcImpl {
             state.prepare_scanner().await?;
             let scanner = Arc::clone(&*state.scanner.read().await);
             let spawned = tokio::task::spawn_blocking(move || {
-                let findings = scanner.scan_env();
-                ScanResponse::for_environment(findings)
+                let (findings, baseline_suppressed_count) = scanner.scan_env_with_stats();
+                let mut stats = ScanStats::for_environment();
+                stats.baseline_suppressed_count = baseline_suppressed_count;
+                for finding in &findings {
+                    stats.add_finding(finding);
+                }
+                ScanResponse::from_parts(findings, stats, "environment")
             })
             .await;
             spawn_blocking_join(spawned, "environment scan failed")
