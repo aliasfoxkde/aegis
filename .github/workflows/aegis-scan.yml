@@ -119,14 +119,9 @@ jobs:
 
       - name: Validate Aegis scan completion
         if: always()
-        run: |
-          status='${{ steps.scan.outputs.status }}'
-          if [ "$status" = "BLOCKED" ]; then
-            echo "Aegis scan could not produce a valid report" >&2
-            exit 1
-          fi
-          echo "Aegis scan completed with status: $status"
-          echo "Findings remain available in SARIF/artifacts for review."
+        env:
+          SCAN_STATUS: ${{ steps.scan.outputs.status }}
+        run: python3 scripts/ci/validate_aegis_scan.py "$SCAN_STATUS"
 
   # ---------------------------------------------------------------------------
   # Aegis Pre-commit Check (for PRs)

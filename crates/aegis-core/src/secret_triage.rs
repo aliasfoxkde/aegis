@@ -322,7 +322,7 @@ mod tests {
 
     #[test]
     fn the_reasons_never_quote_the_value() {
-        let secret = "s3cr3t-v4lu3-with-a-marker";
+        let secret = "s3cr3t-v4lu3-with-a-marker"; // aegis:ignore:hardcoded-password -- synthetic fixture
         let verdict = triage_secret(secret);
         for reason in &verdict.reasons {
             // The failure message names no part of the verdict: a panic
@@ -339,7 +339,7 @@ mod tests {
     fn a_reason_never_names_the_placeholder_word_it_matched() {
         // "changeme" appears in no other reason string, so finding it in a
         // reason means the reason echoed the matched word out of the value.
-        let secret = "changeme-0123456789abcdef";
+        let secret = "changeme-0123456789abcdef"; // aegis:ignore:hardcoded-password -- synthetic fixture
         let verdict = triage_secret(secret);
         assert_eq!(verdict.outcome, TriageOutcome::LikelyPlaceholder);
         for reason in &verdict.reasons {
