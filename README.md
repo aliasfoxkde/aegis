@@ -108,10 +108,10 @@ from source; see the full catalog for every rule):
 | [shift-left](docs/patterns/README.md#shift-left) | 20 | Early-lifecycle security practices |
 | [healthcare](docs/patterns/README.md#healthcare) | 17 | Clinical identifiers and PHI-handling hazards |
 | [code-quality](docs/patterns/README.md#code-quality) | 15 | Language anti-patterns |
-| [devops](docs/patterns/README.md#devops) | 15 | CI/CD pipeline checks |
+| [devops](docs/patterns/README.md#devops) | 17 | CI/CD pipeline checks |
 | [finance](docs/patterns/README.md#finance) | 13 | Financial identifiers and money-correctness |
 | [typescript](docs/patterns/README.md#typescript) | 13 | Typed-JavaScript rules |
-| [kubernetes](docs/patterns/README.md#kubernetes) | 11 | Kubernetes manifest hardening |
+| [kubernetes](docs/patterns/README.md#kubernetes) | 12 | Kubernetes manifest hardening |
 | [web-development](docs/patterns/README.md#web-development) | 11 | General web development |
 | [cryptography](docs/patterns/README.md#cryptography) | 10 | Cryptographic primitive misuse |
 | [api-integration](docs/patterns/README.md#api-integration) | 9 | HTTP client, webhook mistakes |
