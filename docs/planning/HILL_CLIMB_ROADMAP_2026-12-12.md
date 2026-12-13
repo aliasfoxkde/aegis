@@ -39,6 +39,24 @@ worse than no baseline.
 - **Risk:** ordering changes in output; sort only at the boundary.
 - **Receipt:** before/after RSS plus a findings-equality test.
 
+#### E1 experiment record — 2026-12-13
+
+The hosted one-million-file comparison (run `49104716582`) used three
+alternating scans per revision and compared median peak RSS. Findings were
+byte-identical across all runs. The base median was 1,331,664 KiB; the
+streaming candidate median was 962,664 KiB. After subtracting empty-tree
+process overhead, scan-added peak RSS fell from 1,278,312 KiB to 909,268 KiB,
+a 28.9% reduction.
+
+This is a material improvement, but it does **not** meet E1's stated 50%
+acceptance target. The candidate still has to return the full inspection
+ledger in `ScanStats`; the synthetic `.txt` workload records both a file unit
+and an optional `#ast` unit per file. That required output remains O(file
+count), so batching the walker and outcomes alone cannot halve the total
+working set. E1 remains incomplete against its original gate. A follow-up
+should first evaluate a compact or deferred ledger representation while
+preserving the public receipt contract, then repeat the same hosted comparison.
+
 ### E2 — Baseline lifecycle
 
 - **Primary:** S2 attribution.
