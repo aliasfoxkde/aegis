@@ -1658,7 +1658,7 @@ impl Scanner {
             match result {
                 Ok((findings, stats)) => {
                     all_findings.extend(findings);
-                    merged_stats.merge(&stats);
+                    merged_stats.merge_owned(stats);
                 }
                 Err(error) => {
                     merged_stats.files_failed += 1;
