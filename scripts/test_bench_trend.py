@@ -13,7 +13,13 @@ SCRIPT = Path(__file__).with_name("bench-trend.sh")
 
 
 class BenchTrendTest(unittest.TestCase):
-    def run_script(self, *, baseline: bool, cargo_status: int = 0) -> tuple[int, str]:
+    def run_script(
+        self,
+        *,
+        baseline: bool,
+        cargo_status: int = 0,
+        missing_entropy_baseline: bool = False,
+    ) -> tuple[int, str]:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             bin_dir = root / "bin"
@@ -23,6 +29,10 @@ class BenchTrendTest(unittest.TestCase):
             cargo.write_text(
                 "#!/usr/bin/env bash\n"
                 f"printf '%s\\n' \"$@\" >> {args_log}\n"
+                "if [[ \" $* \" == *\" --bench entropy \"* && \" $* \" == *\" --baseline prev \"* ]]; then\n"
+                "  echo \"Criterion: Baseline 'prev' must exist before comparison is allowed\" >&2\n"
+                f"  exit {101 if missing_entropy_baseline else 0}\n"
+                "fi\n"
                 f"exit {cargo_status}\n",
                 encoding="utf-8",
             )
@@ -58,6 +68,13 @@ class BenchTrendTest(unittest.TestCase):
     def test_compare_failure_fails_the_step(self) -> None:
         status, _ = self.run_script(baseline=True, cargo_status=23)
         self.assertEqual(status, 23)
+
+    def test_compare_seeds_a_benchmark_without_its_own_baseline(self) -> None:
+        status, args = self.run_script(baseline=True, missing_entropy_baseline=True)
+        self.assertEqual(status, 0)
+        self.assertIn("--baseline\nprev", args)
+        self.assertIn("--save-baseline\nprev", args)
+        self.assertEqual(args.count("--bench\n"), 5)
 
     def test_seed_failure_fails_the_step(self) -> None:
         status, _ = self.run_script(baseline=False, cargo_status=23)
