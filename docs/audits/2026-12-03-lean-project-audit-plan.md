@@ -55,7 +55,7 @@ The merged `formal-verification` rules scan `.lean` source for incomplete-proof 
 - Do not run Lean builds in Aegis CI because Aegis itself has no Lean project. Exercise the project auditor through fixtures in Aegis CI.
 - Do not implement native embedding or implicit subprocess execution in this phase. Future Aegis orchestration requires a concrete latency need plus verified toolchain preflight, network denial, process-tree cleanup, resource bounds, and platform behavior.
 
-### Phase 4 — validation and rollout (local validation complete; hosted CI pending)
+### Phase 4 — validation and rollout (complete; PR #252, layout coverage extended in PR #274)
 
 - Focused project-audit fixtures and CLI contracts; no Lean installation required.
 - Full workspace tests, count gate, focused final-source tests, changed-crate Clippy/Rustdoc, `check-fast`, and hosted three-OS CI.

@@ -30,6 +30,7 @@ branch.
 - Lean project-audit layout fixtures merged in [PR #274](https://github.com/aliasfoxkde/aegis/pull/274) as `bc6271c`, including multi-entry Git/path manifest data, non-default source directories, nested projects, multiple workflows, and mixed action pinning. All required CI passed after fixing a Windows-native path assertion and rerunning a transient `lean-lang.org` Links failure.
 - Managed-scan workload and profile-registry evidence merged in [PR #275](https://github.com/aliasfoxkde/aegis/pull/275) as `ca3ee86`. It records tracked-file preflight measurements as limited repository-shape data, confirms the local/live profile mismatch, and keeps production scan profiling open because no managed scan receipt was available. All 25 hosted checks passed.
 - PR #277, [the self-scan gate fix](https://github.com/aliasfoxkde/aegis/pull/277), merged as `148054a` with all required checks passing. Its CI artifact has zero findings and a complete inspection ledger after four synthetic test-fixture values received same-line rule suppressions. The self-scan now fails on findings, missing status, or incomplete reports.
+- [PR #278](https://github.com/aliasfoxkde/aegis/pull/278) records the self-scan input distribution and reconciles the audit pointers. PR #279, [the structural checkout-state fix](https://github.com/aliasfoxkde/aegis/pull/279), merged as `080d67d` with all required checks passing. It fixes a false negative where a named-path checkout could incorrectly clear untrusted default-workspace state, and documents the supported-shape matrix and regression fixtures. This closes the evidence/matrix prerequisite for the existing structural slice, not broad structural coverage.
 - The managed job-manager profile discrepancy was traced to a service process started on 2026-12-04, before the current profile rename. Health showed no running or queued work; after restarting the service, its health check passed and the local client and service loaded the same registry. Aegis's own whole-tree self-scan intentionally has no local job-manager profile; the repository's GitHub Aegis Security Scan is its supported whole-tree lane. The file-size preflight and CI-derived input profile are recorded in the [performance roadmap](../planning/HILL_CLIMB_ROADMAP_2026-12-12.md#file-size-preflight-2026-12-13).
 
 ### Worktree disposition snapshot — 2026-12-13
@@ -55,7 +56,8 @@ in the status update above.
 
 - Deleted `docs/index-and-roadmap-2026-11-24` after verifying PR #221 was merged and its only topic commit has a patch-equivalent commit in `main`.
 - Detached `/nas/Temp/work/aegis-goose-speed-20261212` at `a710518` (already an ancestor of `main`) and deleted `exp/goose-speed-20261212`; the untracked experiment files remain preserved in the worktree.
-- No Aegis pull requests remain open after PR #277. Other local branch heads remain because their topic history has not been proven redundant; the historical `release/v0.2.3` branch also remains as the only local pointer to that old release snapshot. The clean `main` checkout is synced, but repository-wide branch reconciliation is still open.
+- At the post-#277 snapshot, no Aegis pull requests were open. Other local branch heads remain because their topic history has not been proven redundant; the historical `release/v0.2.3` branch also remains as the only local pointer to that old release snapshot. Repository-wide branch reconciliation is still open.
+- After PR #279 merged, its worktree and branch were removed and `main` was synced at `080d67d`; no Aegis pull requests were open at that post-merge snapshot. The broader branch/worktree inventory remains incomplete.
 - The backend-fixed service restart resolved the stale local/live profile registry. The separate `hill-climb/harness-routing-exposure` branch remains three commits ahead of its upstream and has no open PR; reconcile its Phase 8–9 work independently before closing the external harness item.
 
 Two other dirty checkouts were safely removed after direct comparison: the
@@ -75,13 +77,16 @@ static signals and an explicit project audit; `lake build` and related checks
 remain project-owned CI work rather than embedded Aegis execution.
 
 The main remaining weakness is coordination and evidence freshness, not a
-missing generic quality gate. Dependency and feature PRs through #277 have
+missing generic quality gate. Dependency and feature PRs through #279 have
 been reconciled and merged. The current `main` checkout is clean and synced.
 Several historical worktrees/branches remain because some have unique local
 artifacts or lack enough merge ancestry to prove their local commits redundant.
-New structural detectors still need a supported-shape matrix and broader
-fixture evidence before the category grows. The HILL_CLIMB roadmap's only
-open performance item is measurement on representative production workloads
+The supported-shape matrix and focused regression fixtures for the existing
+structural checkout slice now exist, including PR #279's state-preservation
+regression. Broader structural detector families still need precision/recall
+evidence and representative fixtures before the category grows. The
+HILL_CLIMB roadmap's only open performance item is measurement on
+representative production workloads
 before changing file-read behavior.
 
 ## Prioritized work ledger
