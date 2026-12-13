@@ -172,7 +172,13 @@ fn test_baseline_refresh_writes_a_versioned_report_even_with_findings() {
         ])
         .output()
         .unwrap();
-    assert!(scan.status.success());
+    assert!(
+        scan.status.success(),
+        "baseline scan failed with {:?}: stdout={}, stderr={}",
+        scan.status.code(),
+        String::from_utf8_lossy(&scan.stdout),
+        String::from_utf8_lossy(&scan.stderr)
+    );
     let report: serde_json::Value = serde_json::from_slice(&scan.stdout).unwrap();
     assert_eq!(report["findings"], serde_json::json!([]));
     assert_eq!(report["stats"]["baseline_suppressed_count"], 1);
