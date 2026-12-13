@@ -93,8 +93,9 @@ pub fn analyze_workflow(path: &str, source: &str) -> Vec<StructuralObservation> 
                     .and_then(|with| with.get(Value::String("path".to_string())))
                     .and_then(Value::as_str)
                     .is_none_or(|path| path == "." || path == "./");
-                checked_out_untrusted_head =
-                    checkout_path_is_workspace && is_pull_request_head_ref(ref_value);
+                if checkout_path_is_workspace {
+                    checked_out_untrusted_head = is_pull_request_head_ref(ref_value);
+                }
                 continue;
             }
             if !checked_out_untrusted_head {
@@ -186,6 +187,14 @@ jobs:
             findings[0].pattern_name,
             "github-actions-pull-request-target-untrusted-code"
         );
+        for reference in [
+            "${{ github.event.pull_request.head.sha }}",
+            "${{ github.event.pull_request.head.ref }}",
+            "${{ github.head_ref }}",
+        ] {
+            let workflow = UNSAFE.replace("${{ github.event.pull_request.head.sha }}", reference);
+            assert_eq!(analyze_workflow("ci.yml", &workflow).len(), 1);
+        }
         for event in ["on: [pull_request_target]", "on: pull_request_target"] {
             let workflow = UNSAFE.replace("on:\n  pull_request_target:", event);
             assert_eq!(analyze_workflow("ci.yml", &workflow).len(), 1);
@@ -209,6 +218,20 @@ jobs:
             "ref: ${{ github.event.pull_request.head.sha }}\n          path: untrusted",
         );
         assert_eq!(analyze_workflow("ci.yml", &separate_checkout), Vec::new());
+        let second_job_executes = "name: CI\non: pull_request_target\njobs:\n  checkout:\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n  execute:\n    steps:\n      - run: npm test\n";
+        assert_eq!(analyze_workflow("ci.yml", second_job_executes), Vec::new());
+        let additional_checkout_keeps_the_default_workspace_untrusted = UNSAFE.replace(
+            "      - run: npm install && npm test",
+            "      - uses: actions/checkout@v4\n        with:\n          ref: ${{ github.event.pull_request.base.sha }}\n          path: trusted-copy\n      - run: npm install && npm test",
+        );
+        assert_eq!(
+            analyze_workflow(
+                "ci.yml",
+                &additional_checkout_keeps_the_default_workspace_untrusted
+            )
+            .len(),
+            1
+        );
         for reference in [
             "${{ github.event.pull_request.head.ref }}",
             "${{ github.head_ref }}",
@@ -238,6 +261,7 @@ jobs:
     fn ignores_invalid_yaml() {
         assert_eq!(analyze_workflow("ci.yml", "on: [broken"), Vec::new());
         assert_eq!(analyze_workflow("ci.yml", "[]"), Vec::new());
+        assert_eq!(analyze_workflow("ci.yml", "plain scalar"), Vec::new());
         assert_eq!(analyze_workflow("ci.yml", "jobs: {}\n"), Vec::new());
     }
 }

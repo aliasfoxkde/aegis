@@ -24,6 +24,25 @@ attacker-controlled through an alias. A clean result is not a workflow
 security certification. Use
 `actionlint` and GitHub's workflow security guidance alongside it.
 
+### Supported-shape matrix
+
+The first version deliberately recognizes a small, test-pinned subset:
+
+| Dimension | Analyzed shape | Guarded boundary |
+| --- | --- | --- |
+| File path | One `.yml` or `.yaml` file directly under `.github/workflows/` | Nested directories and other YAML files stay in per-file scanning only (`recognizes_only_workflow_paths`). |
+| Event | `pull_request_target` as a YAML mapping key, sequence item, or scalar event | The event by itself is not a finding (`detects_untrusted_checkout_followed_by_execution`, `ignores_event_alone_and_safe_checkout_refs`). |
+| Job relationship | Checkout and later execution steps in the same job | A checkout in one job and execution in another does not join (`ignores_event_alone_and_safe_checkout_refs`). |
+| Checkout | `actions/checkout@...`, default workspace, with a `ref` containing `github.event.pull_request.head.sha`, `github.event.pull_request.head.ref`, or `github.head_ref` | A named checkout path is not joined to later steps. A later checkout of a named path does not make an earlier untrusted default-workspace checkout safe. |
+| Execution | A later recognized package/build/test command or local `uses: ./...` action | A later `echo` and unmatched command forms are not findings (`ignores_non_executable_steps_after_untrusted_checkout`). |
+| Input quality | Valid mapping-shaped workflow YAML | Invalid YAML, scalar documents, or missing `jobs` produce no structural observation (`ignores_invalid_yaml`). |
+
+The matrix is a test contract, not a claim of complete GitHub Actions
+semantics. The detector does not follow `working-directory`, reusable or
+composite workflows, artifact handoffs, shell aliases/wrappers, expressions
+that indirect the head ref, or execution in another job. Such shapes require
+explicit fixtures and a relationship model before the analyzer is broadened.
+
 The detector intentionally does not flag `pull_request_target` alone: GitHub
 runs it with base-repository trust and the default checkout is the trusted
 base revision. The trust boundary changes when a workflow explicitly checks
