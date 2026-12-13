@@ -745,8 +745,12 @@ pub async fn handle_request(
                 return DaemonResponse::error(format!("scanner unavailable: {error}"));
             }
             let scanner = state.scanner.read().await;
-            let findings = scanner.scan_env();
-            let scan_stats = ScanStats::for_environment();
+            let (findings, baseline_suppressed_count) = scanner.scan_env_with_stats();
+            let mut scan_stats = ScanStats::for_environment();
+            scan_stats.baseline_suppressed_count = baseline_suppressed_count;
+            for finding in &findings {
+                scan_stats.add_finding(finding);
+            }
             DaemonResponse::from_findings_with_source(findings, scan_stats, "environment")
         }
         "list_patterns" => {

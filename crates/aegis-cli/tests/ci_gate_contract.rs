@@ -84,6 +84,18 @@ fn test_report_carries_every_field_the_gate_decides_on() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     let document: serde_json::Value = serde_json::from_str(&stdout).expect("json report");
 
+    let baseline_metadata = document
+        .get("baseline_metadata")
+        .expect("baseline lifecycle metadata");
+    assert_eq!(baseline_metadata["schema_version"], 1);
+    assert!(
+        baseline_metadata["created_at_unix_seconds"]
+            .as_u64()
+            .unwrap()
+            > 0
+    );
+    assert_eq!(baseline_metadata["aegis_version"], aegis_core::VERSION);
+
     let findings = document["findings"].as_array().expect("findings array");
     assert!(
         !findings.is_empty(),
@@ -112,6 +124,108 @@ fn test_report_carries_every_field_the_gate_decides_on() {
             .iter()
             .any(|finding| finding["severity"] == "critical"),
         "the credential must be reported as critical: {stdout}"
+    );
+}
+
+#[test]
+fn test_baseline_refresh_writes_a_versioned_report_even_with_findings() {
+    let cfg = isolated_config();
+    let root = tempfile::TempDir::new().unwrap();
+    write(
+        root.path(),
+        "config.yaml",
+        &format!("aws_key: {CRITICAL_KEY}\n"),
+    );
+    let output_path = root.path().join(".aegis/baseline.json");
+
+    let result = cfg
+        .command()
+        .args([
+            "baseline",
+            "refresh",
+            root.path().to_str().unwrap(),
+            "--output",
+            output_path.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+
+    assert!(
+        result.status.success(),
+        "baseline refresh records findings and should succeed: {}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let document: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&output_path).unwrap()).unwrap();
+    assert_ne!(document["findings"], serde_json::json!([]));
+    assert_eq!(document["baseline_metadata"]["schema_version"], 1);
+
+    let scan = cfg
+        .command()
+        .args([
+            "--format",
+            "json",
+            "scan",
+            root.path().to_str().unwrap(),
+            "--baseline",
+            output_path.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        scan.status.success(),
+        "baseline scan failed with {:?}: stdout={}, stderr={}",
+        scan.status.code(),
+        String::from_utf8_lossy(&scan.stdout),
+        String::from_utf8_lossy(&scan.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&scan.stdout).unwrap();
+    assert_eq!(report["findings"], serde_json::json!([]));
+    assert_eq!(report["stats"]["baseline_suppressed_count"], 1);
+}
+
+#[test]
+fn test_baseline_refresh_preserves_previous_file_when_scan_is_incomplete() {
+    let cfg = isolated_config();
+    let root = tempfile::TempDir::new().unwrap();
+    std::fs::write(root.path().join("opaque.bin"), [0_u8, 0_u8]).unwrap();
+    let output_dir = tempfile::TempDir::new().unwrap();
+    let output_path = output_dir.path().join("baseline.json");
+    let previous = b"previous baseline remains intact\n";
+    std::fs::write(&output_path, previous).unwrap();
+
+    let result = cfg
+        .command()
+        .args([
+            "baseline",
+            "refresh",
+            root.path().to_str().unwrap(),
+            "--output",
+            output_path.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+
+    assert!(!result.status.success());
+    assert_eq!(std::fs::read(&output_path).unwrap(), previous);
+
+    let unsafe_output = root.path().join("baseline.json");
+    let result = cfg
+        .command()
+        .args([
+            "baseline",
+            "refresh",
+            root.path().to_str().unwrap(),
+            "--output",
+            unsafe_output.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(
+        String::from_utf8_lossy(&result.stderr).contains("must be under .aegis/"),
+        "direct in-tree baselines must be rejected: {}",
+        String::from_utf8_lossy(&result.stderr)
     );
 }
 

@@ -59,15 +59,35 @@ ledger representation while preserving the public receipt contract.
 
 ### E2 — Baseline lifecycle
 
+**Implementation complete; awaiting the PR's full CI matrix.** Baselines now
+carry additive schema/creation/version metadata; legacy arrays and metadata-
+free reports still load. Reports expose `stats.baseline_suppressed_count`,
+including string, file, environment, diff, staged, daemon, and MCP scans.
+Baselines older than 90 days warn but never expire automatically; fingerprints
+still include path, line, and matched-content digest, so a moved finding is
+reported again. `aegis baseline refresh` writes atomically only after a
+complete directory scan and does not use an existing profile baseline. The
+[baseline guide](../guides/BASELINES.md) records the rollout boundary: the
+known `backend-fixed` consumer remains pinned to 0.6.3 and should adopt a
+released Aegis version through its existing merge script.
+
+The targeted `aegis-cli` CI contract suite passed locally (8 tests), including
+recording findings and preserving the prior file on an incomplete scan. The
+core suite's malformed-format coverage remains in place, and the baseline
+filter test now also pins moved-line behavior. Workspace-wide validation is
+left to hosted CI because local workspace validation is required to use the
+managed host queue, which is not exposed in this session.
+
 - **Primary:** S2 attribution.
-- **Scope:** baseline cache in `scanner.rs`, CLI output, MCP/daemon config.
+- **Scope:** baseline cache in `scanner.rs`, CLI output, MCP/daemon stats.
 - **Change:** record creation metadata; report suppressed counts; warn on stale
   baselines; add a `baseline refresh` command.
-- **Acceptance:** tests cover stale, shifted-line, and corrupt baselines; a scan
-  reports how many findings it suppressed.
-- **Risk:** changes every repository's gate; announce and stage it. Keep
-  existing fingerprints valid during the transition.
-- **Receipt:** the above tests plus a cross-repo notice.
+- **Acceptance:** stale metadata remains warning-only; shifted-line findings
+  reappear; malformed baselines fail closed; reports count exact suppressions.
+- **Risk:** changes every repository's report shape; the metadata is additive,
+  old formats remain readable, and the downstream rollout is documented.
+- **Receipt:** scanner and CLI contract tests, baseline guide, and cross-repo
+  notice. Hosted CI remains the merge gate.
 
 ### E3 — Remove lock contention
 

@@ -38,6 +38,19 @@ GitHub Actions `pull_request_target` workflow; it is reported in the existing
 focus on it. It does not run for staged or diff scans. See
 [Structural analysis](STRUCTURAL_ANALYSIS.md) for scope and limitations.
 
+### aegis baseline refresh
+
+Record a complete directory scan as a new JSON baseline. Existing findings are
+included; an incomplete scan fails without replacing the previous file.
+
+```bash
+aegis baseline refresh [path] --output <baseline.json>
+```
+
+The output belongs outside the scanned tree or under `.aegis/`. Profiles may be
+selected with the global `--config` option. See [Finding baselines](BASELINES.md)
+for metadata, staleness, and compatibility behavior.
+
 **Global flags:** `-f, --format <human|json|sarif|junit>` is a top-level
 option, so it must come **before** the subcommand
 (`aegis --format json scan .`). `-c, --config <profile>`, `-q, --quiet`,
@@ -84,11 +97,11 @@ aegis -f sarif scan . --output-file results.sarif
 # Scan environment variables
 aegis scan --env
 
-# CI gate over new findings only: record a baseline once, then
+# CI gate over new findings only: refresh a baseline, then
 # compare every subsequent scan against it. The `.aegis/` state
 # directory is always skipped, so the baseline can live at
 # .aegis/baseline.json inside the scanned tree.
-aegis -f json scan . --output-file .aegis/baseline.json
+aegis baseline refresh . --output .aegis/baseline.json
 aegis scan . --baseline .aegis/baseline.json
 
 # Pre-commit: scan exactly what would be committed (the git index),

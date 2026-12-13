@@ -173,6 +173,26 @@ enum Commands {
         #[command(subcommand)]
         command: AuditCommands,
     },
+
+    /// Manage finding baselines
+    Baseline {
+        #[command(subcommand)]
+        command: BaselineCommands,
+    },
+}
+
+#[derive(Subcommand)]
+enum BaselineCommands {
+    /// Record findings from a complete scan, replacing the output atomically
+    Refresh {
+        /// Project or repository root
+        #[arg(default_value = ".")]
+        path: PathBuf,
+
+        /// Destination JSON baseline
+        #[arg(long)]
+        output: PathBuf,
+    },
 }
 
 #[derive(Subcommand)]
@@ -350,9 +370,80 @@ async fn main() -> Result<()> {
             let json = match cli.format {
                 None | Some(OutputFormat::Human) => false,
                 Some(OutputFormat::Json) => true,
-                Some(OutputFormat::Sarif | OutputFormat::Junit) => anyhow::bail!("SARIF and JUnit output are not supported for project audits; use --format human or --format json"),
+                Some(OutputFormat::Sarif | OutputFormat::Junit) => anyhow::bail!(
+                    "SARIF and JUnit output are not supported for project audits; use --format human or --format json"
+                ),
             };
             lean_audit::run(&path, json, &required)?;
+        }
+        Commands::Baseline {
+            command:
+                BaselineCommands::Refresh {
+                    path,
+                    output: destination,
+                },
+        } => {
+            let profile = cli
+                .config
+                .as_deref()
+                .map(config::resolve_profile)
+                .transpose()?;
+            let categories = profile
+                .as_ref()
+                .and_then(|profile| profile.enabled_categories.as_ref())
+                .filter(|enabled| !enabled.is_empty())
+                .map(|enabled| enabled.join(","));
+            let severity_threshold = profile
+                .as_ref()
+                .and_then(|profile| profile.severity_threshold.clone());
+            let anomaly_detectors = profile
+                .as_ref()
+                .and_then(|profile| profile.anomaly_detectors.as_ref())
+                .map(|detectors| detectors.join(","));
+            let path_classes = if let Some(profile) = profile.as_ref() {
+                for rule in &profile.path_classes {
+                    rule.validate().map_err(|message| {
+                        anyhow::anyhow!(
+                            "invalid path class in profile `{}`: {message}",
+                            profile.name
+                        )
+                    })?;
+                }
+                profile.path_classes.clone()
+            } else {
+                Vec::new()
+            };
+            let result = scanner::refresh_baseline(&scanner::ScanOptions {
+                path,
+                scan_file: false,
+                scan_env: false,
+                scan_stdin: false,
+                follow_symlinks: profile
+                    .as_ref()
+                    .is_some_and(|profile| profile.follow_symlinks),
+                categories,
+                severity_threshold,
+                output_file: Some(destination.clone()),
+                baseline: None,
+                all: false,
+                diff: None,
+                staged: false,
+                anomaly_detectors,
+                detect_clones: profile
+                    .as_ref()
+                    .is_some_and(|profile| profile.detect_clones),
+                path_classes,
+                format: OutputFormat::Json,
+                quiet: true,
+            })?;
+            if !cli.quiet {
+                eprintln!(
+                    "Baseline refreshed at {} ({} findings, {} files scanned)",
+                    destination.display(),
+                    result.findings.len(),
+                    result.stats.files_scanned
+                );
+            }
         }
     }
 
