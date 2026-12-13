@@ -37,6 +37,7 @@ fn normalize(text: &str) -> String {
 struct Corpus {
     total: usize,
     categories: usize,
+    category_counts: BTreeMap<String, usize>,
     severities: BTreeMap<String, usize>,
 }
 
@@ -44,18 +45,17 @@ impl Corpus {
     fn measure() -> Self {
         let patterns = all_patterns();
         let total = patterns.len();
-        let categories = patterns
-            .iter()
-            .map(|p| p.category.as_str())
-            .collect::<HashSet<_>>()
-            .len();
+        let mut category_counts: BTreeMap<String, usize> = BTreeMap::new();
         let mut severities: BTreeMap<String, usize> = BTreeMap::new();
         for p in &patterns {
+            *category_counts.entry(p.category.clone()).or_insert(0) += 1;
             *severities.entry(p.severity.clone()).or_insert(0) += 1;
         }
+        let categories = category_counts.len();
         Self {
             total,
             categories,
+            category_counts,
             severities,
         }
     }
@@ -91,6 +91,30 @@ const TOTAL_CLAIMS: &[(&str, &str)] = &[
     (
         "AGENTS.md",
         "- **Pattern count**: {n} enabled patterns across {c} categories",
+    ),
+    (
+        "README.md",
+        "**[{n} Detection Patterns](docs/patterns/README.md)** across {c} categories",
+    ),
+    (
+        "README.md",
+        "Aegis includes **{n} patterns** across **{c} categories**",
+    ),
+    (
+        "README.md",
+        "Browse all [{n} detection patterns](docs/patterns/README.md).",
+    ),
+    (
+        "README.md",
+        "aegis-patterns/ # {n} pattern definitions",
+    ),
+    (
+        "README.md",
+        "The {n} shipped patterns live as Rust definitions in",
+    ),
+    (
+        "docs/README.md",
+        "Index of {n} patterns across {c} categories",
     ),
     (
         ".github/CONTRIBUTING.md",
@@ -162,6 +186,53 @@ fn documented_rule_counts_match_the_corpus() {
         if !normalize(&text).contains(&expected) {
             failures.push(format!("{relative}: must contain {expected:?}"));
         }
+    }
+
+    // README carries a per-category count table as well as its headline
+    // totals. Keep every row in that table synchronized with the source
+    // registry, including missing, extra, and duplicated categories.
+    let readme_path = root.join("README.md");
+    let readme = std::fs::read_to_string(&readme_path)
+        .unwrap_or_else(|e| panic!("cannot read {}: {e}", readme_path.display()));
+    let mut readme_category_counts = BTreeMap::new();
+    for (line_number, line) in readme.lines().enumerate() {
+        let line = line.trim();
+        if !line.starts_with("| [") {
+            continue;
+        }
+        let Some((_, link_tail)) = line.split_once("](docs/patterns/README.md#") else {
+            continue;
+        };
+        let Some((category, _)) = link_tail.split_once(')') else {
+            failures.push(format!(
+                "README.md:{}: malformed category link",
+                line_number + 1
+            ));
+            continue;
+        };
+        let cells: Vec<_> = line.split('|').map(str::trim).collect();
+        let Some(count) = cells.get(2).and_then(|cell| cell.parse::<usize>().ok()) else {
+            failures.push(format!(
+                "README.md:{}: malformed category count",
+                line_number + 1
+            ));
+            continue;
+        };
+        if readme_category_counts
+            .insert(category.to_string(), count)
+            .is_some()
+        {
+            failures.push(format!(
+                "README.md:{}: duplicate category {category}",
+                line_number + 1
+            ));
+        }
+    }
+    if readme_category_counts != corpus.category_counts {
+        failures.push(format!(
+            "README.md per-category table drifted: expected {:?}, found {:?}",
+            corpus.category_counts, readme_category_counts
+        ));
     }
     assert!(
         failures.is_empty(),
