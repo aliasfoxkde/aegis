@@ -1,18 +1,14 @@
 # Aegis Handoff — Security Scanner
 
-**Last Updated:** 2026-11-16
-**Status:** 🔄 Active — v0.6.4 released (first release whose assets were
-actually built by the GitForge pipeline: 7-step run green, 10 artifacts,
-checksums verified at publish); full gate set green (`--locked` fmt /
-clippy `-D warnings` / tests); repository self-scan clean (0 findings at
-`--severity-threshold high`); releases run GitForge-first with GitHub as the
-sync mirror; measurement round complete — MCP discovery lifecycle, wire
-conformance fixtures + 10 MiB frame caps, per-rule corpus gates, and the
-crates.io decision are closed out (see Known Issues)
+**Last Updated:** 2026-12-13
+**Status:** Active — v0.6.6 is the current published release. Main is
+`a710518` (PR #260); current scanner optimization work is tracked in the
+[hill-climb roadmap](HILL_CLIMB_ROADMAP_2026-12-12.md). Verify open PR checks
+before treating proposed work as landed.
 **Location:** `/nas/Temp/repos/aegis`
 
 > **Current execution authority:** Use `/nas/Temp/repos/Platform-Architecture/docs/planning/HANDOFF_AUDIT_2026-08-13.md` for verified cross-repository findings and `/nas/Temp/repos/Platform-Architecture/docs/planning/CODEX_CLI_EXECUTION_PACKETS_2026-08-13.md` for bounded implementation sessions.
-**Evidence boundary (source baseline):** branch `origin/main`, HEAD `db42bbe852e1f4af0ba865a114f9d4d276830bca`, 0 dirty status entries at fetch (2026-11-20). Implementation is on `codex/systematic-audit-20261120`.
+**Evidence boundary (source baseline):** branch `origin/main`, HEAD `a710518b2c8666bc389fc96824012800e599eaa4`, verified 2026-12-13. Older implementation receipts below retain their original dates and are historical evidence.
 **MSRV:** 1.88 (pinned by locked deps `time 0.3.55` / `ignore 0.4.33`; CI and
 the release builder image both use `rust:1.88`)
 
@@ -246,7 +242,7 @@ workspace suite intentionally not run in the worktree closeout.
 
 ---
 
-## Known Issues (honest, current)
+## Known Issues (historical snapshot; verify before relying on these claims)
 
 1. **GitForge pipelines run one job — by choice, not by defect.** A
    DB-evidence recon (2026-09-23) disproved the earlier "DAG engine not
