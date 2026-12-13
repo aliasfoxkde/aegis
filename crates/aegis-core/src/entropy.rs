@@ -26,11 +26,11 @@ pub fn shannon_entropy(content: &str) -> f64 {
     // Fast path: for ASCII input — the common case for secret-shaped
     // matches — every char is exactly one byte, so byte counting is
     // identical to char counting, and a fixed array avoids the HashMap
-    // allocation and per-char hashing. Measured ~8.8x faster than the
-    // HashMap path on the experiment corpus (see
-    // experiments/goose-speed/REPORT.md).
+    // allocation and per-char hashing. The experiment's 8.8x result reused
+    // scratch storage, so it is not a production-call measurement;
+    // `benches/entropy.rs` compares the actual per-call paths.
     if content.is_ascii() {
-        let mut counts = [0u32; 256];
+        let mut counts = [0usize; 256];
         for &b in content.as_bytes() {
             counts[usize::from(b)] += 1;
         }
@@ -38,7 +38,7 @@ pub fn shannon_entropy(content: &str) -> f64 {
         let mut entropy = 0.0;
         for &c in &counts {
             if c > 0 {
-                let p = f64::from(c) / len;
+                let p = c as f64 / len;
                 entropy -= p * p.log2();
             }
         }
@@ -187,6 +187,25 @@ pub fn guessability_score(content: &str) -> f64 {
 mod tests {
     use super::*;
 
+    fn historical_entropy(content: &str) -> f64 {
+        if content.is_empty() {
+            return 0.0;
+        }
+        let mut freq: HashMap<char, usize> = HashMap::new();
+        for c in content.chars() {
+            *freq.entry(c).or_insert(0) += 1;
+        }
+        let len = content.len() as f64;
+        let mut entropy = 0.0;
+        for count in freq.values() {
+            let p = *count as f64 / len;
+            if p > 0.0 {
+                entropy -= p * p.log2();
+            }
+        }
+        entropy
+    }
+
     /// Float equality within one ULP-ish epsilon; direct `==` on `f64` is
     /// rejected by `clippy::float_cmp` and by good sense.
     fn assert_close(actual: f64, expected: f64) {
@@ -223,6 +242,26 @@ mod tests {
         // pins the historical char-count-over-byte-length behaviour.
         let entropy = shannon_entropy("éé");
         assert_close(entropy, 0.5);
+    }
+
+    #[test]
+    fn test_ascii_fast_path_matches_historical_character_counting() {
+        let all_ascii: String = (0_u8..=127).map(char::from).collect();
+        let candidates = [
+            String::from(""),
+            String::from("aaaaaaaaaaaaaaaa"),
+            String::from("AKIAIOSFODNN7EXAMPLE"),
+            String::from("aaaabbbbccccddddeeeeffff"),
+            all_ascii,
+        ];
+        for content in &candidates {
+            let actual = shannon_entropy(content);
+            let expected = historical_entropy(content);
+            assert!(
+                (actual - expected).abs() < 1.0e-12,
+                "ASCII fast path changed entropy for {content:?}: {actual} vs {expected}"
+            );
+        }
     }
 
     #[test]

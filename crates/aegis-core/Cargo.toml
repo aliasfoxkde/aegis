@@ -75,5 +75,9 @@ harness = false
 name = "clone_detection"
 harness = false
 
+[[bench]]
+name = "entropy"
+harness = false
+
 [lints]
 workspace = true
