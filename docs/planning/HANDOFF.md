@@ -2,13 +2,14 @@
 
 **Last Updated:** 2026-12-13
 **Status:** Active — v0.6.6 is the current published release. Main is
-`a710518` (PR #260); current scanner optimization work is tracked in the
-[hill-climb roadmap](HILL_CLIMB_ROADMAP_2026-12-12.md). Verify open PR checks
-before treating proposed work as landed.
+`d5a42f0` (PR #269); scanner optimization phases E2–E5 are merged. The
+[hill-climb roadmap](HILL_CLIMB_ROADMAP_2026-12-12.md) records measured
+results and remaining phases. Verify open PR checks before treating proposed
+work as landed.
 **Location:** `/nas/Temp/repos/aegis`
 
 > **Current execution authority:** Use `/nas/Temp/repos/Platform-Architecture/docs/planning/HANDOFF_AUDIT_2026-08-13.md` for verified cross-repository findings and `/nas/Temp/repos/Platform-Architecture/docs/planning/CODEX_CLI_EXECUTION_PACKETS_2026-08-13.md` for bounded implementation sessions.
-**Evidence boundary (source baseline):** branch `origin/main`, HEAD `a710518b2c8666bc389fc96824012800e599eaa4`, verified 2026-12-13. Older implementation receipts below retain their original dates and are historical evidence.
+**Evidence boundary (source baseline):** branch `origin/main`, HEAD `d5a42f04d2d99a4adf125bce932db1997a7b75d7`, verified 2026-12-13. Older implementation receipts below retain their original dates and are historical evidence.
 **MSRV:** 1.88 (pinned by locked deps `time 0.3.55` / `ignore 0.4.33`; CI and
 the release builder image both use `rust:1.88`)
 
@@ -83,26 +84,21 @@ Service; cluster usage is the scan CronJob in `kubernetes/cronjob.yaml`.
 
 ---
 
-## Test Status (verified 2026-09-24)
+## Test Status
 
-```
-cargo fmt --all -- --check                              ✅
-cargo clippy --workspace --all-targets --locked -- -D warnings  ✅
-cargo test --workspace --locked                         ✅ test suite green (count gated by scripts/check-test-count.py — see docs/PLAN.md table)
-aegis scan . --severity-threshold high                  ✅ 0 findings
-```
+The detailed test and coverage figures below were measured in September 2026
+and are retained as historical evidence; they are not a current verification
+of this checkout. Current merge requirements and authoritative gates are in
+`AGENTS.md` and `.github/workflows/ci.yml`. For implementation sessions, run
+the focused package checks first, then rely on the complete required GitHub
+checks for the PR before merging. Do not quote historical coverage or test
+counts as current results.
 
-Coverage (`cargo llvm-cov --workspace`, local 2026-09-23): 96.86% lines /
-93.71% functions / 97.49% regions. CI's Codecov gate is 95% project / 90%
-patch — the gate ratchets up with measured reality, never down.
-
-CI also runs: multi-OS test matrix, cargo-audit, cargo-deny, CodeQL, weekly
-cargo-fuzz (4 targets), criterion benchmarks, a weekly bench-trend run
-(non-gating: compares against the previous run's stored criterion
-baseline, publishes the change table), and the corpus harness
-(aggregate 0.95/0.95 gates, per-rule precision floor, demote-only
-confidence calibration, and the `negative/` false-positive regression
-pins). All builds and tests use `--locked`.
+The current baseline includes the merged scanner optimization phases E2–E5.
+Their benchmark receipts and acceptance decisions are recorded in
+`docs/planning/HILL_CLIMB_ROADMAP_2026-12-12.md`; benchmark values are
+machine-specific and should be treated as comparative evidence, not portable
+performance guarantees.
 
 ---
 
