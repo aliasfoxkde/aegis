@@ -9,19 +9,49 @@ notes as current evidence by themselves. Project gate definitions are in
 Lean and DevOps design evidence remains in the dated audits linked from that
 plan.
 
-The working tree contained a 47 GB nested `.worktrees/` directory, a dated
-pre-reconciliation audit backup, and a draft note about two defects in the
-separate `backend-fixed` harness. The worktrees and backup are retained; the
-nested worktree directory is now ignored to prevent accidental staging. The
-harness note is retained as an explicitly unfiled external issue draft.
+At the original 2026-12-09 snapshot, the working tree contained a large nested
+`.worktrees/` directory, a dated pre-reconciliation audit backup, and a draft
+note about two defects in the separate `backend-fixed` harness. The nested
+worktree directory remains ignored to prevent accidental staging. Subsequent
+worktree dispositions are recorded in the status update below; the harness
+note remains an external issue draft pending revalidation against its active
+branch.
 
-### Status update — 2026-12-12
+### Status update — 2026-12-13
 
 - Dependency advisories and notices were reconciled in [PR #255](https://github.com/aliasfoxkde/aegis/pull/255), merged as `3ed7426`; the superseded Dependabot PR #254 was closed.
 - The structural `pull_request_target` analysis merged in [PR #249](https://github.com/aliasfoxkde/aegis/pull/249) as `efcf3c8`. Its full CI passed after the NIST research citations were moved to the official publication PDFs and generated pattern docs were refreshed.
 - JUnit scan output merged in [PR #256](https://github.com/aliasfoxkde/aegis/pull/256) as `82781e4`. Its test counts include the Lean, structural, and JUnit suites (1042 Linux/macOS; 1011 Windows); full hosted CI passed.
 - The status refresh and scanner performance roadmap merged in [PR #258](https://github.com/aliasfoxkde/aegis/pull/258) as `3e18c71`.
 - Recovered MCP per-scan options and the test-bundle cache merged in [PR #259](https://github.com/aliasfoxkde/aegis/pull/259) as `3456a13`; its strict local checks and full hosted CI passed. The enforced count is now 1051 tests on Linux/macOS and 1020 on Windows across 32 binaries.
+- Scanner performance phases E1–E6 and their evidence/status closeout merged in PRs #263–#271. E1–E4 have before/after or parity evidence; E5 bounds concurrent MCP directory scans; E6 guards documentation counts. The live test-count gate now records 1059 Linux/macOS and 1028 Windows tests across 32 binaries.
+- Explicit local verification merged in [PR #272](https://github.com/aliasfoxkde/aegis/pull/272) as `0958bd7`. Its package-mode end-to-end run, six contract tests, fast checks, gate parity, and all required hosted checks passed. `docs/PLAN.md` now closes Phase 19.
+- The current worktree audit removed two redundant local checkouts: the GraphQL `-maxdepth` fix is present in `main`, and the PR #208 helper script targeted a removed worktree while its fixes are already present. Other unique or externally owned dirty material remains preserved; a repository-wide branch/worktree purge has not been claimed.
+
+### Worktree disposition snapshot — 2026-12-13
+
+`main` is clean at `0958bd7` while this status refresh is prepared. The
+temporary worktree for this documentation PR is not part of the retained
+inventory and is removed after merge.
+
+| Worktree / branch | State and evidence | Disposition |
+| --- | --- | --- |
+| `/home/mkinney/agent-work/aegis-v0.6.3` | Clean detached checkout at release tag `v0.6.3`. | Retain as an historical release snapshot; no uncommitted work. |
+| `/home/mkinney/repos/aegis/.worktrees/platform-handoff.safety-w1-01` | Detached at `v0.2.1`; untracked `runtime_safety.rs` belongs to the external GitForge platform handoff. | Preserve; external ownership and unique uncommitted test make deletion unsafe. |
+| `/nas/Temp/work/aegis-diff-attribution-20261005` | Clean; one focused diff-attribution commit beyond the old base. | Preserve until mapped to a merged PR or explicitly retired; its checkout is stale. |
+| `/nas/Temp/work/aegis-fail-closed-20261005` | Clean; contains old CLI/SARIF fail-closed work and many related changes. | Preserve until commit-by-commit PR mapping; do not delete from age alone. |
+| `/nas/Temp/work/aegis-goose-speed-20261212` | Untracked experiment sources and report; no Aegis code change. Its fixed-array entropy result was subsequently validated in PR #261. | Preserve as experiment evidence; no port or follow-up is indicated. |
+| `/nas/Temp/work/aegis-lean-fast-verification-plan-20261202` | Clean branch contains the earlier structural analyzer implementation (superseded by PR #249) and a Lean-inspired verification plan now implemented in PR #272. | Preserve until the research note is reconciled with current Lean audits; do not reuse old structural commits. |
+| `/nas/Temp/work/aegis-parity-20260919` | Clean branch with an explicitly `NOT PROMOTED` Aegis/Atheon parity receipt and synthetic credential fixtures. | Preserve locally; do not promote credential fixtures into the main corpus. |
+| `/nas/Temp/work/aegis-pattern-scope-20261007` | Clean; branch names PR #166, but its head contains later commits beyond the merged snapshot. | Preserve the extra commits until each is matched or retired. |
+| `/nas/Temp/work/aegis-qualification-20260919` | Contains two commits plus untracked generated `self-scan.json`/stderr artifacts and qualification material. | Preserve; map commits and decide whether generated evidence belongs in an archive before cleanup. |
+| `/nas/Temp/work/aegis-strict-clippy-20260910` | Clean old branch with historical lint/output/release changes. | Preserve until commit ancestry and merged equivalents are reconciled. |
+
+Two other dirty checkouts were safely removed after direct comparison: the
+GraphQL false-positive patch and fixture are already in `main`; the PR #208
+helper script targeted a missing checkout and its intended code changes are
+already present. This is a disposition pass, not a claim that every historical
+branch has been reconciled.
 
 ## Current assessment
 
@@ -34,25 +64,28 @@ static signals and an explicit project audit; `lake build` and related checks
 remain project-owned CI work rather than embedded Aegis execution.
 
 The main remaining weakness is coordination and evidence freshness, not a
-missing generic quality gate. The initial pass found divergent worktrees,
-draft changes, and dependency PRs blocked by fresh advisories; the dependency
-and feature PRs have since been reconciled and merged. Some old or unrelated
-local worktrees remain intentionally preserved. New structural detectors
-still need carefully bounded scope and broader fixture evidence before the
-category grows.
+missing generic quality gate. Dependency and feature PRs through #272 have
+been reconciled and merged. The current `main` checkout is clean and synced.
+Several historical worktrees/branches remain because some have unique local
+artifacts or lack enough merge ancestry to prove their local commits redundant.
+New structural detectors still need a supported-shape matrix and broader
+fixture evidence before the category grows. The HILL_CLIMB roadmap's only
+open performance item is measurement on representative production workloads
+before changing file-read behavior.
 
 ## Prioritized work ledger
 
 | Priority | Work | Next action | Exit evidence |
 |---|---|---|---|
 | P0 | Clear newly published RustSec findings and reconcile dependency PRs | Complete: PR #255 updated `serde_json` and `sha2`, regenerated notices, passed dependency checks, and merged; duplicate PR #254 is closed. | `cargo audit`, notices, dependency policy, and hosted required checks passed; no duplicate open dependency change. |
-| P0 | Finish current feature PRs without bypassing policy | Complete: structural workflow analysis merged in PR #249 and JUnit scan output merged in PR #256 after rebasing on current `main`. | Both focused PRs passed their required CI and squash-merged; output and workflow limits are documented. |
-| P1 | Close the harness job-manager defects | File the two recorded issues in `backend-fixed`: generic workspace staging for Aegis cargo profiles, and `wait` polling until a terminal state. Verify against a fresh Aegis checkout and a queued job. | Regressions prove profile staging works for Aegis and `wait` returns only at terminal status or timeout. |
-| P1 | Establish a durable worktree/branch reconciliation routine | Inventory each worktree by branch, upstream/PR, dirty paths, and disposition; port valuable uncommitted work to fresh branches; remove only clean, obsolete worktrees after content is accounted for. | No valuable uncommitted diff is stranded; active PR branches track current main; stale branches are mapped to merged/closed/unpublished work. |
-| P1 | Expand structural scanning only with parser-backed evidence | For workflow trust-boundary checks, define supported YAML semantics and execution paths, then add positives/negatives for checkout refs, artifact flow, reusable workflows, permissions, and later execution. Keep lexical heuristics conservative. | Supported-shape matrix, precision/recall corpus evidence, explicit unsupported cases, and no broadening without regression fixtures. |
-| P2 | Validate project-level Lean audit against diverse repositories | Add fixture projects for multi-package Lake layouts, non-default source roots, local dependencies, and CI variants. Measure large-tree runtime and symlink behavior; report unsupported evidence explicitly. | Deterministic JSON/text contracts and fixtures cover supported layouts; runtime stays within a documented budget without invoking Lean. |
-| P2 | Add cross-surface acceptance scenarios selectively | Identify one user-visible CLI/MCP/daemon workflow whose contract is not already proven by unit/integration tests. Use Gherkin only if it adds a maintainable readable scenario; otherwise keep native tests. | One end-to-end scenario demonstrates an actual uncovered contract and runs in CI, or a recorded decision keeps the existing tests. |
-| P2 | Improve operational backlog visibility | Keep one current implementation ledger with owner/status/evidence and link detailed research instead of duplicating active tasks across dated plans. Close completed phases and mark old audits historical. | A reader can identify active work and its evidence from `docs/PLAN.md` without relying on stale “next” statements. |
+| P0 | Finish scoped local-verification PR without bypassing policy | Complete: PR #272 added explicit hygiene/package/workspace scopes, bounded command timeouts, and a versioned JSON receipt. | Local package run and six contract tests passed; all required hosted checks passed; Phase 19 is closed in `docs/PLAN.md`. |
+| P1 | Close the harness job-manager defects | Still open outside Aegis. Recheck `backend-fixed` `origin/main` and its active `hill-climb/harness-routing-exposure` branch before filing anything: the active branch is three commits ahead, and the wait-path appears to have changed there. Do not duplicate issues until that branch is reconciled. | Aegis workspace staging is covered for its cargo profiles, and `wait` returns only at terminal status or timeout; verify with regressions after the owning branch lands. |
+| P1 | Establish a durable worktree/branch reconciliation routine | Partial: inventoried current worktrees, removed the two proven-redundant GraphQL/PR-208 checkouts, and pruned three stale GitHub tracking refs. Preserve Goose experiment files, qualification scan artifacts, and the external platform-handoff test. Historical clean worktrees and branches remain because merge ancestry or unique commits are not proven redundant. | Each remaining worktree/branch has a recorded owner, PR/upstream state, dirty-file classification, and disposition; no valuable uncommitted diff is stranded. |
+| P1 | Expand structural scanning only with parser-backed evidence | The bounded `pull_request_target` first slice is complete in PR #249. Keep broader checkout/artifact/reusable-workflow/permissions and later-execution analysis deferred until a supported-shape matrix and fixture corpus are ready. | Supported-shape matrix, precision/recall evidence, explicit unsupported cases, and regression fixtures precede any broadening. |
+| P2 | Validate project-level Lean audit against diverse repositories | Initial validation is complete: fixtures cover project/toolchain/manifest/workflow evidence, and a real external Lean repository took 0.007–0.027 seconds without invoking Lean. Broader layouts (multi-package, non-default source roots, local dependencies, symlinks, larger trees) remain unverified. | Deterministic contracts cover those layouts and a documented runtime budget is measured without invoking Lean. |
+| P2 | Add cross-surface acceptance scenarios selectively | Decision: current CLI/MCP integration and output-contract suites already cover the identified wire behaviors; no uncovered scenario justified a Gherkin runtime or parallel acceptance layer in this audit. Revisit only when a concrete contract is missing. | A new user-visible contract is added in its native suite, or a future audit identifies a specific gap that benefits from Gherkin. |
+| P2 | Improve operational backlog visibility | Improved, not complete: `docs/PLAN.md` is the current phase ledger and links the systematic audit plus performance roadmap; Phase 19 and E1–E6 are closed. This dated audit remains the prioritized gap ledger. | Current statuses and evidence stay synchronized; historical plans no longer present completed work as pending. |
+| P2 | Measure remaining file-read/memory tradeoffs | Open in the HILL_CLIMB roadmap: measure representative file sizes and workloads before considering streaming file reads or a smaller inspection ledger. Do not infer a production win from the synthetic Goose experiment; its fixed-array entropy insight is already validated and merged in PR #261. | Reproducible workload distribution, before/after benchmark, memory profile, and unchanged finding parity. |
 
 ## Findings and boundaries
 
@@ -61,9 +94,10 @@ category grows.
 - Gate coverage is broad and documented. Do not add another lint/test tool
   merely because it is common; each new gate needs a named rule, ownership,
   failure contract, and runtime budget.
-- The repository is PR-only and squash-only. Branch synchronization is
-  currently the operational gap: PR #249 needed a merge from updated main,
-  and unrelated worktrees held dirty patches based on old commits.
+- The repository is PR-only and squash-only. Branch synchronization was an
+  operational gap: PR #249 needed a merge from updated main, and unrelated
+  worktrees held dirty patches based on old commits. PR #272 is merged from a
+  current branch; continue the same sync discipline for future work.
 - CI advisory data changes independently of source. The `serde_json` advisory
   refresh showed that lockfile-only dependency maintenance can block otherwise
   clean feature PRs. Prefer one small dependency-maintenance PR and update
@@ -101,19 +135,20 @@ category grows.
   formats, and repository hygiene have different validation and should not
   be bundled into one large merge.
 
-## Recommended sequence
+## Remaining sequence
 
-1. Land dependency remediation and update dependent PR heads.
-2. Complete structural analysis PR review/CI and merge.
-3. Complete JUnit output PR review/CI and merge.
-4. Port any remaining high-confidence dirty fixes from old worktrees as
-   isolated branches; otherwise record their disposition and leave them
-   untouched until reviewed.
-5. File the external harness issues in their owning repository and remove the
-   local “draft” designation only after the tracker references are recorded.
-6. Start the next bounded scanner phase with an explicit supported-shape
-   matrix and before/after corpus/runtime measurements.
+1. Reconcile the active `backend-fixed` branch with its remote base; file only
+   issues that still reproduce after that branch lands or is abandoned.
+2. Finish classifying historical local worktrees and branches. Preserve unique
+   artifacts and delete only after matching their commits to merged PR heads.
+3. Build the structural supported-shape matrix and Lean layout fixtures before
+   broadening either analyzer.
+4. Measure representative file sizes and scan workloads before changing file
+   reads or the inspection ledger; preserve finding parity in any experiment.
+5. Keep `docs/PLAN.md`, this audit, and the performance roadmap aligned as
+   phases close. Do not treat a planned item as complete without its recorded
+   evidence and required CI.
 
-This audit is a prioritization record, not evidence that any pending PR has
-merged. Verify hosted checks and branch state before closing the corresponding
-ledger items.
+This audit is a prioritization record, not evidence that pending external or
+future work is complete. Verify hosted checks and current branch state before
+closing the corresponding ledger items.
