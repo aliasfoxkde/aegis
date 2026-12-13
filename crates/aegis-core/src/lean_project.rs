@@ -772,7 +772,13 @@ mod tests {
         assert_eq!(report.projects.len(), 2);
         assert_eq!(report.projects[0].root, ".");
         assert_eq!(report.projects[0].lean_source_files, 2);
-        assert_eq!(report.projects[1].root, "packages/LocalProof");
+        assert_eq!(
+            report.projects[1].root,
+            Path::new("packages")
+                .join("LocalProof")
+                .display()
+                .to_string()
+        );
         assert_eq!(report.projects[1].lean_source_files, 2);
         assert!(matches!(
             report.projects[0].toolchain,
