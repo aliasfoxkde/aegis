@@ -21,6 +21,10 @@ every release are attached to the matching GitHub release.
 
 ### Changed
 
+- Release and runtime container images now pin multi-platform base image
+  digests. The release builder pins `cargo-zigbuild` and verifies the Zig
+  archive checksum; Debian apt package resolution remains time-dependent.
+
 - **The scan modes are exclusive.** `--file`, `--env`, `--stdin`,
   `--diff`, and `--staged` may not be combined: doing so is a usage
   error (exit code 2). The modes used to be picked by a silent
