@@ -1622,6 +1622,55 @@ impl Scanner {
         Ok(())
     }
 
+    /// Scan one bounded group from a directory walk and merge its results
+    /// immediately, so a large tree never retains all per-file outcomes.
+    fn scan_entry_batch(
+        &self,
+        entries: &[walkdir::DirEntry],
+        root: &Path,
+        all_findings: &mut Vec<Finding>,
+        merged_stats: &mut ScanStats,
+    ) {
+        let scan_one = |entry: &walkdir::DirEntry| {
+            let path = entry.path().to_path_buf();
+            // The root travels with the file so a path classification can
+            // be written relative to the repository.
+            let result = self.scan_file_with_root(&path, Some(root));
+            (path, result)
+        };
+        let outcomes: Vec<_> = match self.scan_pool.get_or_init(|| {
+            rayon::ThreadPoolBuilder::new()
+                .num_threads(self.options.workers.max(1))
+                .build()
+        }) {
+            Ok(pool) => pool.install(|| entries.par_iter().map(scan_one).collect()),
+            Err(error) => {
+                tracing::warn!(
+                    "worker pool unavailable ({error}); scanning on rayon's global pool"
+                );
+                entries.par_iter().map(scan_one).collect()
+            }
+        };
+
+        for (path, result) in outcomes {
+            match result {
+                Ok((findings, stats)) => {
+                    all_findings.extend(findings);
+                    merged_stats.merge(&stats);
+                }
+                Err(error) => {
+                    merged_stats.files_failed += 1;
+                    merged_stats.inspection_ledger.record(
+                        path.to_string_lossy(),
+                        InspectionStatus::Failed,
+                        true,
+                        Some(error.to_string()),
+                    );
+                }
+            }
+        }
+    }
+
     /// Scan a directory recursively
     ///
     /// After the parallel file phase, per-file metrics are analyzed by the
@@ -1686,8 +1735,12 @@ impl Scanner {
         // Preserve walker failures as required failed units. Silently
         // dropping a WalkDir error can make an incomplete directory look
         // clean, especially when the inaccessible subtree contains secrets.
-        let mut entries = Vec::new();
+        const ENTRY_BATCH_SIZE: usize = 256;
+        let mut entries = Vec::with_capacity(ENTRY_BATCH_SIZE);
         let mut merged_stats = ScanStats::default();
+        let mut file_stats = ScanStats::default();
+        let mut all_findings = Vec::new();
+        let mut scanned_entries = 0usize;
         // Drop metrics left over from earlier single-file scans so this
         // walk's statistics describe only the files it analyzed.
         self.metrics_sink.write().clear();
@@ -1731,6 +1784,11 @@ impl Scanner {
                         }
                     }
                     entries.push(entry);
+                    if entries.len() == ENTRY_BATCH_SIZE {
+                        self.scan_entry_batch(&entries, root, &mut all_findings, &mut file_stats);
+                        scanned_entries += entries.len();
+                        entries.clear();
+                    }
                 }
                 Ok(_) => {}
                 Err(error) => {
@@ -1749,50 +1807,17 @@ impl Scanner {
             }
         }
 
-        // Keep parallel file scanning, but retain every result so an I/O
-        // failure becomes an explicit ledger record rather than disappearing.
-        let scan_one = |entry: &walkdir::DirEntry| {
-            let path = entry.path().to_path_buf();
-            // The root travels with the file so a path classification can
-            // be written relative to the repository.
-            let result = self.scan_file_with_root(&path, Some(root));
-            (path, result)
-        };
-        let outcomes: Vec<_> = match self.scan_pool.get_or_init(|| {
-            rayon::ThreadPoolBuilder::new()
-                .num_threads(self.options.workers.max(1))
-                .build()
-        }) {
-            Ok(pool) => pool.install(|| entries.par_iter().map(scan_one).collect()),
-            Err(error) => {
-                tracing::warn!(
-                    "worker pool unavailable ({error}); scanning on rayon's global pool"
-                );
-                entries.par_iter().map(scan_one).collect()
-            }
-        };
+        // Scan the final partial batch. Keeping both the walk entries and
+        // every per-file outcome alive until the end made memory scale with
+        // the full tree; the bounded batch limits that transient storage.
+        if !entries.is_empty() {
+            self.scan_entry_batch(&entries, root, &mut all_findings, &mut file_stats);
+            scanned_entries += entries.len();
+        }
         // Every file in this walk shares the one pool, so the honest
         // worker count is the pool width, capped by the amount of work.
-        merged_stats.workers_used = self.options.workers.max(1).min(entries.len().max(1));
-
-        let mut all_findings = Vec::new();
-        for (path, result) in outcomes {
-            match result {
-                Ok((findings, stats)) => {
-                    all_findings.extend(findings);
-                    merged_stats.merge(&stats);
-                }
-                Err(error) => {
-                    merged_stats.files_failed += 1;
-                    merged_stats.inspection_ledger.record(
-                        path.to_string_lossy(),
-                        InspectionStatus::Failed,
-                        true,
-                        Some(error.to_string()),
-                    );
-                }
-            }
-        }
+        file_stats.workers_used = self.options.workers.max(1).min(scanned_entries.max(1));
+        merged_stats.merge(&file_stats);
 
         // A tree with no files in it has nothing to inspect, and "nothing
         // to inspect" is a completed inspection rather than an unproven
@@ -2483,6 +2508,32 @@ mod tests {
         let (_findings, stats) = scanner.scan_dir(temp_dir.path()).unwrap();
         // Should have scanned at least the 2 files we created
         assert!(stats.files_scanned >= 2);
+    }
+
+    #[test]
+    fn directory_scan_merges_files_across_batch_boundaries() {
+        let temp_dir = TempDir::new().unwrap();
+        for index in 0..257 {
+            let file = temp_dir.path().join(format!("file-{index:03}.txt"));
+            std::fs::write(&file, "ordinary text").unwrap();
+        }
+
+        let (findings, stats) = Scanner::from_definitions(vec![])
+            .unwrap()
+            .scan_dir(temp_dir.path())
+            .unwrap();
+
+        assert!(findings.is_empty());
+        assert_eq!(stats.files_scanned, 257);
+        for index in 0..257 {
+            let file = temp_dir.path().join(format!("file-{index:03}.txt"));
+            let unit_id = file.to_string_lossy();
+            assert!(stats
+                .inspection_ledger
+                .units
+                .iter()
+                .any(|unit| unit.unit_id == unit_id.as_ref()));
+        }
     }
 
     #[test]
