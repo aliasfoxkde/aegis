@@ -48,5 +48,5 @@ merge authority. Review the receipt schema if downstream automation begins
 consuming it; schema version 1 is currently a local diagnostic contract.
 
 The implementation phase closes only when the PR is merged with required CI
-green. See [the project plan](../PLAN.md#phase-19--scoped-local-verification--in-implementation)
+green. See [the project plan](../PLAN.md#phase-19--scoped-local-verification--complete-pr-272)
 for phase status.

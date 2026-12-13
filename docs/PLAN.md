@@ -17,7 +17,7 @@ and quality phases. Status is updated as phases land.
 | Quality gates | `[workspace.lints]` (pedantic + `missing_docs`, unwrap/expect/panic denied, `-D warnings`), rustdoc link lints + Rustdoc CI job, fmt, per-platform test counts gated by `scripts/check-test-count.py` (1059 on Linux/macOS and 1028 on Windows; 32 test binaries), `--locked` everywhere, multi-OS test matrix, CI coverage floors of 97.0% project and 90% patch on production code, Criterion bench execution, weekly cargo-fuzz (4 targets), corpus harness (aggregate 0.95/0.95, per-rule precision floor, demote-only confidence calibration, negative-corpus silence pins), actionlint, ShellCheck, scheduled-workflow regression checks, `scripts/check-fast.sh`, and explicit local scopes through `scripts/verify-change.py`. |
 | Surfaces | CLI (human/json/sarif/junit; `-c/--config` presets and profile files), file and directory scans include the initial relationship-aware GitHub Actions `pull_request_target` check (see the [structural-analysis guide](guides/STRUCTURAL_ANALYSIS.md)), Lean source scanning and read-only project inventory (`aegis audit lean`; see the [Lean project audit guide](guides/LEAN_PROJECT_AUDIT.md)), MCP server (handshake lifecycle through `2025-11-25`, stateless `2026-07-28` lifecycle, and the custom JSON-RPC method set), Unix-socket daemon, wasm build, 5-platform release tarballs, verified container image, k8s scan CronJob; both wire surfaces pinned by conformance fixture suites (Phase 15) with 10 MiB frame caps |
 | Release | v0.6.6 published 2026-11-24; **GitForge-first** — the `.gitforce.yml` pipeline builds assets and `scripts/release/publish.sh` mirrors them to GitHub; the GitHub workflow-dispatch path uses the same scripts. The end-to-end GitForge release receipt for v0.6.5 remains available at [progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md](progress/AEGIS_V0_6_5_RELEASE_RECEIPT_2026-11-17.md); it is historical evidence for that release, not a fresh v0.6.6 verification. |
-| Known defects | See the [2026-12-01 implementation follow-up](audits/2026-12-01-implementation-followup.md) for active phases and current evidence. Workflow input hardening and merge-policy alignment landed in PR #235; per-rule corpus evidence landed in PR #238; Kubernetes host namespace detector corrections landed in PR #239, with broader candidates tracked under issue #232. MCP compatibility landed in PR #241. Structural analysis now checks whether `pull_request_target` workflows check out untrusted contributor code before running it; see the [structural-analysis guide](guides/STRUCTURAL_ANALYSIS.md) and [roadmap](audits/2026-12-02-structural-patterns-research.md). The unsupported native GitHub coverage ruleset rule was removed; project and patch floors remain enforced in CI. The older audits are historical; verify status against source and CI before acting. Main self-scan passed on 2026-11-30. |
+| Known defects | See the [2026-12-09 systematic gap audit](audits/2026-12-09-systematic-gap-audit.md) and [scanner performance roadmap](planning/HILL_CLIMB_ROADMAP_2026-12-12.md) for the current queue. Scoped local verification landed in PR #272. Remaining items are operational backlog reconciliation, expanded structural evidence, diverse-repository Lean audit validation, and production-workload profiling; the audit records evidence and limits. |
 
 Crate responsibilities: [docs/MODULES.md](MODULES.md) and
 [docs/architecture/OVERVIEW.md](architecture/OVERVIEW.md). Per-category
@@ -696,7 +696,7 @@ audit findings and their evidence are maintained in
 [the 2026-12-09 systematic gap audit](audits/2026-12-09-systematic-gap-audit.md)
 and the [scanner performance roadmap](planning/HILL_CLIMB_ROADMAP_2026-12-12.md).
 
-### Phase 19 — Scoped local verification — IN IMPLEMENTATION
+### Phase 19 — Scoped local verification — COMPLETE (PR #272)
 
 The Lean-inspired verification research recommended distinct outcomes,
 explicit scope, command receipts, timeouts, and escalation to full CI. The
@@ -704,9 +704,9 @@ initial interface is `scripts/verify-change.py`: `hygiene` runs format and
 repository-policy checks; `package` verifies a caller-selected Cargo package;
 `workspace` runs the core local Rust gates. It does not infer package impact
 from changed paths and does not replace hosted coverage, MSRV, WASM, security,
-CodeQL, or multi-platform checks. See the dedicated implementation audit
-for the command contract and validation evidence. Close this phase after the
-implementation PR merges and its required CI passes.
+CodeQL, or multi-platform checks. The dedicated [implementation audit](audits/2026-12-13-scoped-local-verification.md)
+records the command contract and local evidence. PR #272 merged as
+`0958bd7`; all required hosted checks passed.
 
 ---
 
