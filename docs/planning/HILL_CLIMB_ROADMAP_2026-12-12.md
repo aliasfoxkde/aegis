@@ -27,7 +27,7 @@ worse than no baseline.
 | P2 | MCP admits up to 32 in-flight requests, including scans, with no scan-memory budget | **Closed in E5 / PR #269:** two directory-scan slots, immediate overflow rejection, responsive ping. |
 | P2 | Documentation count drift (676 vs 683 patterns) | **Closed in E6 / PR #270:** totals and all 36 README category counts are guarded against the live registry. |
 
-#### File-size preflight — 2026-12-13
+#### File-size preflight 2026-12-13
 
 `git ls-files` plus working-tree `stat` measured tracked file sizes in five
 local repositories. These are repository-shape samples, not Aegis scan inputs:
