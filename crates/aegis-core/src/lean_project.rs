@@ -734,48 +734,75 @@ mod tests {
         fs::write(temp.path().join("lakefile.toml"), "name = \"sample\"\n").expect("lakefile");
         fs::write(
             temp.path().join("lake-manifest.json"),
-            r#"{"version": "1.1.0", "packages": []}"#,
+            r#"{"version":"1.1.0","packages":[{"type":"git","name":"mathlib","url":"https://github.com/leanprover-community/mathlib4.git","rev":"0000000000000000000000000000000000000000"},{"type":"path","name":"LocalProof","dir":"../LocalProof","manifestFile":"lake-manifest.json","configFile":"lakefile.lean"}]}"#,
         )
         .expect("manifest");
         fs::write(temp.path().join("Main.lean"), "#check Nat\n").expect("source");
-        fs::create_dir_all(temp.path().join("subproject")).expect("nested project directory");
+        fs::create_dir_all(temp.path().join("Mathlib/Algebra")).expect("source root");
         fs::write(
-            temp.path().join("subproject/lakefile.lean"),
+            temp.path().join("Mathlib/Algebra/Basic.lean"),
+            "#check Nat.add_comm\n",
+        )
+        .expect("non-default source root");
+        fs::create_dir_all(temp.path().join("packages/LocalProof"))
+            .expect("nested project directory");
+        fs::write(
+            temp.path().join("packages/LocalProof/lakefile.lean"),
             "import Lake\n",
         )
         .expect("nested project config");
-        fs::write(temp.path().join("subproject/Nested.lean"), "#check Bool\n")
-            .expect("nested Lean source");
+        fs::write(
+            temp.path().join("packages/LocalProof/Nested.lean"),
+            "#check Bool\n",
+        )
+        .expect("nested Lean source");
         fs::create_dir_all(temp.path().join(".github/workflows")).expect("workflow dir");
         fs::write(
             temp.path().join(".github/workflows/lean.yml"),
-            "jobs:\n  check:\n    steps:\n      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee\n        with:\n          build: true\n          test: true\n      - run: aegis scan . --categories formal-verification\n",
+            "jobs:\n  check:\n    steps:\n      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee\n        with:\n          build: true\n          test: true\n          lint: true\n          axiom-audit: true\n      - run: aegis scan . --categories formal-verification\n",
         )
         .expect("workflow");
+        fs::write(
+            temp.path().join(".github/workflows/local-checks.yaml"),
+            "jobs:\n  local:\n    steps:\n      - uses: leanprover/lean-action@v4\n      - run: lake build --no-cache && lake test\n",
+        )
+        .expect("second workflow");
 
         let report = audit(temp.path()).expect("audit");
         assert_eq!(report.projects.len(), 2);
         assert_eq!(report.projects[0].root, ".");
-        assert_eq!(report.projects[0].lean_source_files, 1);
-        assert_eq!(report.projects[1].root, "subproject");
+        assert_eq!(report.projects[0].lean_source_files, 2);
+        assert_eq!(
+            report.projects[1].root,
+            Path::new("packages")
+                .join("LocalProof")
+                .display()
+                .to_string()
+        );
         assert_eq!(report.projects[1].lean_source_files, 2);
         assert!(matches!(
             report.projects[0].toolchain,
             EvidenceStatus::Detected { .. }
         ));
-        assert!(matches!(
-            report.projects[0].manifest,
-            EvidenceStatus::Detected { .. }
-        ));
+        let EvidenceStatus::Detected { detail } = &report.projects[0].manifest else {
+            panic!("expected multi-package manifest evidence")
+        };
+        assert!(detail.contains("2 package entries"));
+        assert_eq!(report.ci.workflows.len(), 2);
         assert!(matches!(report.ci.build, EvidenceStatus::Detected { .. }));
         assert!(matches!(report.ci.test, EvidenceStatus::Detected { .. }));
+        assert!(matches!(report.ci.lint, EvidenceStatus::Detected { .. }));
+        assert!(matches!(
+            report.ci.axiom_audit,
+            EvidenceStatus::Detected { .. }
+        ));
         assert!(matches!(
             report.ci.aegis_source_scan,
             EvidenceStatus::Detected { .. }
         ));
         assert!(matches!(
             report.ci.lean_action_pin,
-            EvidenceStatus::Detected { .. }
+            EvidenceStatus::Review { .. }
         ));
         fs::write(
             temp.path().join("lean-toolchain"),
