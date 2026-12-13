@@ -544,8 +544,8 @@ impl AegisRpcImpl {
             let scanner = Arc::clone(&*state.scanner.read().await);
             let scanner = apply_scan_overrides(&scanner, overrides.as_ref())?;
             let spawned = tokio::task::spawn_blocking(move || {
-                let (findings, stats) = scanner.scan_string_with_stats(&content, &source);
-                ScanResponse::from_parts(findings, stats, format!("string:{source}"))
+                let (findings, coverage) = scanner.scan_string_with_stats(&content, &source);
+                ScanResponse::from_parts(findings, coverage, format!("string:{source}"))
             })
             .await;
             spawn_blocking_join(spawned, "string scan failed")
