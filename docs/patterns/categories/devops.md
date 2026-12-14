@@ -210,7 +210,6 @@ regex is suppressed:
 ```regex
 (?i)(?:^|[/\\])\.env\.(?:example|sample|template)$
 ```
-
 **Source path that fires** (verified by the liveness test):
 
 ```text
