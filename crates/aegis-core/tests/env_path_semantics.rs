@@ -1,7 +1,9 @@
 //! Path evidence for `env-file-in-git` must come from the scanned unit, not
 //! from arbitrary prose that happens to mention a file name.
 
-use aegis_core::{PathEvidence, ScanOptions, Scanner};
+use aegis_core::{
+    Confidence, MatchTarget, PathEvidence, PatternDefinition, ScanOptions, Scanner, Severity,
+};
 use tempfile::TempDir;
 
 #[allow(clippy::unwrap_used)]
@@ -236,4 +238,66 @@ fn path_findings_obey_suppression_disable_category_and_baseline() {
         ..ScanOptions::default()
     });
     assert!(env_findings_from_index(&baselined, ".env").is_empty());
+
+    let metadata_pattern = PatternDefinition {
+        name: "private-config-path".to_string(),
+        category: "devops".to_string(),
+        match_pattern: r"(?:^|/)private\.toml$".to_string(),
+        match_target: MatchTarget::Path,
+        enabled: true,
+        severity: Severity::High,
+        confidence: Confidence::High,
+        description: "Private configuration path detected".to_string(),
+        reference: Some("https://example.com/private-config".to_string()),
+        remediation: Some("Keep the file outside the repository".to_string()),
+        tags: vec!["private-config".to_string()],
+        file_extensions: vec!["toml".to_string()],
+        ..PatternDefinition::default()
+    };
+    let metadata_scanner = Scanner::from_definitions(vec![metadata_pattern.clone()]).unwrap();
+    let metadata_findings = metadata_scanner.scan_string_with_path_evidence(
+        "setting = true\n",
+        "config/private.toml",
+        PathEvidence::Filesystem,
+    );
+    assert_eq!(metadata_findings.len(), 1);
+    assert_eq!(
+        metadata_findings[0].reference.as_deref(),
+        Some("https://example.com/private-config")
+    );
+    assert_eq!(
+        metadata_findings[0].remediation.as_deref(),
+        Some("Keep the file outside the repository")
+    );
+    assert!(metadata_findings[0]
+        .tags
+        .iter()
+        .any(|tag| tag == "private-config"));
+    assert!(metadata_scanner
+        .scan_string_with_path_evidence(
+            "setting = true\n",
+            "config/private.txt",
+            PathEvidence::Filesystem,
+        )
+        .is_empty());
+
+    let mut disabled_pattern = metadata_pattern;
+    disabled_pattern.name = "disabled-private-config-path".to_string();
+    disabled_pattern.enabled = false;
+    let include_disabled = Scanner::from_definitions(vec![disabled_pattern])
+        .unwrap()
+        .with_options(ScanOptions {
+            include_disabled: true,
+            ..ScanOptions::default()
+        });
+    assert_eq!(
+        include_disabled
+            .scan_string_with_path_evidence(
+                "setting = true\n",
+                "config/private.toml",
+                PathEvidence::Filesystem,
+            )
+            .len(),
+        1
+    );
 }
