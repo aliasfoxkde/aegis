@@ -7,8 +7,13 @@ every release are attached to the matching GitHub release.
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-14
+
 ### Fixed
 
+- CSS hexadecimal color literals are treated as complete tokens by the
+  `magic-number` rule, so colors no longer trigger numeric-literal findings;
+  genuine numeric controls such as a 15,000 ms timeout remain detectable.
 - The scheduled benchmark trend script now propagates report-parser errors
   while still accepting grep's normal no-match status.
 - The HITRUST pattern now links to its framework overview page instead of
