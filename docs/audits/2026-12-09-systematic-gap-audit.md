@@ -180,7 +180,7 @@ before changing file-read behavior.
 | P0 | Clear newly published RustSec findings and reconcile dependency PRs | Complete: PR #255 updated `serde_json` and `sha2`, regenerated notices, passed dependency checks, and merged; duplicate PR #254 is closed. | `cargo audit`, notices, dependency policy, and hosted required checks passed; no duplicate open dependency change. |
 | P0 | Finish scoped local-verification PR without bypassing policy | Complete: PR #272 added explicit hygiene/package/workspace scopes, bounded command timeouts, and a versioned JSON receipt. | Local package run and six contract tests passed; all required hosted checks passed; Phase 19 is closed in `docs/PLAN.md`. |
 | P1 | Close the harness job-manager defects and reconcile external Phase 8–9 work | The stale local/live profile mismatch is resolved. Harness PR #28 is merged with required CI green; PR #30 also merged green. The promotion gate now requires holdout evidence, nonzero thresholds, distinct fixture hashes, and finite tolerance. Runtime holdout isolation, managed-job orchestration, durable trials, authenticated approval, and measured behavioral lift remain external follow-up. PR #29's red Coverage check was merged; treat enforcement as a separate Harness branch-protection gap. | External runtime controls have an owner, implementation plan, and evidence, or are explicitly declined; required checks block merges when red. |
-| P1 | Establish a durable worktree/branch reconciliation routine | PR #298 completed the environment path-evidence proposal. The AI runtime rule proposal was reviewed and retired with its exact head preserved in a local archive tag; neither remains an active local topic ref. The clean `perf/single-pass-attribution` checkout remains untouched. Other remote unique refs still need feature-family review. See [the refreshed branch reconciliation](2026-12-13-branch-reconciliation.md). Harness PR #32 was closed unmerged by its owner on 2026-12-14 and its head ref was deleted; GitHub checks passed, but the required same-commit GitForge receipt was unavailable. | Continue reviewing remaining historical feature families. Any recovery or reopening of Harness PR #32 requires an external owner decision and a valid GitForge receipt. |
+| P1 | Establish a durable worktree/branch reconciliation routine | PR #298 completed the environment path-evidence proposal; the AI runtime proposal was retired with its exact head locally archived. Six reviewed GitHub topic refs and one GitForge performance ref were archived and removed; the clean PR #295 checkout was also archived and removed. One substantial remote feature branch remains (`codex/control-center-adapter-cli`) and is preserved for a scoped feature review; `release/v0.1.3` remains protected. See [the refreshed branch reconciliation](2026-12-13-branch-reconciliation.md). Harness PR #32 was closed unmerged by its owner on 2026-12-14 and its head ref was deleted; GitHub checks passed, but the required same-commit GitForge receipt was unavailable. | Review the Control Center branch as separate, current-API-sized proposals, or explicitly retire it after feature-by-feature comparison. Any recovery or reopening of Harness PR #32 requires an external owner decision and a valid GitForge receipt. |
 | P1 | Expand structural scanning only with parser-backed evidence | The bounded `pull_request_target` first slice is complete in PR #249. Keep broader checkout/artifact/reusable-workflow/permissions and later-execution analysis deferred until a supported-shape matrix and fixture corpus are ready. | Supported-shape matrix, precision/recall evidence, explicit unsupported cases, and regression fixtures precede any broadening. |
 | P2 | Validate project-level Lean audit against diverse repositories | Complete for current supported layouts: the Kaggle Hill Climb project (3 Lean files, 9 packages; five-run mean 0.01073 seconds), OpenAI NavierStokesAndEuler at `f9e8bc5` (2,659 Lean files, 11 packages; five-run mean 0.02678 seconds), and LeanProject at `a851469` (2 Lean files, 9 packages, 4 workflows; five-run mean 0.01769 seconds) all produced stable, complete reports without running Lean/Lake. PR #285 adds fixtures for literal TOML custom manifest paths, three nested roots, dynamic `lakefile.lean` uncertainty, rejected unsafe paths, and symlink-heavy layouts; its focused suite and hosted CI passed. The measurements use a debug CLI and include process startup; they are not general latency guarantees. | Keep the audit read-only and do not invoke Lean. Measure new repositories when they add a supported layout class; do not generalize runtime from these samples. |
 | P2 | Add cross-surface acceptance scenarios selectively | Decision: current CLI/MCP integration and output-contract suites already cover the identified wire behaviors; no uncovered scenario justified a Gherkin runtime or parallel acceptance layer in this audit. Revisit only when a concrete contract is missing. | A new user-visible contract is added in its native suite, or a future audit identifies a specific gap that benefits from Gherkin. |
@@ -271,6 +271,33 @@ closing the corresponding ledger items.
   performance worktree remains clean and untouched. Harness PR #32 was
   closed unmerged and its head ref deleted; no same-commit GitForge receipt
   was available, so the external change is not represented as merged.
+
+### Remote-ref cleanup refresh — 2026-12-14
+
+- Confirmed PR #222's daemon category listing and protocol guide are present
+  in main; its later count and coverage notes are superseded by current gates
+  and the Dec 2 removal of the unevaluated GitHub coverage rule. Preserved
+  the exact `pr222-fix` tip under
+  `archive/aegis-pr222-fix-remote-tip-20261214`, then removed that remote ref.
+- Rechecked and removed six other topic refs after exact behavior review:
+  the benchmark parser fix is in PR #294; daemon config and error conversion
+  are in current main; the sha2 update was superseded by the merged
+  dependency refresh; `parking_lot` 0.13 remains incompatible with the
+  declared Rust 1.88 MSRV; the Lean/structural branch's supported behavior is
+  in #249/#279 and the later Lean project PRs; and the scanner-lock sharing
+  optimization is in #283. Their exact remote tips are preserved in local
+  annotated archive tags, including separate tags for remote tips that had
+  advanced beyond earlier archived commits.
+- The clean `perf/single-pass-attribution` worktree was at ancestor commit
+  `fc69039`, had no tracked, untracked, or ignored changes, and contained no
+  commits beyond current main. Its exact commit is preserved under
+  `archive/aegis-perf-single-pass-attribution-clean-checkout-20261214`; the
+  worktree and local branch were removed.
+- Current refs were fetched and pruned after cleanup. The only active topic
+  ref left is `origin/codex/control-center-adapter-cli`; its large combined
+  diff is retained rather than replayed wholesale. `origin/release/v0.1.3`
+  remains because the release namespace is protected. Local `main` is clean
+  and synced; this documentation PR is the only active Aegis pull request.
 
 ### Re-audit refresh — 2026-12-14 (after PR #295)
 
