@@ -98,6 +98,7 @@ builder_packages_sha256="$(sha256sum "$builder_packages_manifest" | awk '{print 
     printf 'builder package manifest SHA-256 is invalid\n' >&2
     exit 1
 }
+builder_container_image_id_json="$(render_container_image_id_json "${GITFORGE_CONTAINER_IMAGE_ID:-}")"
 builder_dockerfile_sha256="$(sha256sum "$repo/scripts/release/Dockerfile" | awk '{print $1}')"
 
 build_platform() {
@@ -194,6 +195,7 @@ bytes_of()  { stat -c '%s' "$out/$1"; }
     printf '    "apt_snapshot": "%s",\n' "$builder_apt_snapshot"
     printf '    "system_packages_manifest_sha256": "%s",\n' "$builder_packages_sha256"
     printf '    "dockerfile_sha256": "%s",\n' "$builder_dockerfile_sha256"
+    printf '    "container_image_id": %s,\n' "$builder_container_image_id_json"
     printf '    "note": "all targets cross-compiled on %s; darwin binaries are zig-linked (cargo-zigbuild), not built on Apple hardware, and carry a per-link LC_UUID that is not reproducible"\n' "$host"
     printf '  },\n'
     printf '  "source": {\n'

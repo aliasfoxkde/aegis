@@ -83,6 +83,22 @@ changelog_section() {
     ' "$repo/CHANGELOG.md"
 }
 
+# Render an optional Docker image ID as a JSON string or null. GitForge
+# can supply an immutable config/image ID when the runner supports it; the
+# release script must not label a Dockerfile hash as the image identity.
+render_container_image_id_json() {
+    local image_id="${1:-}"
+    if [[ -z "$image_id" ]]; then
+        printf 'null\n'
+        return 0
+    fi
+    if ! [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+        printf 'container image ID must use sha256:<64 lowercase hex>\n' >&2
+        return 1
+    fi
+    printf '"%s"\n' "$image_id"
+}
+
 # Print the executable name for a binary on a given target.
 bin_name() {
     local bin="$1" target="$2"
