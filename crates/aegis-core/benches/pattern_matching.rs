@@ -67,7 +67,7 @@ fn convert(p: Pattern) -> PatternDefinition {
         name: p.name,
         category: p.category,
         match_pattern: p.match_pattern,
-        match_target: crate::pattern::MatchTarget::Content,
+        match_target: aegis_core::MatchTarget::Content,
         enabled: p.enabled,
         severity: aegis_core::Severity::parse(&p.severity).unwrap_or(aegis_core::Severity::Medium),
         confidence: aegis_core::Confidence::parse(&p.confidence)
