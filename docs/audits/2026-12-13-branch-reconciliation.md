@@ -235,7 +235,7 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
   branch and GitForge topic ref were removed after recording this
   disposition. Research references: [procps `pkill(1)`](https://man7.org/linux/man-pages/man1/pkill.1.html),
   [Tokio `Command::process_group`](https://docs.rs/tokio/latest/tokio/process/struct.Command.html),
-  and [vLLM reasoning outputs](https://docs.vllm.ai/en/v0.31.0/features/reasoning_outputs/).
+  and [vLLM reasoning outputs](https://github.com/vllm-project/vllm/blob/v0.31.0/docs/features/reasoning_outputs.md).
 - The root checkout is clean `main` at `a1aa652`. Before opening this audit
   PR, no Aegis PR was open. The registered worktrees are root `main`, this
   audit PR, and the unrelated clean `perf/single-pass-attribution` checkout,
