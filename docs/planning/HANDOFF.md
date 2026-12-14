@@ -1,8 +1,9 @@
 # Aegis Handoff — Security Scanner
 
 **Last Updated:** 2026-12-14
-**Status:** Active — v0.6.6 is the current published release. Main is at
-`0f41fcb` (PR #308); scanner optimization phases E1–E6 are merged. PRs #305–#308
+**Status:** Active — v0.6.6 is the current published release. This handoff's
+verified source baseline is `0f41fcb` (PR #308); scanner optimization phases
+E1–E6 are merged. PRs #305–#308
 also landed builder package pinning, runner image identity receipt support,
 post-release audit updates, and CSS hex color false-positive handling. PR #308
 passed all 25 applicable required checks. Issue #304 remains open for release
