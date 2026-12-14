@@ -278,6 +278,25 @@ closing the corresponding ledger items.
 - Refreshed `docs/PLAN.md`, the handoff, and the performance roadmap to use
   the current `0594bb9` evidence boundary and state these limits explicitly.
 
+### Release provenance recheck — after PR #305 (2026-12-14)
+
+- PR #305 merged as `10836da` after all 25 applicable CI checks passed. The
+  release builder now pins Bookworm and Bookworm Security to the verified
+  2026-12-10 Debian snapshot, retains archive signature validation, records
+  its installed package manifest, and attests the snapshot, manifest hash,
+  and Dockerfile hash. Release builds refuse a builder without the expected
+  snapshot and manifest.
+- The actual container image digest remains open. GitForge currently passes
+  the declared image tag to jobs without exposing the resolved runtime image
+  ID. Its canonical checkout has 19 local commits ahead of its remote and a
+  dirty workflow file, so no runner change was attempted from this Aegis
+  work. Reconcile that checkout before implementing the runner contract.
+- The local job manager has no approved Aegis-root scan profile, and the
+  production workload/memory measurement remains open. Control Center
+  promotion and Harness PR #32 also remain external items. These are the
+  outstanding cross-project/evidence tasks; the Aegis-owned adapter CLI,
+  current inventoried branch reconciliation, and apt snapshot pin are done.
+
 ### Closeout refresh — after PR #301 (2026-12-14)
 
 - PR #301 merged as `dff8731` after 25 applicable checks passed. The
