@@ -235,10 +235,13 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
   disposition. Research references: [procps `pkill(1)`](https://man7.org/linux/man-pages/man1/pkill.1.html),
   [Tokio `Command::process_group`](https://docs.rs/tokio/latest/tokio/process/struct.Command.html),
   and [vLLM reasoning outputs](https://docs.vllm.ai/en/v0.31.0/features/reasoning_outputs/).
-- The root checkout is clean `main` at `a1aa652`; no Aegis PR is open. The
-  only registered worktrees are root `main`, this audit PR, and the unrelated
-  clean `perf/single-pass-attribution` checkout, which remains untouched.
+- The root checkout is clean `main` at `a1aa652`. Before opening this audit
+  PR, no Aegis PR was open. The registered worktrees are root `main`, this
+  audit PR, and the unrelated clean `perf/single-pass-attribution` checkout,
+  which remains untouched.
 - The historical branch review is not fully closed: remaining unique refs
   still require their feature-family dispositions. Harness PR #32 also
-  remains an external blocker because its required same-commit GitForge
-  receipt is unavailable; no merge is claimed.
+  requires an explicit external disposition: its owner closed it unmerged on
+  2026-12-14 and deleted the head ref. Its GitHub checks were green, but the
+  required same-commit GitForge receipt was unavailable. Do not claim it was
+  merged; recovering or reopening that change is outside this Aegis PR.
