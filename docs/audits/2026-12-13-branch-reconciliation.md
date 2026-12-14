@@ -1,17 +1,18 @@
-# Aegis branch reconciliation — 2026-12-13 (refreshed 2026-12-14)
+# Aegis branch reconciliation — 2026-12-13 baseline (refreshed 2026-12-14)
 
-This snapshot compares every local branch except `main` with
-`origin/main` at `0e4ceb4716ade535de49420cde762049c0b92463`. `git cherry`
+The detailed table preserves the 2026-12-13 branch inventory against
+`origin/main` at `0e4ceb4716ade535de49420cde762049c0b92463`. The closeout
+below refreshes current refs against `main` after PR #292. `git cherry`
 identifies patch-equivalent commits (`=`) and patch-unique commits (`+`); it
 does not prove that a unique change is still wanted or safe to replay. No
 branch with unique commits is deleted on ancestry or age alone.
 
 ## Summary
 
-- The baseline inventory contained 35 non-main refs: 34 had patch-unique
-  commits and `release/v0.2.3` had only patch-equivalent history. Four
-  redundant refs have since been removed; 31 historical non-main branches
-  remain, each with at least one patch-unique commit.
+- At the baseline inventory, 35 non-main refs were present: 34 had
+  patch-unique commits and `release/v0.2.3` had only patch-equivalent history.
+  The baseline table records four redundant refs removed in that pass; later
+  closeout work is recorded separately below.
 - The `release/v0.2.3` release-preparation commit was preserved under local
   annotated tag `archive/aegis-release-v0.2.3-20260831`.
 - The three local scan-hardening refs associated with the old #162/#169
@@ -59,9 +60,9 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 | `codex/aegis-main-reconcile-20261017` | 1 | 0 | — | Preserve; unique work not mapped to a PR. |
 | `codex/aegis-pattern-count-source-correction-20261016` | 2 | 0 | — | Preserve; unique work not mapped to a PR. |
 | `codex/aegis-pattern-scope-20261007` | 17 | 0 | #166 merged | Preserve; branch head has unique commits after merged PR history. |
-| `codex/aegis-pr175-incomplete-scan-gate-fix-20261012` | 1 | 1 | — | Preserve; one commit is equivalent, one unique. |
-| `codex/aegis-pr175-inventory-redaction-20261012` | 1 | 1 | — | Preserve; one commit is equivalent, one unique. |
-| `codex/aegis-pr175-prereceipt-fail-closed-20261012` | 2 | 1 | — | Preserve; two commits are unique, one equivalent. |
+| `codex/aegis-pr175-incomplete-scan-gate-fix-20261012` | 1 | 1 | — | Archived after PR #292 incorporated the changed-file invocation; exact head retained under `archive/aegis-pr175-changed-file-gate-20261012`. |
+| `codex/aegis-pr175-inventory-redaction-20261012` | 1 | 1 | — | Archived; its inventory deletion was already present in current `main`; exact head retained under `archive/aegis-pr175-identity-redaction-20261012`. |
+| `codex/aegis-pr175-prereceipt-fail-closed-20261012` | 2 | 1 | — | Archived after PR #292 incorporated the per-file incomplete receipt behavior; exact head retained under `archive/aegis-pr175-prereceipt-fix-20261012`. |
 | `codex/aegis-precision-20260914` | 3 | 0 | #120 closed | Preserve; unique content remains despite closed PR. |
 | `codex/aegis-qualification-20260919` | 2 | 0 | — | Preserve; unique work not mapped to a PR. |
 | `codex/aegis-sarif-handoff-fixes-20261120` | 3 | 0 | — | Preserve; unique work not mapped to a PR. |
@@ -84,12 +85,25 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 | `release/v0.2.3` | 0 | 1 | — | Removed after preserving commit `cbcba0f` under `archive/aegis-release-v0.2.3-20260831`; no version release tag was created. |
 | `wip/test-count-gate` | 2 | 1 | — | Preserve; two unique commits remain alongside equivalent history. |
 
-## Next cleanup pass
+## Current closeout — 2026-12-14 after PR #292
 
-After archiving the release pointer and the PR #169 predecessor branches, 31
-non-main branch refs remain and each has patch-unique history. The table's
-preservation decisions
-do not replace content review. The next pass should group branches by feature
-family, compare their unique patches with current `main`, and then record a
-specific port, archive, or retirement decision. All registered worktrees are
-clean; do not bulk-delete branches or prune checkouts solely based on age.
+- Aegis PR #292 merged as `d888d69` after all 25 applicable checks passed,
+  including the three-platform test matrix, CodeQL, coverage, the Aegis scan,
+  and link validation. It fixes the changed-file workflow's directory-mode
+  invocation, records per-file read/decode failures as incomplete receipts,
+  aligns the recorded cross-platform test counts, and replaces the flaky
+  PromptGuard reference with OWASP's maintained guidance.
+- The temporary PR worktree and local topic branch were removed. The exact
+  pre-squash head is retained under local annotated tag
+  `archive/aegis-pr292-changed-file-scan-20261214`.
+- The three PR #175 follow-up refs were archived and removed after confirming
+  their changed-file invocation and incomplete-receipt fixes are covered by
+  PR #292, and their identity-inventory deletion is already present in main.
+  Their exact heads are retained under the `archive/aegis-pr175-*` tags.
+- There are 28 active local non-main branches; `git cherry origin/main`
+  reports at least one patch-unique commit on each. Nine long-lived
+  worktrees, including `main`, are clean. Temporary PR worktrees are excluded.
+- The remaining branch-family review is still open. Group the 28 unique refs
+  by feature family, compare behavior and tests with current `main`, and
+  record a specific port, archive, or retirement decision. Do not prune a
+  checkout or branch solely because it is old or its remote ref is gone.
