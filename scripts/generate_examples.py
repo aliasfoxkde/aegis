@@ -84,6 +84,12 @@ OVERRIDES: dict[str, str] = {
     "k8s-seccomp-unconfined": "seccompProfile:\n  type: Unconfined",
 }
 
+# Path-target rules need an independently declared candidate path; synthesizing
+# arbitrary content cannot establish path liveness.
+PATH_OVERRIDES: dict[str, str] = {
+    "env-file-in-git": "config/.env.production",
+}
+
 
 def shannon_entropy(text: str) -> float:
     """Byte-faithful port of aegis_core::entropy::shannon_entropy for ASCII."""
@@ -553,6 +559,22 @@ def generate_example(pattern: dict) -> tuple[str | None, str]:
     return None, "failed"
 
 
+def generate_path_example(pattern: dict) -> str | None:
+    name = pattern["name"]
+    candidate = PATH_OVERRIDES.get(name)
+    if candidate is None:
+        return None
+    regex = re.compile(python_regex(pattern["match"]))
+    match = regex.search(candidate)
+    if match is None:
+        return None
+    if pattern.get("exclude"):
+        exclude = re.compile(python_regex(pattern["exclude"]))
+        if exclude.search(match.group(0)):
+            return None
+    return candidate
+
+
 def rust_escape(text: str) -> str:
     out = text.replace("\\", "\\\\").replace('"', '\\"')
     out = out.replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t")
@@ -574,7 +596,12 @@ def render_static(value: str) -> str:
     return f'concat!("{rust_escape(value[:mid])}", "{rust_escape(value[mid:])}")'
 
 
-def emit(patterns: list[dict], examples: dict[str, str], path: str) -> None:
+def emit(
+    patterns: list[dict],
+    examples: dict[str, str],
+    path_examples: dict[str, str],
+    path: str,
+) -> None:
     lines = [
         "//! Generated example inputs for every bundled pattern.",
         "//!",
@@ -610,7 +637,14 @@ def emit(patterns: list[dict], examples: dict[str, str], path: str) -> None:
         "    }",
         "}",
         "",
+        "/// Returns a candidate source path for a path-targeted rule.",
+        "#[must_use]",
+        "pub fn example_path_for(name: &str) -> Option<&'static str> {",
+        "    match name {",
     ]
+    for name in sorted(path_examples):
+        lines.append(f'        "{name}" => Some("{rust_escape(path_examples[name])}"),')
+    lines += ["        _ => None,", "    }", "}", ""]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(lines))
 
@@ -622,9 +656,18 @@ def main() -> int:
     with open(sys.argv[1], encoding="utf-8") as fh:
         patterns = json.load(fh)
     examples: dict[str, str] = {}
+    path_examples: dict[str, str] = {}
     failures: list[tuple[str, str]] = []
     for pattern in patterns:
         if not pattern["enabled"]:
+            continue
+        if pattern.get("match_target", "content") == "path":
+            path_example = generate_path_example(pattern)
+            if path_example is None:
+                failures.append((pattern["name"], "path-example-invalid"))
+            else:
+                path_examples[pattern["name"]] = path_example
+                examples[pattern["name"]] = "APP_NAME=demo-app"
             continue
         example, status = generate_example(pattern)
         if example is None:
@@ -632,7 +675,7 @@ def main() -> int:
         else:
             examples[pattern["name"]] = example
 
-    emit(patterns, examples, sys.argv[2])
+    emit(patterns, examples, path_examples, sys.argv[2])
 
     enabled = sum(1 for p in patterns if p["enabled"])
     print(f"enabled patterns: {enabled}")

@@ -21,6 +21,12 @@ pub struct Pattern {
     /// `match` is a reserved word in Rust.
     #[serde(rename = "match")]
     pub match_pattern: String,
+    /// Whether the regex applies to content or to the scanned source path.
+    #[serde(
+        default = "default_match_target",
+        skip_serializing_if = "is_content_target"
+    )]
+    pub match_target: String,
     /// Whether the rule ships active; disabled entries stay in the artifact
     /// for reference but are skipped by the scanner.
     pub enabled: bool,
@@ -58,6 +64,14 @@ pub struct Pattern {
     /// Restrict pattern to these file extensions; empty = all files
     #[serde(default, alias = "fileExtensions")]
     pub file_extensions: Vec<String>,
+}
+
+fn default_match_target() -> String {
+    "content".to_string()
+}
+
+fn is_content_target(target: &String) -> bool {
+    target == "content"
 }
 
 /// Bundle structure
@@ -110,6 +124,14 @@ pub fn read_patterns_from_dir(input_dir: &Path) -> Result<Vec<Pattern>> {
             .with_context(|| format!("Failed to parse {}", path.display()))?;
 
         for yaml_pat in yaml_patterns {
+            if !matches!(yaml_pat.match_target.as_str(), "content" | "path") {
+                anyhow::bail!(
+                    "Invalid match_target '{}' in pattern '{}' from {}: expected 'content' or 'path'",
+                    yaml_pat.match_target,
+                    yaml_pat.name,
+                    path.display()
+                );
+            }
             // Fail closed: a pattern whose regex will never compile must
             // abort the bundle build, not silently shrink coverage.
             if let Err(err) = regex::Regex::new(&yaml_pat.match_pattern) {
@@ -194,6 +216,7 @@ mod tests {
             name: "test-pattern".to_string(),
             category: "test".to_string(),
             match_pattern: r"secret_\w+".to_string(),
+            match_target: "content".to_string(),
             enabled: true,
             severity: "high".to_string(),
             confidence: "medium".to_string(),
@@ -218,6 +241,7 @@ mod tests {
                 name: "test-1".to_string(),
                 category: "test".to_string(),
                 match_pattern: r"pattern1".to_string(),
+                match_target: "content".to_string(),
                 enabled: true,
                 severity: "high".to_string(),
                 confidence: "high".to_string(),
@@ -234,6 +258,7 @@ mod tests {
                 name: "test-2".to_string(),
                 category: "test".to_string(),
                 match_pattern: r"pattern2".to_string(),
+                match_target: "content".to_string(),
                 enabled: true,
                 severity: "low".to_string(),
                 confidence: "low".to_string(),
@@ -262,6 +287,7 @@ mod tests {
             name: "test".to_string(),
             category: "test".to_string(),
             match_pattern: r"test".to_string(),
+            match_target: "content".to_string(),
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),
@@ -360,6 +386,7 @@ mod tests {
             name: "test".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: "content".to_string(),
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),
@@ -424,6 +451,7 @@ mod tests {
             name: "full-pattern".to_string(),
             category: "secrets".to_string(),
             match_pattern: "secret".to_string(),
+            match_target: "content".to_string(),
             enabled: true,
             severity: "critical".to_string(),
             confidence: "high".to_string(),
@@ -454,6 +482,7 @@ mod tests {
             name: "test".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: "content".to_string(),
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),

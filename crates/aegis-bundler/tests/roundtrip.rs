@@ -13,6 +13,7 @@ fn yaml_pattern() -> Pattern {
         name: "yaml-contributed-rule".to_string(),
         category: "secrets".to_string(),
         match_pattern: r#"(?i)myapi[_-]?key\s*[:=]\s*['"][A-Za-z0-9]{16,}"#.to_string(),
+        match_target: "content".to_string(),
         enabled: true,
         severity: "high".to_string(),
         confidence: "high".to_string(),
@@ -106,5 +107,34 @@ fn invalid_regex_fails_the_bundle_build() {
     assert!(
         err.to_string().contains("broken-rule"),
         "error must name the offending pattern: {err}"
+    );
+}
+
+#[test]
+fn path_target_survives_yaml_and_core_bundle_roundtrip() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("path-rule.yaml"),
+        r#"
+- name: private-config-path
+  category: devops
+  match: '(?:^|/)private\.toml$'
+  match_target: path
+  enabled: true
+  severity: high
+  confidence: high
+  description: Private config path detected
+"#,
+    )
+    .unwrap();
+
+    let patterns = read_patterns_from_dir(dir.path()).expect("path target is valid");
+    let bundle = create_bundle(patterns);
+    let json = serde_json::to_string(&bundle).expect("bundle must serialize");
+    let core_bundle: aegis_core::bundle::Bundle =
+        serde_json::from_str(&json).expect("core must deserialize path-targeted rule");
+    assert_eq!(
+        core_bundle.patterns[0].match_target,
+        aegis_core::MatchTarget::Path
     );
 }

@@ -22,6 +22,7 @@ pub struct Pattern {
     pub name: String,             // Unique kebab-case identifier
     pub category: String,         // Kebab-case category, dispatchable via by_category()
     pub match_pattern: String,    // RE2-syntax regex (serde key: "match")
+    pub match_target: MatchTarget, // Content (default) or source path
     pub exclude: Option<String>,  // Suppress finding when this regex hits the matched span
     pub file_extensions: Vec<String>, // Scope to extensions; empty = all files
     pub enabled: bool,
@@ -56,6 +57,10 @@ pub struct Pattern {
 - `exclude` is checked against the matched text only — it cannot see the
   rest of the line. Design matches so the span includes the context that
   should suppress it (e.g. `{0,200}` after a route path).
+- `match_target: path` evaluates the normalized slash-separated path, never
+  file content. It runs only when a scan mode establishes path provenance;
+  an in-memory source label is not enough. See
+  [path-scoped rule semantics](architecture/PATH_SCOPED_RULES.md).
 - `file_extensions` compares against the lowercase extension of the file
   name. Files without an extension (`.gitignore`, `Dockerfile`, `README`)
   have **no** extension and therefore never match a scoped pattern.

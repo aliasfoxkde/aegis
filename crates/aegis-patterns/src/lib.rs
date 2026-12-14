@@ -42,6 +42,9 @@ pub struct Pattern {
     /// Regex (Rust `regex` crate syntax) matched against candidate files.
     #[serde(rename = "match")]
     pub match_pattern: String,
+    /// Whether `match` is applied to content (default) or to the source path.
+    #[serde(default, skip_serializing_if = "aegis_core::MatchTarget::is_content")]
+    pub match_target: aegis_core::MatchTarget,
     /// Whether the rule ships active; disabled rules are loaded but never scan.
     pub enabled: bool,
     /// `critical`/`high`/`medium`/`low`, weighted 40/25/10/3 in risk scoring.
@@ -87,6 +90,7 @@ impl From<Pattern> for aegis_core::PatternDefinition {
             name: p.name,
             category: p.category,
             match_pattern: p.match_pattern,
+            match_target: p.match_target,
             enabled: p.enabled,
             severity: aegis_core::Severity::parse(&p.severity)
                 .unwrap_or(aegis_core::Severity::Medium),
@@ -287,6 +291,7 @@ mod tests {
             name: "test-pattern".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "medium".to_string(),
@@ -312,6 +317,7 @@ mod tests {
             name: "no-entropy".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "low".to_string(),
             confidence: "low".to_string(),

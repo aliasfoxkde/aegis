@@ -432,7 +432,7 @@ fn scan_staged(scanner: &Scanner, opts: &ScanOptions) -> Result<(Vec<Finding>, S
         // Staged blobs bypass `scan_file`, so ignore rules are applied
         // here explicitly; otherwise a staged `.aegis/baseline.json`
         // would re-flag every secret the artifact documents.
-        if scanner.should_ignore(Path::new(&file)) {
+        if scanner.should_ignore_staged(Path::new(&file)) {
             stats.files_skipped += 1;
             stats.inspection_ledger.record(
                 file.clone(),
@@ -457,8 +457,12 @@ fn scan_staged(scanner: &Scanner, opts: &ScanOptions) -> Result<(Vec<Finding>, S
         }
         let content = std::str::from_utf8(&blob)
             .map_err(|e| anyhow::anyhow!("staged file {file} is not valid UTF-8: {e}"))?;
-        let (file_findings, file_stats) =
-            scanner.scan_string_with_stats_from(content, &file, Some(&opts.path));
+        let (file_findings, file_stats) = scanner.scan_string_with_stats_from_and_evidence(
+            content,
+            &file,
+            Some(&opts.path),
+            Some(aegis_core::PathEvidence::GitIndex),
+        );
         stats.files_scanned += 1;
         stats.bytes_scanned += blob.len() as u64;
         stats.suppressed_count += file_stats.suppressed_count;
@@ -2103,6 +2107,61 @@ mod tests {
             findings.len(),
             1,
             "scan must reflect the index, not the working tree or untracked files"
+        );
+    }
+
+    #[test]
+    fn test_staged_scan_reports_env_path_even_with_benign_content() {
+        let fixture = tempfile::tempdir().unwrap();
+        git_repo_with_staged(fixture.path(), &[(".env.production", "APP_NAME=demo\n")]);
+
+        let opts = staged_scan_opts(fixture.path().into());
+        let scanner = build_scanner_from_opts(&opts).unwrap();
+        let (findings, stats) = perform_scan(&scanner, &opts).unwrap();
+        let path_findings: Vec<_> = findings
+            .iter()
+            .filter(|finding| finding.pattern == "env-file-in-git")
+            .collect();
+        assert_eq!(
+            path_findings.len(),
+            1,
+            "staged path is evidence: {findings:?}"
+        );
+        assert_eq!(path_findings[0].location.file, ".env.production");
+        assert!(path_findings[0].description.contains("Git index"));
+        assert_eq!(stats.files_scanned, 1);
+    }
+
+    #[test]
+    fn test_staged_scan_includes_force_added_gitignored_env_path() {
+        let fixture = tempfile::tempdir().unwrap();
+        std::process::Command::new("git")
+            .args(["init", "-q"])
+            .arg(fixture.path())
+            .output()
+            .expect("git init must succeed");
+        std::fs::write(fixture.path().join(".gitignore"), ".env*\n").unwrap();
+        std::fs::write(fixture.path().join(".env.production"), "APP_NAME=demo\n").unwrap();
+        let add = std::process::Command::new("git")
+            .arg("-C")
+            .arg(fixture.path())
+            .args(["add", "-f", ".env.production"])
+            .output()
+            .expect("git add -f must run");
+        assert!(
+            add.status.success(),
+            "git add -f failed: {}",
+            String::from_utf8_lossy(&add.stderr)
+        );
+
+        let opts = staged_scan_opts(fixture.path().into());
+        let scanner = build_scanner_from_opts(&opts).unwrap();
+        let (findings, _) = perform_scan(&scanner, &opts).unwrap();
+        assert!(
+            findings.iter().any(|finding| {
+                finding.pattern == "env-file-in-git" && finding.location.file == ".env.production"
+            }),
+            "force-added ignored index entry must be scanned: {findings:?}"
         );
     }
 

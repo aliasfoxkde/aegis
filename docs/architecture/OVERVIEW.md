@@ -269,7 +269,7 @@ JSON-RPC 2.0 over stdio with methods:
 A scan root's `.aegis.yml` (or `.aegis.yaml`) defines user patterns
 (`patterns:` list with `name`, `severity`, `match`, `description`, and
 optional `category`, `exclude`, `confidence`, `remediation`,
-`reference`, `min_entropy`, `file_extensions`). They are validated
+`reference`, `min_entropy`, `file_extensions`, `match_target`). They are validated
 eagerly at scan start — an invalid file aborts the scan — and merged
 into the registry alongside the bundled rules. Findings from custom
 patterns flow through the same suppression, baseline, and output

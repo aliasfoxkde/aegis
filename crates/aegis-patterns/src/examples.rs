@@ -217,7 +217,7 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "empty-label" => Some(concat!("<label-MXrv6d_ZiKP4fgxW=RumwA/7qok", "hzeQDCtF3GU9+acsnBSHTpj2> </label>")),
         "empty-link-text" => Some(concat!("<a+ZFv_Cc9.", "ajrsyK> </a>")),
         "env-credential-assignment" => Some(concat!("WZGL65K98MEHFSECRETDGXG54WBXU", "FYNW9R : \"CUi+SWCfZ+skb5Q9fN\"")),
-        "env-file-in-git" => Some(concat!(".env.cH5", "dv_bix8h")),
+        "env-file-in-git" => Some("APP_NAME=demo-app"),
         "error-boundaries" => Some(concat!("componen", "tDidCatch")),
         "etcd-service" => Some("etcdA_client"),
         "ethereum-address" => Some(concat!("0x85Bfb438AC5FaDfbEf9", "6B5dBCc6E9e2BBfdcDdEF")),
@@ -697,6 +697,15 @@ pub fn example_for(name: &str) -> Option<&'static str> {
         "xxe" => Some(concat!("DocumentBuild", "erFjQdisabled")),
         "yarn-lockfile" => Some("yarn.lock"),
         "zip-code" => Some("76282-5895"),
+        _ => None,
+    }
+}
+
+/// Returns a candidate source path for a path-targeted rule.
+#[must_use]
+pub fn example_path_for(name: &str) -> Option<&'static str> {
+    match name {
+        "env-file-in-git" => Some("config/.env.production"),
         _ => None,
     }
 }

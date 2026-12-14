@@ -11,6 +11,7 @@ fn full_pattern() -> Pattern {
         name: "full-pattern".to_string(),
         category: "security".to_string(),
         match_pattern: r"\bKEY-[A-Z0-9]{16}\b".to_string(),
+        match_target: aegis_core::MatchTarget::Content,
         severity: "critical".to_string(),
         confidence: "high".to_string(),
         description: "API key pattern".to_string(),
@@ -37,6 +38,7 @@ fn conversion_preserves_every_field() {
     assert_eq!(converted.name, pattern.name);
     assert_eq!(converted.category, pattern.category);
     assert_eq!(converted.match_pattern, pattern.match_pattern);
+    assert_eq!(converted.match_target, pattern.match_target);
     assert_eq!(converted.severity, Severity::Critical);
     assert_eq!(converted.confidence, Confidence::High);
     assert_eq!(converted.min_entropy, pattern.min_entropy);

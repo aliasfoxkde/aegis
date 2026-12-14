@@ -230,6 +230,7 @@ patterns:
     category: secrets          # optional, default: custom
     severity: high             # required: critical | high | medium | low
     match: 'INTT_[A-Za-z0-9]{24,}'
+    match_target: content      # optional: content (default) or path
     exclude: 'INTT_EXAMPLE'    # optional: suppress matching spans
     description: Internal service token committed to source
     remediation: Load the token from an environment variable
@@ -244,6 +245,7 @@ patterns:
 | `name` | yes | Unique; the rule id shown in findings, suppressions, and baselines |
 | `severity` | yes | `critical`, `high`, `medium`, or `low` (`info` is a bundled-rule severity only; custom patterns must be actionable) |
 | `match` | yes | Regex (Rust `regex` crate syntax) |
+| `match_target` | no | `content` (default) or `path`; path rules require established filesystem, Git-index, or diff evidence |
 | `description` | yes | Shown with every finding |
 | `category` | no | Defaults to `custom`; unknown categories use a neutral risk weight |
 | `exclude` | no | Suppress a candidate span when this regex also matches |
@@ -256,6 +258,11 @@ patterns:
 Names must be unique across the file and must not collide with bundled
 pattern names. Suppressions (`aegis:ignore:<name>`) and baselines work
 for custom patterns exactly as for bundled ones.
+
+For path rules, write the regex against a normalized slash-separated source
+path. A source label passed to an in-memory string scan is not evidence that
+the path exists. See [path-scoped rule semantics](../architecture/PATH_SCOPED_RULES.md)
+for the evidence supplied by each scan mode.
 
 ## Exit Codes
 

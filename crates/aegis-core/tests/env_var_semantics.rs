@@ -22,6 +22,7 @@ fn convert(p: &Pattern) -> PatternDefinition {
         name: p.name.clone(),
         category: p.category.clone(),
         match_pattern: p.match_pattern.clone(),
+        match_target: p.match_target,
         enabled: p.enabled,
         severity: aegis_core::Severity::parse(&p.severity).unwrap_or(aegis_core::Severity::Medium),
         confidence: aegis_core::Confidence::parse(&p.confidence)

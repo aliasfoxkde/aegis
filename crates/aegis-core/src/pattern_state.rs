@@ -397,6 +397,7 @@ mod tests {
             name: name.to_string(),
             category: "secrets".to_string(),
             match_pattern: format!("{name}-value"),
+            match_target: crate::pattern::MatchTarget::Content,
             description: format!("the {name} rule"),
             ..crate::pattern::PatternDefinition::default()
         };
