@@ -1,16 +1,18 @@
 # Aegis branch reconciliation — 2026-12-13 (refreshed 2026-12-14)
 
 This snapshot compares every local branch except `main` with
-`origin/main` at `8cb4d74755236c419463be3fe277b541733b61a8`. `git cherry`
+`origin/main` at `0e4ceb4716ade535de49420cde762049c0b92463`. `git cherry`
 identifies patch-equivalent commits (`=`) and patch-unique commits (`+`); it
 does not prove that a unique change is still wanted or safe to replay. No
 branch with unique commits is deleted on ancestry or age alone.
 
 ## Summary
 
-- 35 non-main local branch refs were inspected: 34 have at least one
-  patch-unique commit; `release/v0.2.3` has one patch-equivalent commit and
-  no unique commit.
+- 35 non-main local branch refs were inspected before cleanup: 34 had at
+  least one patch-unique commit; `release/v0.2.3` had one patch-equivalent
+  commit and no unique commit. That release branch was removed after its
+  commit was preserved under the annotated local tag
+  `archive/aegis-release-v0.2.3-20260831`.
 - Merged PRs do not make their branch heads disposable when later unique
   commits remain. This applies to PRs #130, #166, #168, #174, #180, and #42.
 - Branches for closed, unmerged PRs #41, #120, #169, #198, and #209 retain
@@ -26,9 +28,10 @@ branch with unique commits is deleted on ancestry or age alone.
   Goose source/report, and old JSON are checksummed in the local archive at
   `~/.local/share/aegis-audit-archive/2026-12-14/`. Regenerable corpus and
   build outputs were removed.
-- The only branch with no unique patch is `release/v0.2.3`. It is retained as
-  a local historical pointer because there is no corresponding `v0.2.3` tag
-  in this checkout. Removing it would discard the named release reference.
+- The former `release/v0.2.3` branch's release-preparation commit
+  `cbcba0f46ccc152e2a2bd232ccdf5907ae03cb86` is preserved by the local
+  annotated archive tag above. This is not a `v0.2.3` release tag, and no
+  matching version tag exists in this checkout.
 
 ## Per-branch evidence
 
@@ -70,13 +73,13 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 | `platform-handoff/aegis-w1-01` | 1 | 0 | — | Preserve; unique work not mapped to a PR. |
 | `platform-handoff/aegis-w2-02` | 1 | 0 | #41 closed | Preserve; unique content remains despite closed PR. |
 | `platform-handoff/aegis-w2-03` | 22 | 0 | #42 merged | Preserve; branch head has unique commits after merged PR history. |
-| `release/v0.2.3` | 0 | 1 | — | Retain as a historical pointer; no matching tag exists locally. |
 | `wip/test-count-gate` | 2 | 1 | — | Preserve; two unique commits remain alongside equivalent history. |
 
 ## Next cleanup pass
 
-The table proves preservation is the safe current disposition; it does not
-replace content review. The next pass should group branches by feature family,
-compare their unique patches with current `main`, and then record a specific
-port, archive, or retirement decision. All registered worktrees are clean;
-do not bulk-delete branches or prune checkouts solely based on age.
+After removing the patch-equivalent release branch, 34 non-main branch refs
+remain and each has patch-unique history. The table's preservation decisions
+do not replace content review. The next pass should group branches by feature
+family, compare their unique patches with current `main`, and then record a
+specific port, archive, or retirement decision. All registered worktrees are
+clean; do not bulk-delete branches or prune checkouts solely based on age.
