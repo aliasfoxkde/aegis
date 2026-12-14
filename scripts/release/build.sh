@@ -81,6 +81,24 @@ mkdir -p "$out"
 
 rustc_version="$(rustc --version)"
 zig_version="$(zig version 2>/dev/null || printf 'n/a')"
+expected_apt_snapshot="$(sed -n 's/^ENV AEGIS_BUILDER_APT_SNAPSHOT=//p' "$repo/scripts/release/Dockerfile")"
+builder_apt_snapshot="${AEGIS_BUILDER_APT_SNAPSHOT:-}"
+builder_packages_manifest="/usr/share/aegis-builder/system-packages.txt"
+[[ -n "$expected_apt_snapshot" && "$builder_apt_snapshot" == "$expected_apt_snapshot" ]] || {
+    printf 'builder image apt snapshot does not match the checked-out Dockerfile (expected %s, got %s); rebuild aegis-builder first\n' \
+        "$expected_apt_snapshot" "${builder_apt_snapshot:-unset}" >&2
+    exit 1
+}
+[[ -r "$builder_packages_manifest" ]] || {
+    printf 'builder package manifest is missing; rebuild aegis-builder first\n' >&2
+    exit 1
+}
+builder_packages_sha256="$(sha256sum "$builder_packages_manifest" | awk '{print $1}')"
+[[ "$builder_packages_sha256" =~ ^[0-9a-f]{64}$ ]] || {
+    printf 'builder package manifest SHA-256 is invalid\n' >&2
+    exit 1
+}
+builder_dockerfile_sha256="$(sha256sum "$repo/scripts/release/Dockerfile" | awk '{print $1}')"
 
 build_platform() {
     local target="$1"
@@ -173,6 +191,9 @@ bytes_of()  { stat -c '%s' "$out/$1"; }
     printf '    "platform": "%s",\n' "$host"
     printf '    "rustc": "%s",\n' "$rustc_version"
     printf '    "zig": "%s",\n' "$zig_version"
+    printf '    "apt_snapshot": "%s",\n' "$builder_apt_snapshot"
+    printf '    "system_packages_manifest_sha256": "%s",\n' "$builder_packages_sha256"
+    printf '    "dockerfile_sha256": "%s",\n' "$builder_dockerfile_sha256"
     printf '    "note": "all targets cross-compiled on %s; darwin binaries are zig-linked (cargo-zigbuild), not built on Apple hardware, and carry a per-link LC_UUID that is not reproducible"\n' "$host"
     printf '  },\n'
     printf '  "source": {\n'

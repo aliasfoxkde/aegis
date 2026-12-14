@@ -18,8 +18,32 @@
 # after the MSRV job proves the workspace builds on the new minor.
 FROM rust:1.88-bookworm@sha256:af306cfa71d987911a781c37b59d7d67d934f49684058f96cf72079c3626bfe0
 
-RUN apt-get update \
+# Keep both Debian package repositories at one immutable archive timestamp.
+# snapshot.debian.org requires expiry checks to be disabled for old Release
+# metadata; package signatures and the Debian archive keyring remain enabled.
+ENV AEGIS_BUILDER_APT_SNAPSHOT=20261210T000000Z
+RUN rm -f /etc/apt/sources.list \
+    && find /etc/apt/sources.list.d -maxdepth 1 -type f -delete \
+    && printf '%s\n' \
+        'Types: deb' \
+        "URIs: https://snapshot.debian.org/archive/debian/${AEGIS_BUILDER_APT_SNAPSHOT}/" \
+        'Suites: bookworm' \
+        'Components: main' \
+        'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+        'Check-Valid-Until: no' \
+        '' \
+        'Types: deb' \
+        "URIs: https://snapshot.debian.org/archive/debian-security/${AEGIS_BUILDER_APT_SNAPSHOT}/" \
+        'Suites: bookworm-security' \
+        'Components: main' \
+        'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+        'Check-Valid-Until: no' \
+        > /etc/apt/sources.list.d/aegis-builder.sources \
+    && apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl xz-utils git \
+    && mkdir -p /usr/share/aegis-builder \
+    && dpkg-query -W -f='${binary:Package}=${Version}\n' | LC_ALL=C sort \
+        > /usr/share/aegis-builder/system-packages.txt \
     && rm -rf /var/lib/apt/lists/*
 
 # The `rust:1` image ships rustup without the lint/format components the

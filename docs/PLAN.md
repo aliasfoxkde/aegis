@@ -612,15 +612,17 @@ by `git push gitforge origin/main:main`, gated by credentials rather
 than policy. Resuming this item means filing the feature upstream
 (status aggregation + ref-update policy hooks) in the GitForge repo. ☐
 
-**F. Release provenance gaps — MEDIUM, open.**
+**F. Release provenance gaps — MEDIUM, partially delivered 2026-12-14.**
 - The Rust 1.88 toolchain remains aligned with MSRV (Phase 17H). The release
   builder Rust index, container builder Rust index, and Debian runtime index
   are now pinned by digest. The release builder also pins `cargo-zigbuild`
   0.24.1 and verifies the Zig 0.16.0 archive against Zig's published SHA-256.
-  This fixes those mutable inputs, but `apt-get update/install` still resolves
-  packages from live Debian repositories. Rebuilding the builder image later
-  can therefore change its system packages; snapshotting apt inputs and
-  recording the built image digest in release provenance remain open.
+  `scripts/release/Dockerfile` now pins both Bookworm and Bookworm Security to
+  the 2026-12-10 Debian snapshot, retains signed repository verification, and
+  records the installed package manifest. Release attestations record the
+  snapshot date and manifest/Dockerfile hashes. The actual runtime image
+  digest remains open because the GitForge runner does not expose it to
+  pipeline jobs; do not substitute the Dockerfile hash for an image digest.
 - `checksums.txt` on the GitHub mirror is verified by
   `sha256sum -c` but itself unsigned; the GitForge path carries the
   minisign-signed attestation. Sign the mirror's checksums with the same

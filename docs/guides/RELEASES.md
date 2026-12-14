@@ -114,11 +114,22 @@ binary, while a build that remaps only the workspace path does not. The
 were never affected and stay byte-identical.
 
 The Dockerfiles pin their Rust and Debian base image indexes. The release
-builder pins `cargo-zigbuild` and verifies the Zig archive hash. Debian apt
-package resolution is still live rather than snapshot-pinned, so rebuilding
-the builder image at a later date can change installed system packages. The
-byte-reproducibility result above is evidence for the same built image and
-build inputs, not a guarantee that a future image rebuild is identical.
+builder now resolves `ca-certificates`, `curl`, `xz-utils`, `git`, and their
+dependencies from the fixed
+[Debian snapshot](https://snapshot.debian.org/archive/debian/20261210T000000Z/)
+for both Bookworm and Bookworm Security. Expiry checking is disabled only for
+the archived Release metadata; APT still verifies repository signatures with
+the Debian archive keyring, following
+[Debian's snapshot guidance](https://wiki.debian.org/RollbackUpdate). The
+builder image records its installed package manifest at
+`/usr/share/aegis-builder/system-packages.txt`. Release attestations include
+the snapshot timestamp and SHA-256 of that manifest and the builder
+Dockerfile. The GitForge runner does not currently expose the actual runtime
+container image digest to pipeline jobs, so that digest remains an explicit
+provenance gap; the Dockerfile hash is not a substitute for it.
+
+The byte-reproducibility result above is evidence for the same built image
+and build inputs, not a guarantee that a future image rebuild is identical.
 
 The one intentionally volatile asset is `attestation.json`: its
 `built_at` records the real build time, and it embeds the asset digests.
