@@ -53,7 +53,7 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 | `codex/aegis-atheon-parity-handoff-20261011` | 3 | 0 | #168 merged | Archived; the current main handoff is the reviewed superset (canonical source/tag range and later corrections included); exact head retained under `archive/aegis-atheon-parity-handoff-20261011-20261214`. |
 | `codex/aegis-diff-attribution-20261005` | 1 | 0 | — | Removed; its commit is an ancestor of PR #169 and was superseded by merged PR #179; preserved by the archive tag. |
 | `codex/aegis-diff-scan-accounting-20261016` | 13 | 0 | — | Archived after verifying scanner receipts and SARIF classifier/tests in current main (#167/#175/#179/#180); exact head retained under `archive/aegis-diff-scan-accounting-20261016-20261214`. |
-| `codex/aegis-doc-env-context-20261016` | 2 | 0 | — | Preserve; unique work not mapped to a PR. |
+| `codex/aegis-doc-env-context-20261016` | 2 | 0 | — | Archived after PR #298 implemented the path-evidence behavior against current scanner APIs, including mode-specific evidence and fixtures; exact old head retained under `archive/aegis-env-context-pr298-superseded-20261214`. |
 | `codex/aegis-fail-closed-20261005` | 7 | 0 | — | Removed; its head is an ancestor of PR #169 and was superseded by merged PR #179; preserved by the archive tag. |
 | `codex/aegis-fail-closed-fixes-20261016` | 15 | 0 | — | Archived after verifying incomplete receipts, malformed diff handling, and classifier coverage in current main; exact head retained under `archive/aegis-fail-closed-fixes-20261016-20261214`. |
 | `codex/aegis-fail-closed-main-20261016` | 7 | 0 | #180 merged | Archived after verifying staged blob identity and injected receipt settings in current source/tests; its branch-only validation receipt is recoverable under `archive/aegis-fail-closed-main-20261016-20261214`. |
@@ -79,7 +79,7 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 | `feat/daemon-config-effective` | 4 | 0 | #198 closed | Archived after verifying applied config, initialization race handling, and regression tests in #199; exact head retained under `archive/aegis-daemon-config-effective-20261016-20261214`. |
 | `feat/mcp-discovery` | 1 | 1 | #130 merged | Archived after verifying MCP discovery and bounded-frame behavior in current wire-conformance suites; exact head retained under `archive/aegis-mcp-discovery-20260923-20261214`. |
 | `fix/state-dir-self-scan` | 1 | 1 | — | Archived after `.aegis` state-directory exclusions and their regression tests were confirmed in main; exact head retained under `archive/aegis-state-dir-self-scan-20260925`. |
-| `platform-handoff/aegis-w1-01` | 1 | 0 | — | Preserve; unique work not mapped to a PR. |
+| `platform-handoff/aegis-w1-01` | 1 | 0 | — | Retired after rule-level review: its six regex candidates could not establish the claimed missing authorization, reasoning disclosure, token-budget defect, or safe process teardown. Exact head retained under `archive/aegis-ai-runtime-rules-retired-20261214`; the local and GitForge topic refs were removed. |
 | `platform-handoff/aegis-w2-02` | 1 | 0 | #41 closed | Archived after confirming the adapter behavior and integration suite are present in the substantially expanded current implementation; exact head retained under `archive/aegis-control-center-w2-02-20261214`. |
 | `platform-handoff/aegis-w2-03` | 22 | 0 | #42 merged | Archived as historical W2-03 release/integration documentation after verifying the merged pre-pipeline implementation and current integration guidance; exact head retained under `archive/aegis-control-center-w2-03-20261214`. |
 | `release/v0.2.3` | 0 | 1 | — | Removed after preserving commit `cbcba0f` under `archive/aegis-release-v0.2.3-20260831`; no version release tag was created. |
@@ -209,3 +209,36 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
   Center W2 branches were checked against current documentation, merged PRs,
   and source/tests. Their exact heads are preserved under the archive tags
   listed in the table; two historical local branches remain for review.
+
+### Closeout refresh — after PR #298 review (2026-12-14)
+
+- PR #298 merged as `a1aa652` with 23 of 23 required checks green. It
+  implements the path-evidence behavior and regression coverage proposed by
+  `codex/aegis-doc-env-context-20261016`; that branch is superseded, not
+  replayed. Its exact head is retained under the local annotated archive tag
+  `archive/aegis-env-context-pr298-superseded-20261214`.
+- The `platform-handoff/aegis-w1-01` candidates were reviewed individually.
+  `anonymous-router-bind` spans up to 2,000 source characters but cannot
+  prove an authorization check is absent; the curl probe likewise cannot
+  establish how the server authenticates. `reasoning_content` may be a
+  legitimate typed field, and current vLLM documentation exposes reasoning
+  content as a supported response surface. A fixed `max_tokens < 30` limit
+  has no general defect meaning. `process_group(0)` intentionally places a
+  child in a new process group, while `pkill -f` is a broad command-line
+  match but its usage alone does not prove harmful behavior. These are
+  review leads, not sound general-purpose findings; no rule was promoted.
+- The proposal's source audit reference was not present in the repository,
+  and its tests used direct regex checks rather than the shipped registry,
+  generated liveness examples, and per-rule corpus gates. Its exact commit is
+  retained under `archive/aegis-ai-runtime-rules-retired-20261214`; the local
+  branch and GitForge topic ref were removed after recording this
+  disposition. Research references: [procps `pkill(1)`](https://man7.org/linux/man-pages/man1/pkill.1.html),
+  [Tokio `Command::process_group`](https://docs.rs/tokio/latest/tokio/process/struct.Command.html),
+  and [vLLM reasoning outputs](https://docs.vllm.ai/en/v0.31.0/features/reasoning_outputs/).
+- The root checkout is clean `main` at `a1aa652`; no Aegis PR is open. The
+  only registered worktrees are root `main`, this audit PR, and the unrelated
+  clean `perf/single-pass-attribution` checkout, which remains untouched.
+- The historical branch review is not fully closed: remaining unique refs
+  still require their feature-family dispositions. Harness PR #32 also
+  remains an external blocker because its required same-commit GitForge
+  receipt is unavailable; no merge is claimed.
