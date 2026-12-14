@@ -34,8 +34,7 @@ fn write_temp_file(name: &str, body: &str) -> PathBuf {
         name,
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .map_or(0, |d| d.as_nanos())
     ));
     std::fs::write(&path, body).expect("write temp fixture");
     path
@@ -77,7 +76,7 @@ fn adapter_scan_clean_content_returns_pass_exit_zero() {
     assert_eq!(json["finding_count"], 0);
     assert_eq!(json["lifecycle_state"], "completed");
     assert_eq!(json["transition_count"], 4);
-    assert!(json["evidence_ref"].as_str().unwrap().len() == 64);
+    assert_eq!(json["evidence_ref"].as_str().unwrap().len(), 64);
     assert!(json.get("error").is_none() || json["error"].is_null());
 }
 
@@ -96,7 +95,7 @@ fn adapter_scan_missing_content_is_a_usage_error() {
         .expect("spawn aegis");
 
     assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
     assert!(String::from_utf8_lossy(&output.stderr).contains("--content"));
 }
 
@@ -166,7 +165,7 @@ fn adapter_scan_both_content_and_content_file_rejected() {
     std::fs::remove_file(&fixture).ok();
 
     assert_eq!(output.status.code(), Some(2));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, [] as [u8; 0]);
     assert!(String::from_utf8_lossy(&output.stderr).contains("cannot be used with"));
 }
 
@@ -234,8 +233,7 @@ fn adapter_scan_persists_redacted_evidence_to_output_path() {
         "aegis_adapter_cli_int_evidence_{}.json",
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_nanos())
-            .unwrap_or(0)
+            .map_or(0, |d| d.as_nanos())
     ));
 
     let output = aegis_cmd()
