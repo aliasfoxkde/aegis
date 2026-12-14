@@ -995,7 +995,9 @@ mod tests {
             panic!("custom TOML manifest should be inspected")
         };
         assert!(detail.contains("1 package entries"));
-        assert!(report.projects[1].root.ends_with("packages/DynamicLake"));
+        assert!(report.projects[1]
+            .root
+            .ends_with(Path::new("packages").join("DynamicLake")));
         assert_eq!(report.projects[1].lean_source_files, 1);
         let EvidenceStatus::Unknown { detail } = &report.projects[1].manifest else {
             panic!("unexecuted Lean lakefile must not claim a manifest is absent")
@@ -1003,7 +1005,7 @@ mod tests {
         assert!(detail.contains("custom manifest path may be configured"));
         assert!(report.projects[2]
             .root
-            .ends_with("verification/KernelChecks"));
+            .ends_with(Path::new("verification").join("KernelChecks")));
         assert_eq!(report.projects[2].lean_source_files, 1);
         assert!(matches!(
             report.projects[2].manifest,
