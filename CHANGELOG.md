@@ -12,8 +12,9 @@ every release are attached to the matching GitHub release.
 - The changed-file security workflow now invokes the CLI in explicit
   `--file` mode. A bare file path selected directory-scan mode and returned
   exit code 1 before writing a receipt; because the workflow accepts 1 as
-  the findings result, an unsupported changed file could pass without
-  being inspected.
+  the findings result, unsupported files could pass without being inspected.
+  Per-file read and decoding errors now produce incomplete receipts with
+  exit code 3 as well, rather than generic exit 1 errors.
 
 ### Added
 

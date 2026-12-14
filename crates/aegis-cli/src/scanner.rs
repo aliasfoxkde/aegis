@@ -3,7 +3,7 @@
 use crate::output::Output;
 use crate::OutputFormat;
 use aegis_core::{
-    Finding, InspectionStatus, PathClassRule, PatternDefinition, RiskScore,
+    Finding, InspectionStatus, PathClassRule, PatternDefinition, RiskScore, ScanError,
     ScanOptions as CoreOptions, ScanReceipt, ScanStats, Scanner,
 };
 use anyhow::Result;
@@ -167,6 +167,28 @@ fn stats_with_findings(mut stats: ScanStats, findings: &[Finding]) -> ScanStats 
     stats
 }
 
+/// Turn a per-file scan error into an incomplete scan result.
+///
+/// In `--file` mode the named file is the whole required inspection, so an
+/// error before content analysis is incomplete rather than a findings-coded
+/// scan error. Recording it as a required failed unit lets the receipt drive
+/// the distinct `EXIT_INCOMPLETE` code instead of exit 1, which some CI gates
+/// accept as a valid finding result.
+fn incomplete_file_result(path: &Path, error: &ScanError) -> (Vec<Finding>, ScanStats) {
+    tracing::warn!("{} could not be inspected: {error}", path.display());
+    let mut stats = ScanStats {
+        files_failed: 1,
+        ..ScanStats::default()
+    };
+    stats.inspection_ledger.record(
+        path.to_string_lossy(),
+        InspectionStatus::Failed,
+        true,
+        Some(error.to_string()),
+    );
+    (Vec::new(), stats)
+}
+
 /// The scan modes one invocation selected.
 ///
 /// Each mode names a different source of content: a diff file, the
@@ -226,9 +248,10 @@ pub fn validate_scan_request(opts: &ScanOptions) -> Result<()> {
 /// # Errors
 ///
 /// Returns an error when the request names more than one scan mode, when
-/// the diff file cannot be read, when the target file or directory cannot
-/// be scanned, or when `--staged` runs outside a git repository or
-/// contains an oversized/unreadable staged blob.
+/// the diff file cannot be read, when the target directory cannot be
+/// scanned, or when `--staged` runs outside a git repository or contains an
+/// oversized/unreadable staged blob. A `--file` target that cannot be
+/// inspected becomes a required failed receipt unit instead.
 pub fn perform_scan(scanner: &Scanner, opts: &ScanOptions) -> Result<(Vec<Finding>, ScanStats)> {
     validate_scan_request(opts)?;
     let (findings, stats): (Vec<Finding>, ScanStats) = if let Some(diff_path) = &opts.diff {
@@ -257,10 +280,13 @@ pub fn perform_scan(scanner: &Scanner, opts: &ScanOptions) -> Result<(Vec<Findin
         ));
     } else if opts.scan_file {
         // `validate_scan_request` has already refused a directory here, so
-        // this is always the single file the flag names.
+        // this is always the single file the flag names. Errors must be
+        // represented as incomplete inspection evidence; returning a generic
+        // CLI error would use exit 1, which a findings-tolerant CI gate may
+        // accept without having inspected the file.
         scanner
             .scan_file(&opts.path)
-            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .unwrap_or_else(|error| incomplete_file_result(&opts.path, &error))
     } else if opts.staged {
         scan_staged(scanner, opts)?
     } else {
@@ -674,10 +700,11 @@ pub const EXIT_FINDINGS: i32 = 1;
 /// required inspection completed — [`ScanReceipt::allows_safe`] is false
 /// because a required unit failed, was skipped (for example by the file
 /// size limit), had no analyzer (a binary file), or nothing was inspected
-/// at all. Deliberately distinct from [`EXIT_FINDINGS`] so "findings were
-/// reported" and "the scan could not inspect what it was asked to inspect"
-/// stay separable; consumers that only branch on non-zero still fail
-/// closed either way.
+/// at all. An uninspectable `--file` target is recorded as a required failed
+/// unit, so its receipt also selects this code. Deliberately distinct from
+/// [`EXIT_FINDINGS`] so "findings were reported" and "the scan could not
+/// inspect what it was asked to inspect" stay separable; consumers that only
+/// branch on non-zero still fail closed either way.
 pub const EXIT_INCOMPLETE: i32 = 3;
 
 /// Whether a finding severity is `info`: the one severity that never fails

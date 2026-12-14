@@ -588,6 +588,49 @@ fn test_scan_per_file_binary_exits_3_not_0() {
     );
 }
 
+/// An undecodable per-file input must also fail closed. The invalid UTF-8
+/// passes the binary sniff, so this exercises a scan error that previously
+/// escaped as exit 1 — a code the changed-file workflow accepts as findings.
+#[test]
+fn test_scan_per_file_invalid_utf8_exits_3_not_1() {
+    let cfg = isolated_config();
+    let dir = tempfile::TempDir::new().unwrap();
+    let undecodable = dir.path().join("blob.txt");
+    std::fs::write(&undecodable, [b'f', b'n', b' ', 0xC3, 0x28, b'\n']).unwrap();
+
+    let receipt_path = dir.path().join("receipt.json");
+    let output = cfg
+        .command()
+        .env("AEGIS_RECEIPT_FILE", receipt_path.as_os_str())
+        .args(["scan", "--file"])
+        .arg(&undecodable)
+        .output()
+        .unwrap();
+    assert_eq!(
+        output.status.code(),
+        Some(3),
+        "an undecodable per-file target must exit 3, not 1; stdout: {}; stderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+
+    let receipt: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(receipt_path).unwrap()).unwrap();
+    let units = receipt["inspection_ledger"]["units"]
+        .as_array()
+        .expect("the incomplete receipt must include its inspection ledger");
+    assert!(
+        units.iter().any(|unit| {
+            unit["unit_id"]
+                .as_str()
+                .is_some_and(|id| id.ends_with("blob.txt"))
+                && unit["status"] == "failed"
+                && unit["required"] == true
+        }),
+        "the undecodable input must be a required failed unit: {units:?}"
+    );
+}
+
 /// Fail-closed exit matrix (safe exclusion, process level): a directory
 /// scan loads `.aegisignore` from the scan root, so a binary matched by a
 /// rule is recorded as a non-required exclusion instead of a required

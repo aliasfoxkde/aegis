@@ -166,8 +166,8 @@ jobs:
                 # which errors before receipt creation on a lone file and
                 # exits 1. This gate accepts 1 as findings, so that form
                 # could pass without inspecting the file. Per-file mode
-                # records unsupported/unreadable/oversized inputs as an
-                # incomplete receipt (exit 3), which blocks CI here.
+                # records unsupported, unreadable, undecodable, or oversized
+                # inputs as an incomplete receipt (exit 3), which blocks CI.
                 # Exit 0 (clean) and 1 (findings) remain valid results.
                 if [ "$code" -gt 1 ]; then overall=1; fi
               fi
