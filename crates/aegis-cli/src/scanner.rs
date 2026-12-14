@@ -175,7 +175,6 @@ fn stats_with_findings(mut stats: ScanStats, findings: &[Finding]) -> ScanStats 
 /// the distinct `EXIT_INCOMPLETE` code instead of exit 1, which some CI gates
 /// accept as a valid finding result.
 fn incomplete_file_result(path: &Path, error: &ScanError) -> (Vec<Finding>, ScanStats) {
-    tracing::warn!("{} could not be inspected: {error}", path.display());
     let mut stats = ScanStats {
         files_failed: 1,
         ..ScanStats::default()
