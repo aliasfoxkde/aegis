@@ -473,3 +473,36 @@ fn api_integration_mistakes_are_caught() {
         );
     }
 }
+
+/// CSS hexadecimal colors are not magic numbers, while numeric timeouts still are.
+#[test]
+fn magic_number_rule_ignores_hex_colors_and_keeps_numeric_controls() {
+    let scanner = scanner();
+    let colors = "const palette = ['#0067c0', '#202124', '#1234', '#12345678'];\n\
+                  :root { --accent: #0067c0; color: #202124; }\n";
+    let color_findings = findings(&scanner, colors, "fixtures/themes.js");
+    let magic_colors: Vec<_> = color_findings
+        .iter()
+        .filter(|finding| finding.pattern == "magic-number")
+        .collect();
+    assert!(
+        magic_colors.is_empty(),
+        "CSS hex colors must not be treated as magic numbers: {magic_colors:?}"
+    );
+
+    let numeric = findings(
+        &scanner,
+        "const timeoutMs = 15000;\n",
+        "fixtures/timeout.js",
+    );
+    let magic_numbers: Vec<_> = numeric
+        .iter()
+        .filter(|finding| finding.pattern == "magic-number")
+        .collect();
+    assert_eq!(
+        magic_numbers.len(),
+        1,
+        "real numeric constants must remain detectable: {magic_numbers:?}"
+    );
+    assert_eq!(magic_numbers[0].matched_content, "15000");
+}
