@@ -620,9 +620,10 @@ than policy. Resuming this item means filing the feature upstream
   `scripts/release/Dockerfile` now pins both Bookworm and Bookworm Security to
   the 2026-12-10 Debian snapshot, retains signed repository verification, and
   records the installed package manifest. Release attestations record the
-  snapshot date and manifest/Dockerfile hashes. The actual runtime image
-  digest remains open because the GitForge runner does not expose it to
-  pipeline jobs; do not substitute the Dockerfile hash for an image digest.
+  snapshot date and manifest/Dockerfile hashes. The release script now
+  accepts a runner-provided `GITFORGE_CONTAINER_IMAGE_ID` and validates its
+  SHA-256 form, but the GitForge runner does not yet provide it. The actual
+  runtime image identity remains open; do not substitute the Dockerfile hash.
 - `checksums.txt` on the GitHub mirror is verified by
   `sha256sum -c` but itself unsigned; the GitForge path carries the
   minisign-signed attestation. Sign the mirror's checksums with the same

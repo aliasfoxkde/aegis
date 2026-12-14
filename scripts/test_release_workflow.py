@@ -1,12 +1,14 @@
 """Keep manual release inputs out of generated shell source."""
 
 from pathlib import Path
+import subprocess
 import unittest
 
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/release.yml"
 REPO_ROOT = WORKFLOW.parents[2]
 BUILDER_DOCKERFILE = REPO_ROOT / "scripts/release/Dockerfile"
 RELEASE_BUILD = REPO_ROOT / "scripts/release/build.sh"
+RELEASE_LIB = REPO_ROOT / "scripts/release/lib.sh"
 
 
 class ReleaseWorkflowTest(unittest.TestCase):
@@ -50,6 +52,33 @@ class ReleaseWorkflowTest(unittest.TestCase):
         self.assertIn('"apt_snapshot"', build)
         self.assertIn('"system_packages_manifest_sha256"', build)
         self.assertIn('"dockerfile_sha256"', build)
+        self.assertIn('GITFORGE_CONTAINER_IMAGE_ID', build)
+        self.assertIn('"container_image_id"', build)
+        self.assertIn("render_container_image_id_json", build)
+
+    def test_container_image_id_json_is_validated_and_nullable(self) -> None:
+        image_id = "sha256:" + "a" * 64
+        for value, expected, succeeds in (
+            ("", "null", True),
+            (image_id, f'"{image_id}"', True),
+            ("sha256:bad", "", False),
+        ):
+            with self.subTest(value=value):
+                result = subprocess.run(
+                    [
+                        "bash",
+                        "-c",
+                        'source "$1"; render_container_image_id_json "$2"',
+                        "bash",
+                        str(RELEASE_LIB),
+                        value,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(result.returncode == 0, succeeds, result.stderr)
+                self.assertEqual(result.stdout.strip(), expected)
 
 
 if __name__ == "__main__":
