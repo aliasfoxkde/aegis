@@ -313,7 +313,7 @@ Potential prompt injection attempt
 (?i)(ignore|disregard|bypass)\s+(previous|above|initial|system)
 ```
 
-**Reference**: <https://www.promptguard.com/>
+**Reference**: <https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html>
 
 **Input that fires** (verified by the liveness test):
 

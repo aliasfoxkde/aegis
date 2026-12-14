@@ -3,7 +3,7 @@
 use crate::output::Output;
 use crate::OutputFormat;
 use aegis_core::{
-    Finding, InspectionStatus, PathClassRule, PatternDefinition, RiskScore,
+    Finding, InspectionStatus, PathClassRule, PatternDefinition, RiskScore, ScanError,
     ScanOptions as CoreOptions, ScanReceipt, ScanStats, Scanner,
 };
 use anyhow::Result;
@@ -167,6 +167,27 @@ fn stats_with_findings(mut stats: ScanStats, findings: &[Finding]) -> ScanStats 
     stats
 }
 
+/// Turn a per-file scan error into an incomplete scan result.
+///
+/// In `--file` mode the named file is the whole required inspection, so an
+/// error before content analysis is incomplete rather than a findings-coded
+/// scan error. Recording it as a required failed unit lets the receipt drive
+/// the distinct `EXIT_INCOMPLETE` code instead of exit 1, which some CI gates
+/// accept as a valid finding result.
+fn incomplete_file_result(path: &Path, error: &ScanError) -> (Vec<Finding>, ScanStats) {
+    let mut stats = ScanStats {
+        files_failed: 1,
+        ..ScanStats::default()
+    };
+    stats.inspection_ledger.record(
+        path.to_string_lossy(),
+        InspectionStatus::Failed,
+        true,
+        Some(error.to_string()),
+    );
+    (Vec::new(), stats)
+}
+
 /// The scan modes one invocation selected.
 ///
 /// Each mode names a different source of content: a diff file, the
@@ -226,9 +247,10 @@ pub fn validate_scan_request(opts: &ScanOptions) -> Result<()> {
 /// # Errors
 ///
 /// Returns an error when the request names more than one scan mode, when
-/// the diff file cannot be read, when the target file or directory cannot
-/// be scanned, or when `--staged` runs outside a git repository or
-/// contains an oversized/unreadable staged blob.
+/// the diff file cannot be read, when the target directory cannot be
+/// scanned, or when `--staged` runs outside a git repository or contains an
+/// oversized/unreadable staged blob. A `--file` target that cannot be
+/// inspected becomes a required failed receipt unit instead.
 pub fn perform_scan(scanner: &Scanner, opts: &ScanOptions) -> Result<(Vec<Finding>, ScanStats)> {
     validate_scan_request(opts)?;
     let (findings, stats): (Vec<Finding>, ScanStats) = if let Some(diff_path) = &opts.diff {
@@ -257,10 +279,13 @@ pub fn perform_scan(scanner: &Scanner, opts: &ScanOptions) -> Result<(Vec<Findin
         ));
     } else if opts.scan_file {
         // `validate_scan_request` has already refused a directory here, so
-        // this is always the single file the flag names.
+        // this is always the single file the flag names. Errors must be
+        // represented as incomplete inspection evidence; returning a generic
+        // CLI error would use exit 1, which a findings-tolerant CI gate may
+        // accept without having inspected the file.
         scanner
             .scan_file(&opts.path)
-            .map_err(|e| anyhow::anyhow!("{e}"))?
+            .unwrap_or_else(|error| incomplete_file_result(&opts.path, &error))
     } else if opts.staged {
         scan_staged(scanner, opts)?
     } else {
@@ -674,10 +699,11 @@ pub const EXIT_FINDINGS: i32 = 1;
 /// required inspection completed — [`ScanReceipt::allows_safe`] is false
 /// because a required unit failed, was skipped (for example by the file
 /// size limit), had no analyzer (a binary file), or nothing was inspected
-/// at all. Deliberately distinct from [`EXIT_FINDINGS`] so "findings were
-/// reported" and "the scan could not inspect what it was asked to inspect"
-/// stay separable; consumers that only branch on non-zero still fail
-/// closed either way.
+/// at all. An uninspectable `--file` target is recorded as a required failed
+/// unit, so its receipt also selects this code. Deliberately distinct from
+/// [`EXIT_FINDINGS`] so "findings were reported" and "the scan could not
+/// inspect what it was asked to inspect" stay separable; consumers that only
+/// branch on non-zero still fail closed either way.
 pub const EXIT_INCOMPLETE: i32 = 3;
 
 /// Whether a finding severity is `info`: the one severity that never fails
@@ -1157,8 +1183,13 @@ mod tests {
 
         let scanner = build_scanner_from_opts(&opts).unwrap();
         let result = perform_scan(&scanner, &opts);
-        // File doesn't exist, should return error
-        assert!(result.is_err());
+        let (_, stats) = result.expect("uninspectable file should return an incomplete result");
+        assert_eq!(stats.files_failed, 1);
+        assert_eq!(stats.inspection_ledger.units.len(), 1);
+        assert_eq!(
+            stats.inspection_ledger.units[0].status,
+            InspectionStatus::Failed
+        );
     }
 
     #[test]
@@ -1605,14 +1636,12 @@ mod tests {
         let exit_code =
             run_scan_and_get_exit_code_with_receipt(opts, Some(receipt_path.to_str().unwrap()))
                 .await;
-        // Scan must fail (file does not exist).
-        assert!(exit_code.is_err(), "failing scan should propagate error");
-        // Receipt file must be gone — not readable as evidence of a scan.
-        assert!(
-            !receipt_path.exists(),
-            "stale receipt must be retired; found {} which should not exist",
-            receipt_path.display()
-        );
+        // The failed required unit is a complete record of an incomplete scan,
+        // so it replaces the stale receipt and selects the distinct exit 3.
+        assert_eq!(exit_code.unwrap(), EXIT_INCOMPLETE);
+        let receipt = ScanReceipt::read_json(&receipt_path).expect("new incomplete receipt");
+        assert!(!receipt.allows_safe());
+        assert_eq!(receipt.inspection_ledger.units.len(), 1);
 
         // Mode 2: unusable receipt target. A directory cannot be replaced
         // by the receipt file: the atomic rename at persist time fails on
@@ -1681,7 +1710,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_failing_scan_does_not_leave_stale_output_file() {
+    async fn test_incomplete_scan_replaces_stale_output_file() {
         let fixture = tempfile::tempdir().unwrap();
         let report_path = fixture.path().join("report.sarif");
         std::fs::write(&report_path, "stale report").unwrap();
@@ -1706,10 +1735,12 @@ mod tests {
         };
 
         let result = run_scan_and_get_exit_code(opts).await;
-        assert!(result.is_err(), "missing scan input must fail");
+        assert_eq!(result.unwrap(), EXIT_INCOMPLETE);
         assert!(
-            !report_path.exists(),
-            "a failed scan must not leave the previous report available"
+            std::fs::read_to_string(&report_path)
+                .unwrap()
+                .starts_with("{\n  \"version\": \"2.1.0\""),
+            "an incomplete scan must replace the stale report with fresh SARIF"
         );
     }
 

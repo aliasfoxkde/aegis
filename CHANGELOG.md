@@ -7,6 +7,18 @@ every release are attached to the matching GitHub release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The changed-file security workflow now invokes the CLI in explicit
+  `--file` mode. A bare file path selected directory-scan mode and returned
+  exit code 1 before writing a receipt; because the workflow accepts 1 as
+  the findings result, unsupported files could pass without being inspected.
+  Per-file read and decoding errors now produce incomplete receipts with
+  exit code 3 as well, rather than generic exit 1 errors.
+- Prompt-injection pattern references now point to OWASP's maintained
+  prevention guidance instead of the intermittently failing
+  `www.promptguard.com` host.
+
 ### Added
 
 - The CLI can emit JUnit XML with `--format junit` for CI test-report

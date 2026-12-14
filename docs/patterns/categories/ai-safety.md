@@ -519,7 +519,7 @@ Potential prompt injection detected
 (?i)(ignore\s+(previous|above|all)|disregard\s+(previous|your)|you\s+are\s+now|forget\s+everything)
 ```
 
-**Reference**: <https://www.promptguard.com/>
+**Reference**: <https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html>
 
 **Input that fires** (verified by the liveness test):
 
