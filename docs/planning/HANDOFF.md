@@ -1,8 +1,8 @@
 # Aegis Handoff — Security Scanner
 
 **Last Updated:** 2026-12-14
-**Status:** Active — v0.6.6 is the current published release. Main includes
-PR #296 (`d4e2df0`); scanner optimization phases E2–E5 are merged. The
+**Status:** Active — v0.6.6 is the current published release. Main is at
+`0594bb9` (PR #302); scanner optimization phases E1–E6 are merged. The
 [hill-climb roadmap](HILL_CLIMB_ROADMAP_2026-12-12.md) records measured
 results and remaining phases. The current branch and gap reviews are in the
 [systematic audit](../audits/2026-12-09-systematic-gap-audit.md) and
@@ -11,7 +11,7 @@ Verify open PR checks before treating proposed work as landed.
 **Location:** `/nas/Temp/repos/aegis`
 
 > **Current execution authority:** Use `/nas/Temp/repos/Platform-Architecture/docs/planning/HANDOFF_AUDIT_2026-08-13.md` for verified cross-repository findings and `/nas/Temp/repos/Platform-Architecture/docs/planning/CODEX_CLI_EXECUTION_PACKETS_2026-08-13.md` for bounded implementation sessions.
-**Evidence boundary (source baseline):** `origin/main` through PR #296, commit `d4e2df05931861acd3cca27f8477d8329ce0d429`, verified 2026-12-14. The audit refresh is PR #297 and remains unmerged until its required checks pass. Older implementation receipts below retain their original dates and are historical evidence.
+**Evidence boundary (source baseline):** `origin/main` at `0594bb9e395060812ef5d8d19883a87266bb5469`, verified 2026-12-14. PR #301's adapter CLI and PR #302's audit closeout are merged; each PR's required CI checks passed. Older implementation receipts below retain their original dates and are historical evidence.
 **MSRV:** 1.88 (pinned by locked deps `time 0.3.55` / `ignore 0.4.33`; CI and
 the release builder image both use `rust:1.88`)
 
@@ -96,7 +96,7 @@ the focused package checks first, then rely on the complete required GitHub
 checks for the PR before merging. Do not quote historical coverage or test
 counts as current results.
 
-The current baseline includes the merged scanner optimization phases E2–E5.
+The current baseline includes the merged scanner optimization phases E1–E6.
 Their benchmark receipts and acceptance decisions are recorded in
 `docs/planning/HILL_CLIMB_ROADMAP_2026-12-12.md`; benchmark values are
 machine-specific and should be treated as comparative evidence, not portable
