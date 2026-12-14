@@ -2,6 +2,7 @@
 //!
 //! This library exposes internal components for testing.
 
+pub mod adapter;
 pub mod benchmark;
 pub mod config;
 pub mod lean_audit;
@@ -9,6 +10,7 @@ pub mod output;
 pub mod pattern_state;
 pub mod scanner;
 
+pub use adapter::{AdapterExitCode, AdapterScanOptions, AdapterScanOutcome, AdapterScanResponse};
 pub use benchmark::{run_benchmark, BenchmarkOptions};
 pub use config::{load_config, resolve_profile, save_config};
 pub use output::Output;

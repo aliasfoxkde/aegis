@@ -264,6 +264,81 @@ path. A source label passed to an in-memory string scan is not evidence that
 the path exists. See [path-scoped rule semantics](../architecture/PATH_SCOPED_RULES.md)
 for the evidence supplied by each scan mode.
 
+### aegis adapter scan
+
+Run the Control Center pre-pipeline adapter over a single work request.
+This is the fail-closed surface for Control Center and GitForge; every
+input error, scanner failure, or reused work-request ID is reported as
+`blocked` so callers never accidentally promote a partial scan.
+
+```bash
+aegis adapter scan [options]
+```
+
+**Required flags:**
+
+| Flag | Description |
+|------|-------------|
+| `--work-request-id` | Stable identifier for the work request (must be non-empty) |
+| `--source` | Source identifier (file path, PR number, etc.) |
+
+**Content (exactly one required):**
+
+| Flag | Description |
+|------|-------------|
+| `--content` | Inline content to scan (at most 10 MiB) |
+| `--content-file` | Path to a file whose contents will be scanned (at most 10 MiB, read with a hard bound) |
+
+The same 10 MiB limit applies to `WorkRequest` values passed through the
+core adapter API. Oversized content is blocked before hashing or scanning.
+
+**Optional flags:**
+
+| Flag | Description |
+|------|-------------|
+| `--evidence-output` | Persist redacted evidence records to this JSON path |
+
+**JSON response fields (`stdout`):**
+
+| Field | Description |
+|-------|-------------|
+| `work_request_id` | Echoes the input ID |
+| `scan_result` | `pass`, `fail`, or `blocked` |
+| `allows_work` | True for `pass`/`fail`, false for `blocked` |
+| `evidence_ref` | SHA-256 hash of the scanned content |
+| `finding_count` | Number of findings detected |
+| `highest_severity` | Highest severity among findings (omitted when none) |
+| `lifecycle_state` | Final lifecycle state of the work request |
+| `transition_count` | Number of lifecycle transitions recorded |
+| `evidence_path` | Path to persisted evidence (only when `--evidence-output` is set) |
+| `error` | Human-readable failure detail (only present on `blocked`) |
+
+**Exit codes:**
+
+| Code | Meaning |
+|------|---------|
+| 0 | `pass` — no findings, work may proceed |
+| 1 | `fail` — findings present, work may proceed |
+| 2 | Invalid command-line arguments (Clap usage error) |
+| 3 | `blocked` — adapter failed closed; do **not** proceed |
+
+**Examples:**
+
+```bash
+# Inline content
+aegis adapter scan \
+  --work-request-id wr-123 \
+  --source src/lib.rs \
+  --content "fn main() { println!(\"hi\"); }"
+
+# Read content from a file and persist evidence
+aegis adapter scan \
+  --work-request-id wr-124 \
+  --source src/lib.rs \
+  --content-file src/lib.rs \
+  --evidence-output /tmp/aegis-evidence.json
+```
+
 ## Exit Codes
 
 | Code | Description |

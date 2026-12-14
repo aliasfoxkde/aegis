@@ -69,6 +69,7 @@ For transport health, start `aegis-mcp` from the configured allowed root and sen
 |-----------|------------------|---------|
 | CLI | `aegis --format <fmt> scan [path]` | Scan files/directories and return findings |
 | CLI | `aegis scan --env` | Scan environment variables |
+| CLI | `aegis adapter scan --work-request-id <ID> --source <SRC> [--content <C> \| --content-file <F>] [--evidence-output <P>]` | Run the Control Center pre-pipeline adapter over one work request; emit a fail-closed JSON response |
 | CLI | `aegis scan --stdin` | Scan piped content |
 | CLI | `aegis scan --staged` | Scan the git index for pre-commit checks |
 | CLI | `aegis scan --baseline <file>` | Suppress previously recorded findings; exit code reflects new findings only; the baseline file itself is excluded from the scan |
