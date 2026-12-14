@@ -43,7 +43,7 @@ Use the project's pinned Lean toolchain for the authoritative checks:
 3. Keep standard Lean axioms distinct from `sorryAx`, custom axioms, and `native_decide`-generated trust dependencies.
 4. Review whether the formal proposition actually represents the requirement it is meant to establish.
 
-Lean references: [Axioms](https://lean-lang.org/doc/reference/latest/Axioms/) and [Validating a Proof](https://lean-lang.org/doc/reference/latest/ValidatingProofs/).
+Lean references: [Axioms](https://github.com/leanprover/reference-manual/blob/main/Manual/Axioms.lean) and [Validating a Proof](https://github.com/leanprover/reference-manual/blob/main/Manual/ValidatingProofs.lean).
 
 ## Safe use in CI
 

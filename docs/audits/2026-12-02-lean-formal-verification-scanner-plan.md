@@ -28,11 +28,11 @@ Project-specific setup steps to exclude: installing Lean/Mathlib for the Kaggle 
 
 Authoritative Lean details:
 
-- `sorryAx` is Lean's incomplete-proof axiom and can be reached transitively; direct text detection alone cannot establish theorem dependency closure. [Lean: Axioms](https://lean-lang.org/doc/reference/latest/Axioms/) · [Lean: Validating a Proof](https://lean-lang.org/doc/reference/latest/ValidatingProofs/)
-- Lean documents `admit` as a synonym for `sorry`; both should be detected as source markers. [Lean: Tactic Reference](https://lean-lang.org/doc/reference/latest/Tactic-Proofs/Tactic-Reference/)
-- `propext`, `Classical.choice`, and `Quot.sound` are standard axioms and should not be blanket-rejected. Custom axioms need an explicit project policy, not an automatic “unsound” verdict. [Lean: Axioms](https://lean-lang.org/doc/reference/latest/Axioms/)
-- `native_decide` introduces per-use axioms that represent native computation and its compiler trust boundary; report it as a policy signal, not a failed proof. [Lean: Axioms](https://lean-lang.org/doc/reference/latest/Axioms/)
-- Lean's reference distinguishes a successfully checked formal proposition from whether that proposition matches the intended informal statement. [Lean: Validating a Proof](https://lean-lang.org/doc/reference/latest/ValidatingProofs/)
+- `sorryAx` is Lean's incomplete-proof axiom and can be reached transitively; direct text detection alone cannot establish theorem dependency closure. [Lean: Axioms](https://github.com/leanprover/reference-manual/blob/main/Manual/Axioms.lean) · [Lean: Validating a Proof](https://github.com/leanprover/reference-manual/blob/main/Manual/ValidatingProofs.lean)
+- Lean documents `admit` as a synonym for `sorry`; both should be detected as source markers. [Lean: Tactic Reference](https://github.com/leanprover/reference-manual/blob/main/Manual/Tactics.lean)
+- `propext`, `Classical.choice`, and `Quot.sound` are standard axioms and should not be blanket-rejected. Custom axioms need an explicit project policy, not an automatic “unsound” verdict. [Lean: Axioms](https://github.com/leanprover/reference-manual/blob/main/Manual/Axioms.lean)
+- `native_decide` introduces per-use axioms that represent native computation and its compiler trust boundary; report it as a policy signal, not a failed proof. [Lean: Axioms](https://github.com/leanprover/reference-manual/blob/main/Manual/Axioms.lean)
+- Lean's reference distinguishes a successfully checked formal proposition from whether that proposition matches the intended informal statement. [Lean: Validating a Proof](https://github.com/leanprover/reference-manual/blob/main/Manual/ValidatingProofs.lean)
 - Mathlib documents linting and tests as separate `lake lint` and `lake test` checks. They are repository/toolchain practices, not substitutes for theorem-by-theorem axiom review. [Mathlib linting and testing](https://github.com/leanprover-community/mathlib4/wiki/Setting-up-linting-and-testing-for-your-Lean-project)
 
 ## Aegis baseline and gaps

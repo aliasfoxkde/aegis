@@ -22,9 +22,9 @@ For a strict formal trust policy, the project should supply an auditable Lean ta
 
 ### Lake is already the incremental build layer
 
-**Verified:** The Lean toolchain includes `lean`, `lake`, `leanc`, and related tools; Lake is the supported build tool that incrementally invokes Lean while tracking dependencies. Lake stores input hashes and build traces, reuses matching artifacts, and provides local artifact caching across local copies/toolchain-associated packages. Its remote cache support is evolving; the current reference marks artifact caching experimental. [Lean build tools](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/), [Lake incremental builds and caching](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
+**Verified:** The Lean toolchain includes `lean`, `lake`, `leanc`, and related tools; Lake is the supported build tool that incrementally invokes Lean while tracking dependencies. Lake stores input hashes and build traces, reuses matching artifacts, and provides local artifact caching across local copies/toolchain-associated packages. Its remote cache support is evolving; the current reference marks artifact caching experimental. [Lean build tools](https://github.com/leanprover/reference-manual/blob/main/Manual/BuildTools/Lake.lean), [Lake incremental builds and caching](https://github.com/leanprover/reference-manual/blob/main/Manual/BuildTools/Lake.lean)
 
-**Verified:** Lake's `lake lean file` command builds the file's imports, then invokes `lean` in the workspace environment. A targeted `lake build Module.Name` is also supported. This provides better local checks than starting a bare `lean` command without project search paths or already-built imports. A single-file check does not rebuild reverse dependents, so it is a fast developer check rather than a complete project gate. [Lake commands](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
+**Verified:** Lake's `lake lean file` command builds the file's imports, then invokes `lean` in the workspace environment. A targeted `lake build Module.Name` is also supported. This provides better local checks than starting a bare `lean` command without project search paths or already-built imports. A single-file check does not rebuild reverse dependents, so it is a fast developer check rather than a complete project gate. [Lake commands](https://github.com/leanprover/reference-manual/blob/main/Manual/BuildTools/Lake.lean)
 
 **Recommendation:** For local edit feedback, run `lake lean <changed-file>` on changed Lean files, one project at a time, reusing the project's `.lake` state. For merge CI, run an explicit project target or configured `lake build` command once. Avoid running a full project build once per source file. Lean/Lake can emit an exit status and diagnostics, but Aegis should distinguish parse/elaboration/build failures from its own setup or timeout errors.
 
@@ -38,9 +38,9 @@ For a strict formal trust policy, the project should supply an auditable Lean ta
 
 ### Lean can be linked or called, but direct Rust embedding is the wrong first interface
 
-**Verified:** Lean exposes frontend/elaboration APIs, including `Lean.Elab.runFrontend` and an incremental command-processing API. Lean/Lake can also build native executables and shared libraries that link the Lean runtime; Lake documents platform differences, including dynamic shared-library requirements on Windows and `-rdynamic` behavior on other systems. [Lean frontend API](https://lean-lang.org/doc/api/Lean/Elab/Frontend.html), [Lake executable/linking API](https://lean-lang.org/doc/api/Lake/Config/LeanExe.html), [Lake shared-library build API](https://lean-lang.org/doc/api/Lake/Build/Common.html)
+**Verified:** Lean exposes frontend/elaboration APIs, including `Lean.Elab.runFrontend` and an incremental command-processing API. Lean/Lake can also build native executables and shared libraries that link the Lean runtime; Lake documents platform differences, including dynamic shared-library requirements on Windows and `-rdynamic` behavior on other systems. [Lean frontend API](https://github.com/leanprover/lean4/blob/master/src/Lean/Elab/Frontend.lean), [Lake executable/linking API](https://github.com/leanprover/lean4/blob/master/src/lake/Lake/Config/LeanExe.lean), [Lake shared-library build API](https://github.com/leanprover/lean4/blob/master/src/lake/Lake/Build/Common.lean)
 
-**Verified:** Lean's language server is a persistent watchdog with per-file workers and reuses snapshots across edits; the Lean source describes incremental reuse and per-file process isolation. This is the best existing interface to study for interactive/IDE feedback, but it is not a drop-in batch verifier and assumes an editor-like workspace session. [Lean language server design](https://github.com/leanprover/lean4/blob/master/src/Lean/Server/README.md), [Lean incremental processing API](https://lean-lang.org/doc/api/Lean/Language/Lean.html)
+**Verified:** Lean's language server is a persistent watchdog with per-file workers and reuses snapshots across edits; the Lean source describes incremental reuse and per-file process isolation. This is the best existing interface to study for interactive/IDE feedback, but it is not a drop-in batch verifier and assumes an editor-like workspace session. [Lean language server design](https://github.com/leanprover/lean4/blob/master/src/Lean/Server/README.md), [Lean incremental processing API](https://github.com/leanprover/lean4/blob/master/src/Lean/Language/Basic.lean)
 
 **Inference:** Aegis could technically embed or link Lean, but a production Rust integration would need to ship or locate a matching Lean runtime, preserve compatibility with the project's exact toolchain and compiled `.olean` files, handle OS-specific linking, and initialize the project's search paths/plugins. The official docs expose Lean APIs and linking support, but do not establish a stable, version-independent Rust embedding ABI. This would increase Aegis's binary/package matrix and maintenance surface while bypassing Lake's project-aware incremental build/cache layer.
 
@@ -48,7 +48,7 @@ For a strict formal trust policy, the project should supply an auditable Lean ta
 
 ### Project configuration needs conservative semantics
 
-**Verified:** A Lake project commonly has `lean-toolchain` plus either `lakefile.toml` or `lakefile.lean`; the manifest records resolved dependencies. TOML is declarative. `lakefile.lean` is executable Lean configuration and supports custom build logic and side effects. Lake may elaborate/reload the configuration when building. `lake update` can fetch and update Git dependencies. [Lake configuration and builds](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/), [Mathlib project setup](https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency)
+**Verified:** A Lake project commonly has `lean-toolchain` plus either `lakefile.toml` or `lakefile.lean`; the manifest records resolved dependencies. TOML is declarative. `lakefile.lean` is executable Lean configuration and supports custom build logic and side effects. Lake may elaborate/reload the configuration when building. `lake update` can fetch and update Git dependencies. [Lake configuration and builds](https://github.com/leanprover/reference-manual/blob/main/Manual/BuildTools/Lake.lean), [Mathlib project setup](https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency)
 
 **Recommendation:** In project-audit mode, use file presence and parse only declarative formats with bounded readers. Recognize roots by `lean-toolchain` plus a Lake config; accept nested roots and monorepos; report ambiguous or unsupported layouts as such. Do not execute `lakefile.lean`, `lake update`, package hooks, Lake lint/test drivers, or arbitrary scripts during a static project audit. For CI evidence, report only observed workflow commands/configuration and avoid claiming that a workflow reliably covers every theorem.
 
@@ -78,7 +78,7 @@ For a strict formal trust policy, the project should supply an auditable Lean ta
 - Treat successful `lake build` as compilation evidence only. Keep claim-to-proposition review outside automated pass/fail.
 - Validate this adapter against a small real Lean project and deliberate positive/negative axiom fixtures before suggesting it as a required gate.
 
-The current Lake reference's external-checker example (`lake comparator`) follows this project-owned shape: a theorem configuration, an allowed-axiom policy, kernel acceptance, and explicit assumptions about trusted imports/configuration and sandboxed builds. It is a precedent for the contract, not a universal Aegis dependency. [Lake external checker documentation](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/)
+The current Lake reference's external-checker example (`lake comparator`) follows this project-owned shape: a theorem configuration, an allowed-axiom policy, kernel acceptance, and explicit assumptions about trusted imports/configuration and sandboxed builds. It is a precedent for the contract, not a universal Aegis dependency. [Lake external checker documentation](https://github.com/leanprover/reference-manual/blob/main/Manual/BuildTools/Lake.lean)
 
 ### Phase D — CI integration and performance qualification
 
@@ -97,12 +97,12 @@ The current Lake reference's external-checker example (`lake comparator`) follow
 
 ## Primary sources
 
-- Lean build tools and Lake overview: <https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/>
-- Lake reference (incremental builds, caches, project config, commands): <https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/>
-- Lean frontend API and incremental state: <https://lean-lang.org/doc/api/Lean/Elab/Frontend.html>
-- Lean language-server architecture and incremental reuse: <https://github.com/leanprover/lean4/blob/master/src/Lean/Server/README.md>, <https://lean-lang.org/doc/api/Lean/Language/Lean.html>
-- Lake executable configuration/linking: <https://lean-lang.org/doc/api/Lake/Config/LeanExe.html>
-- Lake shared library/executable linking: <https://lean-lang.org/doc/api/Lake/Build/Common.html>
+- Lean build tools and Lake overview: <https://github.com/leanprover/reference-manual/blob/main/Manual/BuildTools/Lake.lean>
+- Lake reference (incremental builds, caches, project config, commands): <https://github.com/leanprover/reference-manual/blob/main/Manual/BuildTools/Lake.lean>
+- Lean frontend API and incremental state: <https://github.com/leanprover/lean4/blob/master/src/Lean/Elab/Frontend.lean>
+- Lean language-server architecture and incremental reuse: <https://github.com/leanprover/lean4/blob/master/src/Lean/Server/README.md>, <https://github.com/leanprover/lean4/blob/master/src/Lean/Language/Basic.lean>
+- Lake executable configuration/linking: <https://github.com/leanprover/lean4/blob/master/src/lake/Lake/Config/LeanExe.lean>
+- Lake shared library/executable linking: <https://github.com/leanprover/lean4/blob/master/src/lake/Lake/Build/Common.lean>
 - Mathlib cache README: <https://github.com/leanprover-community/mathlib4/blob/master/Cache/README.md>
 - Mathlib dependency setup: <https://github.com/leanprover-community/mathlib4/wiki/Using-mathlib4-as-a-dependency>
 - GitHub Actions dependency caching and cache security: <https://docs.github.com/en/actions/concepts/workflows-and-actions/dependency-caching>

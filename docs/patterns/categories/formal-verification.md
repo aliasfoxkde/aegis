@@ -35,7 +35,7 @@ Lean source declares an explicit axiom; review it against the project's accepted
 (?m)^\s*(?:(?:private|protected|noncomputable|unsafe|partial|opaque)\s+)*axiom\b
 ```
 
-**Reference**: <https://lean-lang.org/doc/reference/latest/Axioms/>
+**Reference**: <https://github.com/leanprover/reference-manual/blob/main/Manual/Axioms.lean>
 
 **Input that fires** (verified by the liveness test):
 
@@ -62,7 +62,7 @@ Lean source contains `sorry`, `admit`, or a direct `sorryAx` marker; this may le
 \b(?:sorry|admit|sorryAx)\b
 ```
 
-**Reference**: <https://lean-lang.org/doc/reference/latest/ValidatingProofs/>
+**Reference**: <https://github.com/leanprover/reference-manual/blob/main/Manual/ValidatingProofs.lean>
 
 **Input that fires** (verified by the liveness test):
 
@@ -89,7 +89,7 @@ Lean proof uses `native_decide`; review whether the project's trust policy accep
 \bnative_decide\b
 ```
 
-**Reference**: <https://lean-lang.org/doc/reference/latest/Axioms/>
+**Reference**: <https://github.com/leanprover/reference-manual/blob/main/Manual/Axioms.lean>
 
 **Input that fires** (verified by the liveness test; long
 token-shaped runs are elided here — the exact input is compiled into
