@@ -22,6 +22,7 @@ class ReleaseWorkflowTest(unittest.TestCase):
             run_command.index("scripts/release/build.sh"),
         )
         self.assertIn("GITFORGE_CONTAINER_IMAGE_ID=${builder_image_id}", workflow)
+        self.assertIn("git config --global --add safe.directory /workspace", workflow)
         self.assertIn("AEGIS_BUILDER_APT_SNAPSHOT", dockerfile)
         self.assertIn("system-packages.txt", dockerfile)
         self.assertIn("builder image apt snapshot does not match", RELEASE_BUILD.read_text(encoding="utf-8"))

@@ -49,8 +49,9 @@ jobs:
             --env "GITFORGE_CONTAINER_IMAGE_ID=${builder_image_id}" \
             --volume "${GITHUB_WORKSPACE}:/workspace" \
             --workdir /workspace \
+            --entrypoint /bin/bash \
             aegis-builder:1 \
-            scripts/release/build.sh "$RELEASE_TAG"
+            -c 'git config --global --add safe.directory /workspace && exec scripts/release/build.sh "$RELEASE_TAG"'
       - name: Publish to GitHub
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
