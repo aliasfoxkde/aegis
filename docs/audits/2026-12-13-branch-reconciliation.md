@@ -73,7 +73,7 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 | `codex/aegis-staged-scan-hardening-20261016` | 14 | 0 | — | Archived after verifying staged object-ID pinning, configured size enforcement, and fail-closed receipts in main; exact head retained under `archive/aegis-staged-scan-hardening-20261016-20261214`. |
 | `codex/aegis-strict-clippy-20260910` | 1 | 1 | — | Archived after confirming its output-module layout was removed and the release check was integrated; exact head retained under `archive/aegis-strict-clippy-20260910-20261214`. |
 | `codex/benchmark-failure-propagation-20261120` | 2 | 0 | #209 closed | Archived after PR #294 fixed the remaining parser failure and the branch's old documentation snapshot was confirmed stale; its initial head is retained under `archive/aegis-benchmark-failure-propagation-20261120`, its later remote tip under `archive/aegis-benchmark-failure-remote-tip-20261214`, and the remote ref was removed. |
-| `codex/control-center-adapter-cli` | 16 | 0 | — | Preserve for a separate feature-family review. Its 52-file, 11,625-line diff combines an adapter CLI, output sinks, config presets, SBOM/remediation work, deployment files, and changes to old core/daemon/MCP APIs. The current core adapter exists, but the combined branch is not a reviewable port onto today's APIs; split it by user need and contract before promotion. |
+| `codex/control-center-adapter-cli` | 16 | 0 | — | Reviewed feature-by-feature. The adapter CLI was ported to current APIs in PR #301; output sinks, presets, SBOM/remediation, deployment files, and unrelated old-API changes were excluded. The exact original tip is retained under `archive/aegis-control-center-adapter-cli-retained-20261214`, then the remote ref was removed. |
 | `codex/junit-output-20261009` | 1 | 0 | — | Archived after JUnit output and its integration tests were confirmed in main; exact head retained under `archive/aegis-junit-output-20261009`. |
 | `codex/pa-handoff-aegis-sarif-20261011` | 1 | 0 | #174 merged | Archived after verifying its handoff is present in main; exact head retained under `archive/aegis-pa-handoff-sarif-20261011-20261214`. |
 | `docs/lean-inspired-fast-verification-plan-20261202` | 5 | 0 | — | Archived after structural analysis landed in #249/#279 and the Lean audit matured through #285; exact head retained under `archive/aegis-lean-fast-verification-plan-20261202-20261214`; its remote ref was removed after confirming the implementation and scope are in main. |
@@ -246,3 +246,26 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
   2026-12-14 and deleted the head ref. Its GitHub checks were green, but the
   required same-commit GitForge receipt was unavailable. Do not claim it was
   merged; recovering or reopening that change is outside this Aegis PR.
+
+### Closeout refresh — after PR #301 (2026-12-14)
+
+- PR #301 merged as `dff8731` after all 25 applicable checks passed, including
+  the three-platform test matrix, workspace Clippy, coverage, CodeQL, links,
+  dependency policy, and gate policy. It ports only the Control Center
+  `aegis adapter scan` CLI surface onto current APIs, enforces the 10 MiB
+  content limit in the core adapter and bounded file reader, and documents
+  the existing fail-closed outcome contract.
+- The original combined topic head `6bd5fc4` is preserved under the local
+  annotated tag `archive/aegis-control-center-adapter-cli-retained-20261214`.
+  PR #301's pre-squash head `e529b5f` is preserved under
+  `archive/aegis-control-center-adapter-cli-pr301-20261214`. The remote
+  `codex/control-center-adapter-cli` ref and the merged feature worktree and
+  local branch were removed after the review.
+- After cleanup, the only active local/remote branches are `main` and the
+  protected `release/v0.1.3` ref (plus the GitForge `main` tracking ref).
+  There were no open Aegis PRs before this documentation closeout. The
+  historical unique-ref review is complete for the refs in this inventory;
+  future topic refs still require the same evidence-based disposition.
+- Harness PR #32 remains closed unmerged by its owner. Its GitHub checks
+  passed, but no same-commit GitForge receipt was available, so it is an
+  external owner decision and is not part of Aegis's completed work.
