@@ -62,11 +62,12 @@ The merged `formal-verification` rules scan `.lean` source for incomplete-proof 
 - Measure a representative static project audit; target under 5 seconds for ordinary projects and publish the measured result, not a promise.
 - Review report privacy (no manifest URLs/secrets), deterministic ordering, and exit semantics; record the merge receipt.
 
-### Layout follow-up — static manifest and symlink boundaries (in progress)
+### Layout follow-up — static manifest and symlink boundaries (complete)
 
-- Lake supports a configurable `manifestFile`; the auditor now reads a literal relative setting from TOML while keeping `lakefile.lean` unevaluated.
-- Regression fixtures cover three nested project roots, custom and default manifests, dynamic Lean Lake config, and repeated symlinked project paths.
-- Remaining evidence: run the focused core suite and hosted multi-platform checks; keep runtime/performance claims limited to measured repositories.
+- PR #285 merged as `c73f4ce`, adding literal relative TOML `manifestFile` inspection, unknown status for unevaluated `lakefile.lean` configuration, symlink-incomplete inventory semantics, and Lakefile-excluding source counts.
+- Regression fixtures cover three nested project roots, custom and default manifests, dynamic Lean Lake configuration, rejected unsafe paths, and repeated symlinked project paths.
+- The focused Lean project suite passed (6 tests); `scripts/check-fast.sh` passed; the Aegis self-scan found 0 high-severity issues across 136 files. All 25 reported hosted checks passed, with one expected skip; required Linux, macOS, Windows, coverage, Clippy, MSRV, Rustdoc, dependency, and CodeQL checks are green.
+- This closes the layout implementation. Additional real Lean repositories remain useful for broadening the measurement evidence; the existing single-repository and synthetic timings are not general performance guarantees.
 
 ## Explicit non-goals for this delivery
 
