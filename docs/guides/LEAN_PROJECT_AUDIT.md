@@ -65,4 +65,4 @@ Set `lint: true` only when the project has configured `lake lint`. Axiom checkin
 
 GitHub caches are an optimization, not verification evidence. Keep permissions read-only on pull-request jobs, do not expose secrets to PR-controlled code, and do not let untrusted runs write cache entries consumed by privileged jobs. Lean/Lake already provide incremental build behavior; measure cold and warm CI before adding a second cache layer.
 
-References: [Lean Lake build reference](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/), [leanprover/lean-action](https://github.com/leanprover/lean-action), [GitHub dependency-cache security](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching).
+References: [Lean Lake build reference](https://github.com/leanprover/reference-manual/blob/main/Manual/BuildTools/Lake.lean), [leanprover/lean-action](https://github.com/leanprover/lean-action), [GitHub dependency-cache security](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching).
