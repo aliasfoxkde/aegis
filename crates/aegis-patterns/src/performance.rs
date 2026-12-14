@@ -45,8 +45,8 @@ pub fn get() -> Vec<Pattern> {
             name: "n-plus-one-query".to_string(),
             category: "performance".to_string(),
             match_pattern: r"(?i)for\s*\([^)]*\)\s*\{[^}]*query|for\s*\([^)]*\)\s*\{[^}]*db\. "
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "low".to_string(),
@@ -331,8 +331,8 @@ pub fn get() -> Vec<Pattern> {
             name: "expensive-computation-loop".to_string(),
             category: "performance".to_string(),
             match_pattern: r"(?i)for\s*\(.*\)\s*\{[^}]*(Math\.|pow\(|sqrt\(|cos\(|sin\()"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),

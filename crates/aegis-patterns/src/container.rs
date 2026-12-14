@@ -35,8 +35,8 @@ pub fn get() -> Vec<Pattern> {
             name: "dockerfile-exposed-socket".to_string(),
             category: "container".to_string(),
             match_pattern: r"(-v|--mount)(?:=|\s+)(?:/var/run/docker\.sock|var/run/docker\.sock)"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "critical".to_string(),
             confidence: "high".to_string(),

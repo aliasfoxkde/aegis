@@ -124,8 +124,8 @@ pub fn get() -> Vec<Pattern> {
             name: "swift-bic".to_string(),
             category: "finance".to_string(),
             match_pattern: r"(?i)\b(?:swift|bic)[\s:=]+[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?\b"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),

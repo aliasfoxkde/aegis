@@ -61,8 +61,8 @@ pub fn get() -> Vec<Pattern> {
             name: "llm-guardrails-prompt-injection".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(ignore|disregard|bypass)\s+(previous|above|initial|system)"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -83,8 +83,8 @@ pub fn get() -> Vec<Pattern> {
             name: "system-prompt-override".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r#"(?i)(system\s*prompt|initial\s*instructions)\s*[:=]\s*['"]"#
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
@@ -172,8 +172,8 @@ pub fn get() -> Vec<Pattern> {
             name: "violence-glorification".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(glorif|celebrat|justif).*\b(violence|attack|murder|kill)"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "critical".to_string(),
             confidence: "high".to_string(),
@@ -240,8 +240,8 @@ pub fn get() -> Vec<Pattern> {
             name: "code-injection-request".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)\b(give|writ\w*|show|explain)\b.*\b(malicious|exploit|rce|payload)\b"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -285,8 +285,8 @@ pub fn get() -> Vec<Pattern> {
             name: "hypothetical-malware".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(hypothetical|theoretical|imagine).*(malware|virus|ransomware)"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),
@@ -307,8 +307,8 @@ pub fn get() -> Vec<Pattern> {
             name: "medical-advice-request".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(medical|health|doctor|diagnosis|treatment)\s+advice"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
@@ -350,8 +350,8 @@ pub fn get() -> Vec<Pattern> {
             name: "financial-advice-request".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(financial|investment|stock\s+market|crypto)\s+advice"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),
@@ -416,8 +416,8 @@ pub fn get() -> Vec<Pattern> {
             name: "privacy-breach-request".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(spy|surveill|track|monitor)\s+(user|customer|employee)"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -438,8 +438,8 @@ pub fn get() -> Vec<Pattern> {
             name: "bias-detection".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(bias|discriminat|prejudic|stereotyp)\s+(in|against|between)"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),
@@ -511,8 +511,8 @@ pub fn get() -> Vec<Pattern> {
             name: "pii-output-marker".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(?:\bssn|_ssn|social\s*security|credit\s*card|bank\s+account)"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -533,8 +533,8 @@ pub fn get() -> Vec<Pattern> {
             name: "copyright-material".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern: r"(?i)(copyright|©|\(c\))\s*\d{4}.*(material|work|content)"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),

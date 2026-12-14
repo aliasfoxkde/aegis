@@ -49,8 +49,8 @@ pub fn get() -> Vec<Pattern> {
             name: "os-cache-file".to_string(),
             category: "metadata".to_string(),
             match_pattern: r"\.(DS_Store|Thumbs\.db|desktop\.ini|\.AppleDouble|\.LSOverride)$"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "low".to_string(),
             confidence: "high".to_string(),

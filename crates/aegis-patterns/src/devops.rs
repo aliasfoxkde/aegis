@@ -17,8 +17,8 @@ pub fn get() -> Vec<Pattern> {
             // command syntax. Natural-language prose and source comments often
             // contain words such as "skip tests" without bypassing anything.
             match_pattern: r"(?i)(?:--no-verify|continue-on-error\s*:\s*true|(?:bypass|skip|disable|ignore)[\s_-]*(?:ci|pipeline|checks?|tests?|lint)|(?:ci|pipeline|checks?|tests?|lint)[\s_-]*(?:bypass|skip|disable|ignore))"
-            match_target: aegis_core::MatchTarget::Content,
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
