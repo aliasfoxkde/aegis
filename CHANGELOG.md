@@ -7,8 +7,13 @@ every release are attached to the matching GitHub release.
 
 ## [Unreleased]
 
+## [0.6.7] - 2026-12-14
+
 ### Fixed
 
+- CSS hexadecimal color literals are treated as complete tokens by the
+  `magic-number` rule, so colors no longer trigger numeric-literal findings;
+  genuine numeric controls such as a 15,000 ms timeout remain detectable.
 - The scheduled benchmark trend script now propagates report-parser errors
   while still accepting grep's normal no-match status.
 - The HITRUST pattern now links to its framework overview page instead of
@@ -835,7 +840,8 @@ every release are attached to the matching GitHub release.
 
 - Release pipeline fixes; supersedes the poisoned v0.2.6 draft release.
 
-[Unreleased]: https://github.com/aliasfoxkde/aegis/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/aliasfoxkde/aegis/compare/v0.6.6...HEAD
+[0.6.7]: https://github.com/aliasfoxkde/aegis/compare/v0.6.6...refs/pull/313/head
 [0.6.2]: https://github.com/aliasfoxkde/aegis/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/aliasfoxkde/aegis/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/aliasfoxkde/aegis/compare/v0.5.0...v0.6.0
