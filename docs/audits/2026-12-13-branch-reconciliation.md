@@ -1,7 +1,7 @@
-# Aegis branch reconciliation — 2026-12-13
+# Aegis branch reconciliation — 2026-12-13 (refreshed 2026-12-14)
 
 This snapshot compares every local branch except `main` with
-`origin/main` at `dea8706310586539f9816204e4abbc08b413d1e7`. `git cherry`
+`origin/main` at `8cb4d74755236c419463be3fe277b541733b61a8`. `git cherry`
 identifies patch-equivalent commits (`=`) and patch-unique commits (`+`); it
 does not prove that a unique change is still wanted or safe to replay. No
 branch with unique commits is deleted on ancestry or age alone.
@@ -16,10 +16,16 @@ branch with unique commits is deleted on ancestry or age alone.
 - Branches for closed, unmerged PRs #41, #120, #169, #198, and #209 retain
   unique content. Preserve them until the content is individually reviewed
   and either ported or explicitly retired.
-- Six clean topic worktrees, three worktrees with untracked files, and one
-  detached historical release checkout remain in addition to the clean main
-  checkout. The dirty worktrees are preserved; their untracked contents have
-  not been classified or removed.
+- All 11 registered worktrees are now clean: six topic worktrees, three
+  detached checkouts, the clean historical release checkout, and `main`.
+- The three formerly dirty worktrees were classified. The runtime-rule test
+  file was an unintegrated proposal with test-local regexes and no registered
+  rule; the Goose experiment was complete and its entropy insight is already
+  separately validated; the qualification JSON was a generated report from
+  an old checkout, not a managed-scan receipt. The proposal, reproducible
+  Goose source/report, and old JSON are checksummed in the local archive at
+  `~/.local/share/aegis-audit-archive/2026-12-14/`. Regenerable corpus and
+  build outputs were removed.
 - The only branch with no unique patch is `release/v0.2.3`. It is retained as
   a local historical pointer because there is no corresponding `v0.2.3` tag
   in this checkout. Removing it would discard the named release reference.
@@ -72,6 +78,5 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 The table proves preservation is the safe current disposition; it does not
 replace content review. The next pass should group branches by feature family,
 compare their unique patches with current `main`, and then record a specific
-port, archive, or retirement decision. Do not bulk-delete branches or prune
-their worktrees. Reconcile the three untracked worktrees separately after
-each untracked file is identified and classified.
+port, archive, or retirement decision. All registered worktrees are clean;
+do not bulk-delete branches or prune checkouts solely based on age.
