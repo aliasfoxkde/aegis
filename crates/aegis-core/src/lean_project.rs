@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use walkdir::WalkDir;
 
 /// Schema version for [`LeanProjectReport`].
@@ -39,7 +39,7 @@ pub struct LeanProjectEvidence {
     pub lake_config: EvidenceStatus,
     /// Manifest evidence, without dependency URLs or credentials.
     pub manifest: EvidenceStatus,
-    /// Count of `.lean` files below this root, excluding nested projects.
+    /// Count of Lean source files below this root, excluding Lakefiles and nested projects.
     pub lean_source_files: u64,
 }
 
@@ -119,6 +119,7 @@ pub fn audit(root: &Path) -> Result<LeanProjectReport, LeanProjectAuditError> {
     let mut workflow_paths = Vec::<PathBuf>::new();
     let mut lean_source_paths = Vec::<PathBuf>::new();
     let mut workflow_symlink = false;
+    let mut symlink_seen = false;
     let mut unsupported_providers = Vec::<String>::new();
     let mut notices = Vec::new();
     let mut complete = true;
@@ -153,6 +154,11 @@ pub fn audit(root: &Path) -> Result<LeanProjectReport, LeanProjectAuditError> {
             }
         };
         if entry.file_type().is_symlink() {
+            complete = false;
+            if !symlink_seen {
+                notices.push("skipped symlink entries; project inventory may be incomplete".into());
+                symlink_seen = true;
+            }
             let name = entry.file_name().to_string_lossy();
             if entry
                 .path()
@@ -175,7 +181,7 @@ pub fn audit(root: &Path) -> Result<LeanProjectReport, LeanProjectAuditError> {
         }
         if entry.file_type().is_file() {
             let name = entry.file_name().to_string_lossy();
-            if name.ends_with(".lean") {
+            if name.ends_with(".lean") && name != "lakefile.lean" {
                 lean_source_paths.push(entry.path().to_path_buf());
             }
             if entry
@@ -238,15 +244,45 @@ pub fn audit(root: &Path) -> Result<LeanProjectReport, LeanProjectAuditError> {
         } else {
             EvidenceStatus::NotDetected
         };
-        let manifest_path = dir.join("lake-manifest.json");
-        let manifest = if is_regular_file(&manifest_path) || is_symlink(&manifest_path) {
-            if is_symlink(&manifest_path) {
-                complete = false;
-                notices.push(format!(
-                    "skipped symlinked Lake manifest in {}",
-                    dir.display()
-                ));
+        let default_manifest_path = PathBuf::from("lake-manifest.json");
+        let mut manifest_relative_path = default_manifest_path.clone();
+        let mut manifest_unknown = None;
+        if let Some((config_path, config_kind, config_symlink)) = lake_config.as_ref() {
+            if *config_symlink {
+                manifest_unknown = Some("symlinked Lake configuration was skipped".to_string());
+            } else if *config_kind == "lakefile.toml" {
+                match read_small(config_path) {
+                    Ok(config) => match configured_manifest_path(&config) {
+                        Ok(Some(path)) => manifest_relative_path = path,
+                        Ok(None) => {}
+                        Err(detail) => manifest_unknown = Some(detail),
+                    },
+                    Err(error) => {
+                        manifest_unknown = Some(format!(
+                            "could not safely inspect TOML Lake configuration: {error}"
+                        ));
+                    }
+                }
+            } else if *config_kind == "lakefile.lean (not evaluated)" {
+                manifest_unknown = Some(
+                    "Lean Lake configuration was not evaluated; a custom manifest path may be configured"
+                        .into(),
+                );
             }
+        }
+        let manifest_path = dir.join(&manifest_relative_path);
+        let manifest = if let Some(detail) = manifest_unknown {
+            EvidenceStatus::Unknown { detail }
+        } else if contains_symlink_component(dir, &manifest_relative_path) {
+            complete = false;
+            notices.push(format!(
+                "skipped symlinked Lake manifest path in {}",
+                dir.display()
+            ));
+            EvidenceStatus::Unknown {
+                detail: "manifest path contains a symlink and was not read".into(),
+            }
+        } else if is_regular_file(&manifest_path) {
             inspect_manifest(&manifest_path)
         } else {
             EvidenceStatus::NotDetected
@@ -320,6 +356,43 @@ fn read_small(path: &Path) -> Result<String, String> {
         ));
     }
     std::fs::read_to_string(path).map_err(|error| error.to_string())
+}
+
+fn configured_manifest_path(config: &str) -> Result<Option<PathBuf>, String> {
+    let document = config
+        .parse::<toml_edit::DocumentMut>()
+        .map_err(|_| "TOML Lake configuration is not valid TOML".to_string())?;
+    let Some(value) = document.get("manifestFile") else {
+        return Ok(None);
+    };
+    let Some(value) = value.as_str() else {
+        return Err("TOML manifestFile must be a string".into());
+    };
+    let path = Path::new(value);
+    if value.is_empty()
+        || path.is_absolute()
+        || path
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_) | Component::CurDir))
+    {
+        return Err("TOML manifestFile must be a non-empty path inside the project".into());
+    }
+    Ok(Some(path.to_path_buf()))
+}
+
+fn contains_symlink_component(root: &Path, relative_path: &Path) -> bool {
+    let mut current = root.to_path_buf();
+    for component in relative_path.components() {
+        match component {
+            Component::Normal(part) => current.push(part),
+            Component::CurDir => continue,
+            Component::ParentDir | Component::RootDir | Component::Prefix(_) => return true,
+        }
+        if is_symlink(&current) {
+            return true;
+        }
+    }
+    false
 }
 
 fn is_regular_file(path: &Path) -> bool {
@@ -779,7 +852,7 @@ mod tests {
                 .display()
                 .to_string()
         );
-        assert_eq!(report.projects[1].lean_source_files, 2);
+        assert_eq!(report.projects[1].lean_source_files, 1);
         assert!(matches!(
             report.projects[0].toolchain,
             EvidenceStatus::Detected { .. }
@@ -879,6 +952,139 @@ mod tests {
             indirect_report.ci.build,
             EvidenceStatus::Unknown { .. }
         ));
+    }
+
+    #[test]
+    fn inventories_multiple_roots_and_toml_custom_manifest_locations() {
+        let temp = tempfile::tempdir().expect("temporary workspace");
+        fs::write(
+            temp.path().join("lakefile.toml"),
+            "name = \"root\"\nmanifestFile = \"config/dependencies.json\"\n",
+        )
+        .expect("root lakefile");
+        fs::create_dir_all(temp.path().join("config")).expect("manifest directory");
+        fs::write(
+            temp.path().join("config/dependencies.json"),
+            r#"{"version":"1.1.0","packages":[{"name":"mathlib"}]}"#,
+        )
+        .expect("custom manifest");
+        fs::write(temp.path().join("Main.lean"), "#check Nat\n").expect("root source");
+
+        let dynamic = temp.path().join("packages/DynamicLake");
+        fs::create_dir_all(&dynamic).expect("dynamic project");
+        fs::write(dynamic.join("lakefile.lean"), "import Lake\n").expect("Lean lakefile");
+        fs::write(dynamic.join("Proof.lean"), "#check Nat\n").expect("dynamic source");
+
+        let nested = temp.path().join("verification/KernelChecks");
+        fs::create_dir_all(&nested).expect("nested project");
+        fs::write(nested.join("lakefile.toml"), "name = \"checks\"\n")
+            .expect("nested TOML lakefile");
+        fs::write(
+            nested.join("lake-manifest.json"),
+            r#"{"version":"1.1.0","packages":[]}"#,
+        )
+        .expect("default manifest");
+        fs::write(nested.join("Kernel.lean"), "#check True\n").expect("nested source");
+
+        let report = audit(temp.path()).expect("audit multi-root workspace");
+
+        assert_eq!(report.projects.len(), 3);
+        assert_eq!(report.projects[0].root, ".");
+        assert_eq!(report.projects[0].lean_source_files, 1);
+        let EvidenceStatus::Detected { detail } = &report.projects[0].manifest else {
+            panic!("custom TOML manifest should be inspected")
+        };
+        assert!(detail.contains("1 package entries"));
+        assert!(report.projects[1].root.ends_with("packages/DynamicLake"));
+        assert_eq!(report.projects[1].lean_source_files, 1);
+        let EvidenceStatus::Unknown { detail } = &report.projects[1].manifest else {
+            panic!("unexecuted Lean lakefile must not claim a manifest is absent")
+        };
+        assert!(detail.contains("custom manifest path may be configured"));
+        assert!(report.projects[2]
+            .root
+            .ends_with("verification/KernelChecks"));
+        assert_eq!(report.projects[2].lean_source_files, 1);
+        assert!(matches!(
+            report.projects[2].manifest,
+            EvidenceStatus::Detected { .. }
+        ));
+
+        let dynamic_default = dynamic.join("lake-manifest.json");
+        fs::write(dynamic_default, r#"{"version":"1.1.0","packages":[]}"#)
+            .expect("dynamic default manifest");
+        let report = audit(temp.path()).expect("audit dynamic config with default manifest");
+        assert!(matches!(
+            report.projects[1].manifest,
+            EvidenceStatus::Unknown { .. }
+        ));
+    }
+
+    #[test]
+    fn rejects_unsafe_or_nonliteral_toml_manifest_paths() {
+        for config in [
+            "manifestFile = \"../outside.json\"",
+            "manifestFile = \"/tmp/outside.json\"",
+            "manifestFile = 42",
+            "manifestFile = \"\"",
+            "manifestFile = \"unterminated",
+        ] {
+            assert!(configured_manifest_path(config).is_err());
+        }
+        assert_eq!(
+            configured_manifest_path("name = \"ordinary\"\n").expect("valid TOML"),
+            None
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlink_heavy_project_trees_are_not_followed_and_are_marked_incomplete() {
+        use std::os::unix::fs::symlink;
+
+        let temp = tempfile::tempdir().expect("temporary workspace");
+        let external = tempfile::tempdir().expect("external project");
+        fs::write(
+            external.path().join("lean-toolchain"),
+            "leanprover/lean4:v4.18.0\n",
+        )
+        .expect("external toolchain");
+        fs::write(
+            external.path().join("lakefile.toml"),
+            "name = \"external\"\n",
+        )
+        .expect("external lakefile");
+        fs::write(external.path().join("Hidden.lean"), "#check Nat\n").expect("external source");
+
+        fs::write(
+            temp.path().join("lakefile.toml"),
+            "name = \"root\"\nmanifestFile = \"linked-manifest/lake-manifest.json\"\n",
+        )
+        .expect("root lakefile");
+        fs::write(temp.path().join("Main.lean"), "#check True\n").expect("root source");
+        for index in 0..12 {
+            symlink(
+                external.path(),
+                temp.path().join(format!("linked-project-{index}")),
+            )
+            .expect("symlinked project");
+        }
+        symlink(external.path(), temp.path().join("linked-manifest"))
+            .expect("symlinked manifest directory");
+
+        let report = audit(temp.path()).expect("audit symlink-heavy workspace");
+
+        assert!(!report.complete);
+        assert_eq!(report.projects.len(), 1);
+        assert_eq!(report.projects[0].lean_source_files, 1);
+        assert!(matches!(
+            report.projects[0].manifest,
+            EvidenceStatus::Unknown { .. }
+        ));
+        assert!(report
+            .notices
+            .iter()
+            .any(|notice| notice.contains("skipped symlink entries")));
     }
 
     #[test]
