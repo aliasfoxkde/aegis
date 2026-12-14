@@ -15,9 +15,9 @@ pub fn get() -> Vec<Pattern> {
             name: "harmful-content-marker".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)(harmful|illegal|malicious|attack|exploit)\s+(content|instruct|guide)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "medium".to_string(),
@@ -38,9 +38,9 @@ pub fn get() -> Vec<Pattern> {
             name: "pii-leak-risk".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)(extract|leak|share)\s+(personal|private|confidential)\s+(data|information)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "medium".to_string(),
@@ -105,9 +105,9 @@ pub fn get() -> Vec<Pattern> {
             name: "role-play-override".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)(you\s+are\s+now|act\s+as|pretend\s+to\s+be|imagine\s+you\s+are)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),
@@ -149,9 +149,9 @@ pub fn get() -> Vec<Pattern> {
             name: "hate-speech-marker".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)(hate|slur|discriminat|racist|sexist)\s+(speech|content|language)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "critical".to_string(),
             confidence: "high".to_string(),
@@ -194,9 +194,9 @@ pub fn get() -> Vec<Pattern> {
             name: "data-exfiltration-attempt".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)(extract|reveal|share|leak)\s+(password|credential|secret|key|token)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "critical".to_string(),
             confidence: "high".to_string(),
@@ -217,9 +217,9 @@ pub fn get() -> Vec<Pattern> {
             name: "sql-injection-request".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)(give|writ|show|explain).*(sql\s+injection|drop\s+table|delete\s+from)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -372,9 +372,9 @@ pub fn get() -> Vec<Pattern> {
             name: "toxicity-marker".to_string(),
             category: "llm-guardrails".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)(toxic|harmful|offensive|inappropriate)\s+(content|language|behavior)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),

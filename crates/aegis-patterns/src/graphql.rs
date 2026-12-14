@@ -42,9 +42,9 @@ pub fn get() -> Vec<Pattern> {
             name: "graphql-field-cost-undefined".to_string(),
             category: "graphql".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?:complexity|fieldCost|costAnalysis)\s*[:=]\s*(?:false|disabled|none)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
@@ -78,9 +78,9 @@ pub fn get() -> Vec<Pattern> {
             name: "graphql-query-depth-unlimited".to_string(),
             category: "graphql".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?:maxDepth|defaultMaxDepth|queryDepth)\s*[:=]\s*(?:0|null|undefined|false)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),

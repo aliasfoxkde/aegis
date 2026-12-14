@@ -290,9 +290,9 @@ pub fn get() -> Vec<Pattern> {
             name: "prototype-builtin-call".to_string(),
             category: "typescript".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"\.hasOwnProperty\s*\(|\.isPrototypeOf\s*\(|\.propertyIsEnumerable\s*\("
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "low".to_string(),
             confidence: "high".to_string(),

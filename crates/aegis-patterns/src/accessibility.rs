@@ -498,9 +498,9 @@ pub fn get() -> Vec<Pattern> {
             name: "blinking-content".to_string(),
             category: "accessibility".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i:animation.*:blink|@keyframes\s+.*\s+0%\s*\{\s*[^}]*opacity\s*:\s*0)"
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),
@@ -526,9 +526,9 @@ pub fn get() -> Vec<Pattern> {
             name: "aria-role-invalid".to_string(),
             category: "accessibility".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r#"(?i)role\s*=\s*["'](?:text|label|title|heading[2-6]|div|span|image)["']"#
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),

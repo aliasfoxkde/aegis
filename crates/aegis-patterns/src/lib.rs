@@ -148,7 +148,7 @@ pub mod typescript;
 pub mod web_development;
 pub mod web_security;
 
-pub use examples::example_for;
+pub use examples::{example_for, example_path_for};
 
 /// Get all pattern definitions
 #[must_use]

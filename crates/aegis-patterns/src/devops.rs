@@ -225,9 +225,9 @@ pub fn get() -> Vec<Pattern> {
             name: "ci-secret-hardcoded".to_string(),
             category: "devops".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r#"(?i)(gh_token|github_token|circle_token|jenkins_api).*['"][a-zA-Z0-9]{10,}"#
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "critical".to_string(),
             confidence: "high".to_string(),

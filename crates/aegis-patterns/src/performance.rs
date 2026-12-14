@@ -287,9 +287,9 @@ pub fn get() -> Vec<Pattern> {
             name: "force-reflow".to_string(),
             category: "performance".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)(offsetHeight|offsetWidth|scrollTop|scrollLeft|clientTop|clientLeft)\s*="
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
@@ -353,9 +353,9 @@ pub fn get() -> Vec<Pattern> {
             name: "regex-in-loop".to_string(),
             category: "performance".to_string(),
             match_pattern:
-            match_target: aegis_core::MatchTarget::Content,
                 r"(?i)for\s*\{[^}]*new\s+RegExp|for\s*\{[^}]*\.\.match\(|for\s*\{[^}]*\.\.test\("
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
