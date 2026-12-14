@@ -7,7 +7,7 @@ and quality phases. Status is updated as phases land.
 
 ---
 
-## Current state (snapshot 2026-12-14; main at `10836da`; v0.6.6 published 2026-11-24)
+## Current state (snapshot 2026-12-14; main at `0f41fcb`; v0.6.6 published 2026-11-24)
 
 | Dimension | State |
 | --- | --- |

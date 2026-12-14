@@ -255,6 +255,27 @@ This audit is a prioritization record, not evidence that pending external or
 future work is complete. Verify hosted checks and current branch state before
 closing the corresponding ledger items.
 
+### Current-state re-audit — 2026-12-14 (after PR #308)
+
+- Refreshed the canonical checkout to `origin/main` at `0f41fcb`. PR #308
+  merged after all 25 applicable required checks passed. No Aegis PRs are open;
+  issue #304 remains open to track release adoption of the CSS hex color fix.
+  The PR worktree remains registered and clean at its merged topic head.
+- PRs #305–#308 closed the builder package pinning, Aegis-side runner image
+  identity receipt, audit refresh, and magic-number false-positive work. The
+  `GITFORGE_CONTAINER_IMAGE_ID` receipt is now validated by Aegis, but an
+  end-to-end runtime digest is still unavailable until the separate GitForge
+  runner supplies it.
+- The remaining Aegis-controlled work is evidence-led: obtain a representative
+  production scan profile through an approved managed path before changing
+  file-read or ledger behavior; keep broader structural detection deferred
+  until parser-backed precision/recall fixtures exist; and keep the plan,
+  handoff, and branch reconciliation aligned as work lands. Control Center
+  gate promotion and Harness merge/receipt policy remain external owner items.
+- The per-platform test-count gate now records 1109 Linux/macOS tests and 1077
+  Windows tests across 34 binaries. PR #308's integration test added one test
+  on each platform, and its required platform matrix passed.
+
 ### Current-state re-audit — 2026-12-14 (main `0594bb9`)
 
 - Reconciled the canonical checkout, worktrees, local/remote branches, open

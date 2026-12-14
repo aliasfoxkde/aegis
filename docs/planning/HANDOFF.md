@@ -2,16 +2,21 @@
 
 **Last Updated:** 2026-12-14
 **Status:** Active — v0.6.6 is the current published release. Main is at
-`10836da` (PR #305); scanner optimization phases E1–E6 are merged. The
+`0f41fcb` (PR #308); scanner optimization phases E1–E6 are merged. PRs #305–#308
+also landed builder package pinning, runner image identity receipt support,
+post-release audit updates, and CSS hex color false-positive handling. PR #308
+passed all 25 applicable required checks. Issue #304 remains open for release
+adoption of the pattern fix. The
 [hill-climb roadmap](HILL_CLIMB_ROADMAP_2026-12-12.md) records measured
 results and remaining phases. The current branch and gap reviews are in the
 [systematic audit](../audits/2026-12-09-systematic-gap-audit.md) and
 [branch reconciliation](../audits/2026-12-13-branch-reconciliation.md).
-Verify open PR checks before treating proposed work as landed.
+At this evidence refresh, no Aegis PRs are open; verify current hosted state
+before treating later proposals as landed.
 **Location:** `/nas/Temp/repos/aegis`
 
 > **Current execution authority:** Use `/nas/Temp/repos/Platform-Architecture/docs/planning/HANDOFF_AUDIT_2026-08-13.md` for verified cross-repository findings and `/nas/Temp/repos/Platform-Architecture/docs/planning/CODEX_CLI_EXECUTION_PACKETS_2026-08-13.md` for bounded implementation sessions.
-**Evidence boundary (source baseline):** `origin/main` at `10836da11b5657abdcaaee7274000e00d9b5e38f`, verified 2026-12-14. PRs #301–#303 and #305 are merged with required CI checks passed. PR #305 pins Debian builder package inputs and records their manifest and recipe hashes; the GitForge runtime image digest remains outside the current runner contract. Older implementation receipts below retain their original dates and are historical evidence.
+**Evidence boundary (source baseline):** `origin/main` at `0f41fcb67e9944a6d557f90c569470a869ff02ad`, verified 2026-12-14 after PR #308. PRs #301–#303 and #305–#308 are merged with required checks passed. PR #305 pins Debian builder package inputs and records their manifest and recipe hashes; PR #307 adds a validated `GITFORGE_CONTAINER_IMAGE_ID` receipt field, but the GitForge runner does not yet provide that runtime identity. PR #308 prevents CSS hex colors from triggering the magic-number rule and updates platform test counts. Issue #304 remains open for release adoption. Older implementation receipts below retain their original dates and are historical evidence.
 **MSRV:** 1.88 (pinned by locked deps `time 0.3.55` / `ignore 0.4.33`; CI and
 the release builder image both use `rust:1.88`)
 
