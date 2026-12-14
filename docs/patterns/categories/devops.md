@@ -16,7 +16,7 @@ reference.
 | [`debug-endpoint`](#debug-endpoint) | low | medium | Debug/test endpoint detected |
 | [`docker-socket`](#docker-socket) | high | high | Docker socket reference detected |
 | [`dockerignore-missing`](#dockerignore-missing) | low | medium | Dockerignore file reference detected |
-| [`env-file-in-git`](#env-file-in-git) | high | high | .env file may be committed to git |
+| [`env-file-in-git`](#env-file-in-git) | high | high | Sensitive environment-file path detected |
 | [`exposed-port`](#exposed-port) | low | high | Exposed port in Dockerfile detected |
 | [`github-actions-mutable-ref`](#github-actions-mutable-ref) | medium | high | GitHub Actions dependency uses a tag or branch ref instead of a full commit SHA |
 | [`github-actions-write-all-permissions`](#github-actions-write-all-permissions) | high | high | GitHub Actions grants write access across all GITHUB_TOKEN permission scopes |
@@ -187,27 +187,34 @@ Dockerignore file reference detected
 
 ### env-file-in-git
 
-.env file may be committed to git
+Sensitive environment-file path detected
 
 | Field | Value |
 |-------|-------|
 | Severity | `high` |
 | Confidence | `high` |
-| Scope | `file content` |
-| Applies to | every text file |
+| Scope | `source path` — runs when filesystem, Git-index, or diff evidence establishes the path |
+| Applies to | all established source paths |
 | Binary files | skipped |
 | Tags | `git`, `secrets`, `devops` |
 
 **Match pattern** (Rust `regex` syntax):
 
 ```regex
-(?m)(?:^|[^\r\nA-Za-z0-9_.])\.env(\.\w+)?\b
+(?i)(?:^|[/\\])\.env(?:\.[^/\\]+)?$
 ```
 
-**Input that fires** (verified by the liveness test):
+**Exclude pattern** — a match span that also matches this
+regex is suppressed:
+
+```regex
+(?i)(?:^|[/\\])\.env\.(?:example|sample|template)$
+```
+
+**Source path that fires** (verified by the liveness test):
 
 ```text
-.env.cH5dv_bix8h
+config/.env.production
 ```
 
 ### exposed-port

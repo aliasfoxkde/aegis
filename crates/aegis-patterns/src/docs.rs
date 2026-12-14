@@ -67,8 +67,9 @@ Each pattern is a regex plus scoping and scoring metadata:
 - **Exclude** — an optional regex matched against the candidate match
   span; a hit suppresses the finding (used to exempt documentation
   examples and safe idioms).
-- **Scope** — file rules scan content; `scope: environment` rules only
-  run during `aegis scan --env`.
+- **Scope** — content rules scan file contents; path rules require an
+  established source path; `scope: environment` rules only run during
+  `aegis scan --env`.
 
 Every pattern ships enabled, and every pattern has a provably firing
 example enforced by the liveness test (`pattern_liveness.rs` in CI).

@@ -18,6 +18,9 @@ Each pattern is a regex plus scoping and scoring metadata:
 
 - **Match** — a Rust `regex`-syntax pattern matched against candidate
   file content (or environment values for `scope: environment` rules).
+- **Target** — content is the default. Path-targeted rules require an
+  established filesystem, Git-index, or diff path; a string's display label
+  alone does not establish a path.
 - **Severity** — `critical` (40 points), `high` (25), `medium` (10), or
   `low` (3) in the risk score; findings also drive the exit code.
 - **Confidence** — `high` (×1.0), `medium` (×0.7), or `low` (×0.4)
@@ -29,8 +32,9 @@ Each pattern is a regex plus scoping and scoring metadata:
 - **Exclude** — an optional regex matched against the candidate match
   span; a hit suppresses the finding (used to exempt documentation
   examples and safe idioms).
-- **Scope** — file rules scan content; `scope: environment` rules only
-  run during `aegis scan --env`.
+- **Scope** — content rules scan file contents; path rules require an
+  established source path; `scope: environment` rules only run during
+  `aegis scan --env`.
 
 Every pattern ships enabled, and every pattern has a provably firing
 example enforced by the liveness test (`pattern_liveness.rs` in CI).
