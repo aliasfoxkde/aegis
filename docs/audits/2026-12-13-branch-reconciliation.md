@@ -121,3 +121,18 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 - After those dispositions, 25 historical local non-main branches remain
   beyond the active PR branch. Each has at least one patch-unique commit;
   the next pass remains a feature-family review rather than age-based pruning.
+
+## Current closeout — after PR #294
+
+- PR #294 merged as `15355a3` after all 25 applicable checks passed. The
+  benchmark trend reporter now distinguishes a parser execution error from
+  grep's normal no-match status; the contract suite covers both. The
+  HITRUST reference now points to its verified framework overview page.
+- Its temporary worktree and local branch were removed after preserving the
+  exact source head under `archive/aegis-pr294-bench-trend-fix-20261214`.
+  The old benchmark branch was archived after its remaining parser fix and
+  citation updates were confirmed in main.
+- There are 25 active local non-main branches, each with at least one
+  patch-unique commit. All nine long-lived worktrees, including `main`, are
+  clean; no Aegis PR is open. The historical feature-family review remains
+  open. Harness PR #32 remains blocked on its required GitForge receipt.
