@@ -31,14 +31,14 @@ use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::scanner::Scanner;
-use crate::{Finding, ScanReceipt, ScanStats};
+use crate::{Finding, ScanReceipt, ScanStats, DEFAULT_MAX_FILE_SIZE};
 
 /// Work request to be scanned
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkRequest {
     /// Unique identifier for the work request
     pub work_request_id: String,
-    /// Content to scan (e.g., diff, patch, or file content)
+    /// Content to scan (e.g., diff, patch, or file content), limited to 10 MiB.
     pub content: String,
     /// Source identifier (e.g., file path, PR number)
     pub source: String,
@@ -560,6 +560,15 @@ impl ControlCenterAdapter {
             ));
         }
 
+        let content_bytes = u64::try_from(request.content.len()).map_err(|_| {
+            AdapterError::MalformedInput("Work request content size is unsupported".to_string())
+        })?;
+        if content_bytes > DEFAULT_MAX_FILE_SIZE {
+            return Err(AdapterError::MalformedInput(format!(
+                "Work request content exceeds the {DEFAULT_MAX_FILE_SIZE}-byte scan limit"
+            )));
+        }
+
         if request.work_request_id.is_empty() {
             return Err(AdapterError::MalformedInput(
                 "Work request ID is empty".to_string(),
@@ -871,6 +880,24 @@ mod tests {
             result.unwrap_err(),
             AdapterError::MalformedInput(_)
         ));
+    }
+
+    #[test]
+    fn test_adapter_scan_work_rejects_content_over_default_limit() {
+        let mut adapter = ControlCenterAdapter::new();
+        let request = WorkRequest {
+            work_request_id: "wr-too-large".to_string(),
+            content: "x".repeat(
+                usize::try_from(DEFAULT_MAX_FILE_SIZE).expect("default file limit fits usize") + 1,
+            ),
+            source: "test.rs".to_string(),
+        };
+
+        let error = adapter.scan_work_sync(request).unwrap_err();
+        assert!(
+            matches!(error, AdapterError::MalformedInput(message) if message.contains("scan limit"))
+        );
+        assert!(adapter.get_evidence().is_empty());
     }
 
     #[test]

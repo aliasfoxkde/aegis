@@ -230,11 +230,15 @@ enum AdapterCommands {
         source: String,
 
         /// Inline content to scan (mutually exclusive with --content-file)
-        #[arg(long)]
+        #[arg(
+            long,
+            required_unless_present = "content_file",
+            conflicts_with = "content_file"
+        )]
         content: Option<String>,
 
         /// Read the content from this file (mutually exclusive with --content)
-        #[arg(long)]
+        #[arg(long, required_unless_present = "content", conflicts_with = "content")]
         content_file: Option<PathBuf>,
 
         /// Persist redacted evidence records to this JSON path
@@ -487,7 +491,7 @@ async fn main() -> Result<()> {
                 content_file,
                 evidence_output,
             } => {
-                let outcome = adapter::run_adapter_scan(adapter::AdapterScanOptions {
+                let outcome = adapter::run_adapter_scan(&adapter::AdapterScanOptions {
                     work_request_id,
                     source,
                     content,

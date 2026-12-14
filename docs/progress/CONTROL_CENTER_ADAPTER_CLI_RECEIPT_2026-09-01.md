@@ -7,6 +7,14 @@
 the Aegis CLI in the smallest maintainable way, with a documented command,
 input/output contract, and real unit + integration tests.
 
+> **Historical snapshot:** this receipt records the 2026-09-01 proposal branch,
+> not current validation. The implementation was later adapted to the current
+> CLI and core APIs. The authoritative current contract is in
+> [the CLI guide](../guides/CLI.md): adapter content is bounded to 10 MiB,
+> invalid command-line arguments exit 2, and fail-closed adapter results exit
+> 3. The historical command and exit-code details below are preserved as
+> written and must not be used as current behavior.
+
 ---
 
 ## Summary

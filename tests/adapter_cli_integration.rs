@@ -82,7 +82,7 @@ fn adapter_scan_clean_content_returns_pass_exit_zero() {
 }
 
 #[test]
-fn adapter_scan_missing_content_returns_blocked_with_exit_two() {
+fn adapter_scan_missing_content_is_a_usage_error() {
     let output = aegis_cmd()
         .args([
             "adapter",
@@ -95,24 +95,13 @@ fn adapter_scan_missing_content_returns_blocked_with_exit_two() {
         .output()
         .expect("spawn aegis");
 
-    assert_eq!(
-        output.status.code(),
-        Some(2),
-        "stderr: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let json = parse_stdout_json(&output.stdout);
-    assert_eq!(json["scan_result"], "blocked");
-    assert_eq!(json["allows_work"], false);
-    assert!(
-        json["error"].as_str().unwrap_or("").contains("--content"),
-        "error field should mention the missing flag: {}",
-        json["error"]
-    );
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--content"));
 }
 
 #[test]
-fn adapter_scan_empty_content_returns_blocked_with_exit_two() {
+fn adapter_scan_empty_content_returns_blocked_with_exit_three() {
     let output = aegis_cmd()
         .args([
             "adapter",
@@ -127,7 +116,7 @@ fn adapter_scan_empty_content_returns_blocked_with_exit_two() {
         .output()
         .expect("spawn aegis");
 
-    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(output.status.code(), Some(3));
     let json = parse_stdout_json(&output.stdout);
     assert_eq!(json["scan_result"], "blocked");
     assert_eq!(json["allows_work"], false);
@@ -149,7 +138,7 @@ fn adapter_scan_empty_work_request_id_returns_blocked() {
         .output()
         .expect("spawn aegis");
 
-    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(output.status.code(), Some(3));
     let json = parse_stdout_json(&output.stdout);
     assert_eq!(json["scan_result"], "blocked");
     assert!(json["error"].as_str().unwrap_or("").contains("empty"));
@@ -176,15 +165,9 @@ fn adapter_scan_both_content_and_content_file_rejected() {
 
     std::fs::remove_file(&fixture).ok();
 
-    assert_eq!(
-        output.status.code(),
-        Some(2),
-        "stderr: {}",
-        String::from_utf8_lossy(&output.stderr)
-    );
-    let json = parse_stdout_json(&output.stdout);
-    assert_eq!(json["scan_result"], "blocked");
-    assert!(json["error"].as_str().unwrap_or("").contains("exactly one"));
+    assert_eq!(output.status.code(), Some(2));
+    assert!(output.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("cannot be used with"));
 }
 
 #[test]
@@ -236,7 +219,7 @@ fn adapter_scan_missing_content_file_is_blocked() {
         .output()
         .expect("spawn aegis");
 
-    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(output.status.code(), Some(3));
     let json = parse_stdout_json(&output.stdout);
     assert_eq!(json["scan_result"], "blocked");
     assert!(json["error"]

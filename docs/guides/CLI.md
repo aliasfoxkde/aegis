@@ -286,8 +286,11 @@ aegis adapter scan [options]
 
 | Flag | Description |
 |------|-------------|
-| `--content` | Inline content to scan |
-| `--content-file` | Path to a file whose contents will be scanned |
+| `--content` | Inline content to scan (at most 10 MiB) |
+| `--content-file` | Path to a file whose contents will be scanned (at most 10 MiB, read with a hard bound) |
+
+The same 10 MiB limit applies to `WorkRequest` values passed through the
+core adapter API. Oversized content is blocked before hashing or scanning.
 
 **Optional flags:**
 
@@ -316,8 +319,8 @@ aegis adapter scan [options]
 |------|---------|
 | 0 | `pass` — no findings, work may proceed |
 | 1 | `fail` — findings present, work may proceed |
-| 2 | `blocked` — adapter failed closed; do **not** proceed |
-| 3 | Invalid arguments |
+| 2 | Invalid command-line arguments (Clap usage error) |
+| 3 | `blocked` — adapter failed closed; do **not** proceed |
 
 **Examples:**
 

@@ -15,8 +15,8 @@
 //! * `--work-request-id` and `--source` are required.
 //! * Exactly one of `--content` or `--content-file` is required; the
 //!   other may be omitted.
-//! * When `--content-file` is supplied the file is read fully and its
-//!   bytes are used as the work-request content.
+//! * `--content-file` is read with an upper bound matching the scanner's
+//!   default 10 MiB file limit.
 //! * `--evidence-output`, when present, receives a JSON array of
 //!   evidence records persisted atomically by the adapter.
 //!
@@ -26,23 +26,28 @@
 //! |------|---------------------------------------------------------------|
 //! | 0    | `Pass` — work may proceed, no findings                        |
 //! | 1    | `Fail` — work may proceed, findings present                   |
-//! | 2    | `Blocked` — adapter failed closed (do **not** proceed)        |
-//! | 3    | Invalid arguments (clap parse failure surfaces as code 3)     |
+//! | 2    | Invalid command-line arguments (Clap usage error)             |
+//! | 3    | `Blocked` — adapter failed closed (do **not** proceed)        |
 //!
 //! The exit-code mapping matches the existing `aegis scan` reference
 //! table in `docs/guides/CLI.md` so callers can rely on a single rule.
 
 use aegis_core::control_center_adapter::{
-    AdapterError, ControlCenterAdapter, ScanResult, WorkRequest,
+    AdapterError, ControlCenterAdapter, LifecycleRecord, ScanResult, WorkRequest,
 };
 use serde::Serialize;
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
+
+const MAX_WORK_REQUEST_BYTES: u64 = aegis_core::DEFAULT_MAX_FILE_SIZE;
 
 /// Options consumed by `run_adapter_scan` (mirrors the clap definition).
 #[derive(Debug, Clone)]
 pub struct AdapterScanOptions {
+    /// Stable identifier for the control-center work request.
     pub work_request_id: String,
+    /// Source identifier, such as a repository path or pull request number.
     pub source: String,
     /// Inline content, mutually exclusive with `content_file`.
     pub content: Option<String>,
@@ -67,17 +72,27 @@ struct CompletedResult {
 /// Outcome of one adapter scan invocation.
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
 pub struct AdapterScanResponse {
+    /// Identifier echoed from the work request.
     pub work_request_id: String,
+    /// Adapter verdict: pass, fail with findings, or blocked.
     pub scan_result: ScanResult,
+    /// Whether the caller may proceed with the work request.
     pub allows_work: bool,
+    /// SHA-256 reference for the scanned content.
     pub evidence_ref: String,
+    /// Number of findings in the scan.
     pub finding_count: usize,
+    /// Highest severity among findings, when any were reported.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub highest_severity: Option<String>,
+    /// Final adapter lifecycle state.
     pub lifecycle_state: String,
+    /// Number of lifecycle transitions recorded for this request.
     pub transition_count: usize,
+    /// Evidence output path, when persistence was requested and succeeded.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub evidence_path: Option<String>,
+    /// Failure detail when the request was blocked.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
 }
@@ -132,12 +147,17 @@ impl AdapterScanResponse {
 /// Exit code returned to the shell by the adapter subcommand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AdapterExitCode {
+    /// No findings; the request may proceed.
     Pass = 0,
+    /// Findings were reported; the existing adapter policy permits proceeding.
     Fail = 1,
-    Blocked = 2,
+    /// The request could not be scanned or persisted safely; do not proceed.
+    Blocked = 3,
 }
 
 impl AdapterExitCode {
+    /// Return the process exit code represented by this outcome.
+    #[must_use]
     pub fn as_i32(self) -> i32 {
         self as i32
     }
@@ -146,7 +166,9 @@ impl AdapterExitCode {
 /// Outcome combining the rendered response and the exit code.
 #[derive(Debug, Clone)]
 pub struct AdapterScanOutcome {
+    /// JSON response to render on stdout.
     pub response: AdapterScanResponse,
+    /// Exit status for the process.
     pub exit_code: AdapterExitCode,
 }
 
@@ -155,6 +177,12 @@ pub struct AdapterScanOutcome {
 /// Returns `Err(message)` when neither flag is provided, when both are
 /// supplied, or when reading the file fails. The message is suitable for
 /// surfacing in `AdapterScanResponse::error` and on stderr.
+///
+/// # Errors
+///
+/// Returns an error when the options do not select exactly one content
+/// source, when the file cannot be read, or when its contents exceed the
+/// scanner's byte limit or are not valid UTF-8.
 pub fn resolve_content(opts: &AdapterScanOptions) -> Result<String, String> {
     match (opts.content.as_ref(), opts.content_file.as_ref()) {
         (Some(_), Some(_)) => {
@@ -162,17 +190,51 @@ pub fn resolve_content(opts: &AdapterScanOptions) -> Result<String, String> {
         }
         (None, None) => Err("one of --content or --content-file is required".to_string()),
         (Some(content), None) => Ok(content.clone()),
-        (None, Some(path)) => fs::read_to_string(path)
-            .map_err(|error| format!("failed to read content from {}: {error}", path.display())),
+        (None, Some(path)) => read_content_file(path, MAX_WORK_REQUEST_BYTES),
     }
+}
+
+fn read_content_file(path: &Path, max_bytes: u64) -> Result<String, String> {
+    let mut file = fs::File::open(path)
+        .map_err(|error| format!("failed to read content from {}: {error}", path.display()))?;
+    let metadata = file
+        .metadata()
+        .map_err(|error| format!("failed to inspect content file {}: {error}", path.display()))?;
+    if metadata.len() > max_bytes {
+        return Err(format!(
+            "content file {} is {} bytes, exceeding the {max_bytes}-byte scan limit",
+            path.display(),
+            metadata.len()
+        ));
+    }
+
+    let mut bytes = Vec::new();
+    file.by_ref()
+        .take(max_bytes.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("failed to read content from {}: {error}", path.display()))?;
+    if bytes.len() as u64 > max_bytes {
+        return Err(format!(
+            "content file {} grew beyond the {max_bytes}-byte scan limit while reading",
+            path.display()
+        ));
+    }
+
+    String::from_utf8(bytes).map_err(|error| {
+        format!(
+            "content file {} is not valid UTF-8: {error}",
+            path.display()
+        )
+    })
 }
 
 /// Run one adapter scan synchronously. Pure data flow — no I/O beyond
 /// the optional file reads and evidence persistence — so the function
 /// is straightforward to test.
-pub fn run_adapter_scan(opts: AdapterScanOptions) -> AdapterScanOutcome {
+#[must_use]
+pub fn run_adapter_scan(opts: &AdapterScanOptions) -> AdapterScanOutcome {
     let work_request_id = opts.work_request_id.clone();
-    let content = match resolve_content(&opts) {
+    let content = match resolve_content(opts) {
         Ok(content) => content,
         Err(message) => {
             return AdapterScanOutcome {
@@ -210,22 +272,19 @@ pub fn run_adapter_scan(opts: AdapterScanOptions) -> AdapterScanOutcome {
 
     match adapter.scan_work_sync(request) {
         Ok(scan_result) => {
-            let lifecycle_state = adapter
-                .get_lifecycle(&work_request_id)
-                .map(|record| format!("{:?}", record.current_state).to_lowercase())
-                .unwrap_or_else(|| "unknown".to_string());
+            let lifecycle_state = adapter.get_lifecycle(&work_request_id).map_or_else(
+                || "unknown".to_string(),
+                |record| format!("{:?}", record.current_state).to_lowercase(),
+            );
             let transition_count = adapter
                 .get_lifecycle(&work_request_id)
-                .map(|record| record.transition_count())
-                .unwrap_or(0);
+                .map_or(0, LifecycleRecord::transition_count);
             let evidence_ref = adapter
                 .get_evidence_for_work(&work_request_id)
-                .map(|record| record.evidence_ref.clone())
-                .unwrap_or_default();
+                .map_or_else(String::new, |record| record.evidence_ref.clone());
             let finding_count = adapter
                 .get_evidence_for_work(&work_request_id)
-                .map(|record| record.finding_count)
-                .unwrap_or(0);
+                .map_or(0, |record| record.finding_count);
             let highest_severity = adapter
                 .get_evidence_for_work(&work_request_id)
                 .and_then(|record| record.highest_severity.clone());
@@ -272,18 +331,16 @@ pub fn run_adapter_scan(opts: AdapterScanOptions) -> AdapterScanOutcome {
             }
         }
         Err(error) => {
-            let lifecycle_state = adapter
-                .get_lifecycle(&work_request_id)
-                .map(|record| format!("{:?}", record.current_state).to_lowercase())
-                .unwrap_or_else(|| "unknown".to_string());
+            let lifecycle_state = adapter.get_lifecycle(&work_request_id).map_or_else(
+                || "unknown".to_string(),
+                |record| format!("{:?}", record.current_state).to_lowercase(),
+            );
             let transition_count = adapter
                 .get_lifecycle(&work_request_id)
-                .map(|record| record.transition_count())
-                .unwrap_or(0);
+                .map_or(0, LifecycleRecord::transition_count);
             let evidence_ref = adapter
                 .get_evidence_for_work(&work_request_id)
-                .map(|record| record.evidence_ref.clone())
-                .unwrap_or_default();
+                .map_or_else(String::new, |record| record.evidence_ref.clone());
             AdapterScanOutcome {
                 response: AdapterScanResponse::blocked(
                     &work_request_id,
@@ -306,6 +363,7 @@ fn persist_evidence(adapter: &ControlCenterAdapter, path: &Path) -> Result<(), S
 
 /// Map an adapter error to the human-readable classification used in CLI
 /// error messages. Kept here so the run function and tests can share it.
+#[must_use]
 pub fn classify_error(error: &AdapterError) -> &'static str {
     match error {
         AdapterError::ScannerError(_) => "scanner_error",
@@ -332,7 +390,7 @@ mod tests {
 
     #[test]
     fn run_adapter_scan_clean_content_emits_pass() {
-        let outcome = run_adapter_scan(baseline_opts());
+        let outcome = run_adapter_scan(&baseline_opts());
         assert_eq!(outcome.exit_code, AdapterExitCode::Pass);
         assert_eq!(outcome.response.scan_result, ScanResult::Pass);
         assert!(outcome.response.allows_work);
@@ -345,7 +403,7 @@ mod tests {
 
     #[test]
     fn run_adapter_scan_records_lifecycle_progress() {
-        let outcome = run_adapter_scan(baseline_opts());
+        let outcome = run_adapter_scan(&baseline_opts());
         // Pending -> Accepted -> Running -> Completed = 4 transitions
         assert_eq!(outcome.response.lifecycle_state, "completed");
         assert_eq!(outcome.response.transition_count, 4);
@@ -355,7 +413,7 @@ mod tests {
     fn run_adapter_scan_rejects_empty_content() {
         let mut opts = baseline_opts();
         opts.content = Some(String::new());
-        let outcome = run_adapter_scan(opts);
+        let outcome = run_adapter_scan(&opts);
         assert_eq!(outcome.exit_code, AdapterExitCode::Blocked);
         assert_eq!(outcome.response.scan_result, ScanResult::Blocked);
         assert!(!outcome.response.allows_work);
@@ -363,10 +421,20 @@ mod tests {
     }
 
     #[test]
+    fn read_content_file_enforces_byte_limit() {
+        let directory = tempfile::tempdir().expect("create temp dir");
+        let path = directory.path().join("input.txt");
+        fs::write(&path, b"12345").expect("write oversized input");
+
+        let error = read_content_file(&path, 4).expect_err("input over limit should fail");
+        assert!(error.contains("exceeding the 4-byte scan limit"));
+    }
+
+    #[test]
     fn run_adapter_scan_rejects_empty_work_request_id() {
         let mut opts = baseline_opts();
         opts.work_request_id = String::new();
-        let outcome = run_adapter_scan(opts);
+        let outcome = run_adapter_scan(&opts);
         assert_eq!(outcome.exit_code, AdapterExitCode::Blocked);
         assert!(outcome
             .response
@@ -381,7 +449,7 @@ mod tests {
         let mut opts = baseline_opts();
         opts.content = None;
         opts.content_file = None;
-        let outcome = run_adapter_scan(opts);
+        let outcome = run_adapter_scan(&opts);
         assert_eq!(outcome.exit_code, AdapterExitCode::Blocked);
         assert!(outcome
             .response
@@ -395,7 +463,7 @@ mod tests {
     fn run_adapter_scan_rejects_both_content_and_file() {
         let mut opts = baseline_opts();
         opts.content_file = Some(PathBuf::from("/tmp/anything"));
-        let outcome = run_adapter_scan(opts);
+        let outcome = run_adapter_scan(&opts);
         assert_eq!(outcome.exit_code, AdapterExitCode::Blocked);
         assert!(outcome
             .response
@@ -413,12 +481,12 @@ mod tests {
             "aegis_adapter_cli_{}_content.rs",
             std::process::id()
         ));
-        std::fs::write(&path, "fn helper() { println!(\"from file\"); }\n").unwrap();
+        fs::write(&path, "fn helper() { println!(\"from file\"); }\n").unwrap();
         opts.content_file = Some(path.clone());
-        let outcome = run_adapter_scan(opts);
+        let outcome = run_adapter_scan(&opts);
         assert_eq!(outcome.exit_code, AdapterExitCode::Pass);
         assert_eq!(outcome.response.finding_count, 0);
-        std::fs::remove_file(path).ok();
+        fs::remove_file(path).ok();
     }
 
     #[test]
@@ -426,7 +494,7 @@ mod tests {
         let mut opts = baseline_opts();
         opts.content = None;
         opts.content_file = Some(PathBuf::from("/definitely/does/not/exist/aegis.rs"));
-        let outcome = run_adapter_scan(opts);
+        let outcome = run_adapter_scan(&opts);
         assert_eq!(outcome.exit_code, AdapterExitCode::Blocked);
         assert!(outcome
             .response
@@ -444,16 +512,16 @@ mod tests {
             std::process::id()
         ));
         opts.evidence_output = Some(evidence_path.clone());
-        let outcome = run_adapter_scan(opts);
+        let outcome = run_adapter_scan(&opts);
         assert_eq!(outcome.exit_code, AdapterExitCode::Pass);
         assert_eq!(
             outcome.response.evidence_path.as_deref(),
             Some(evidence_path.to_string_lossy().as_ref())
         );
-        let raw = std::fs::read_to_string(&evidence_path).unwrap();
+        let raw = fs::read_to_string(&evidence_path).unwrap();
         assert!(raw.contains("wr-cli-001"));
         assert!(raw.contains("\"pass\""));
-        std::fs::remove_file(evidence_path).ok();
+        fs::remove_file(evidence_path).ok();
     }
 
     #[test]
@@ -516,7 +584,7 @@ mod tests {
 
     #[test]
     fn response_serializes_without_receipt_payload() {
-        let outcome = run_adapter_scan(baseline_opts());
+        let outcome = run_adapter_scan(&baseline_opts());
         let json = serde_json::to_string(&outcome.response).unwrap();
         assert!(json.contains("\"scan_result\":\"pass\""));
         assert!(json.contains("\"allows_work\":true"));
