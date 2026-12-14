@@ -15,6 +15,9 @@ every release are attached to the matching GitHub release.
   the findings result, unsupported files could pass without being inspected.
   Per-file read and decoding errors now produce incomplete receipts with
   exit code 3 as well, rather than generic exit 1 errors.
+- Prompt-injection pattern references now point to OWASP's maintained
+  prevention guidance instead of the intermittently failing
+  `www.promptguard.com` host.
 
 ### Added
 

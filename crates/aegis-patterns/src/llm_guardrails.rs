@@ -65,7 +65,7 @@ pub fn get() -> Vec<Pattern> {
             confidence: "high".to_string(),
             min_entropy: None,
             description: "Potential prompt injection attempt".to_string(),
-            reference: Some("https://www.promptguard.com/".to_string()),
+            reference: Some("https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html".to_string()),
             tags: vec![
                 "llm-guardrails".to_string(),
                 "prompt-injection".to_string(),
