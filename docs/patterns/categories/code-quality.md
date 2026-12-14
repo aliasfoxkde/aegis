@@ -277,14 +277,14 @@ Magic number detected
 **Match pattern** (Rust `regex` syntax):
 
 ```regex
-\b\d{4,}\b
+#[0-9A-Fa-f]{3,4}\b|#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\b|\b\d{4,}\b
 ```
 
 **Exclude pattern** — a match span that also matches this
 regex is suppressed:
 
 ```regex
-\A(?:(?:19|20)\d{2}|1000|1024|2048|4096|8192|16384|32768|65536|131072|262144|524288|1048576|2097152|4194304|8388608|16777216)\z
+\A(?:#[0-9A-Fa-f]{3,4}|#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?|(?:19|20)\d{2}|1000|1024|2048|4096|8192|16384|32768|65536|131072|262144|524288|1048576|2097152|4194304|8388608|16777216)\z
 ```
 **Input that fires** (verified by the liveness test; long
 token-shaped runs are elided here — the exact input is compiled into
