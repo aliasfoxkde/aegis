@@ -115,7 +115,15 @@ pub fn get() -> Vec<Pattern> {
         Pattern {
             name: "magic-number".to_string(),
             category: "code-quality".to_string(),
-            match_pattern: r"\b\d{4,}\b".to_string(),
+            // Rust's regex engine does not support lookbehind. Match valid
+            // CSS hex colors as whole tokens so the exclude gate can reject
+            // them without consuming a prefix from genuine numeric matches.
+            match_pattern: concat!(
+                r"#[0-9A-Fa-f]{3,4}\b|",
+                r"#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\b|",
+                r"\b\d{4,}\b"
+            )
+            .to_string(),
             match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "low".to_string(),
@@ -131,8 +139,10 @@ pub fn get() -> Vec<Pattern> {
             // calendar years and the byte-size / unit-conversion ladder
             // (1024..16777216, and the 1000 kilo/milli step). Arbitrary
             // thresholds such as 86400 or 65535-styled ports stay flagged.
+            // Valid CSS hexadecimal colors are also excluded as whole tokens.
             exclude: Some(concat!(
-                r"\A(?:(?:19|20)\d{2}",
+                r"\A(?:#[0-9A-Fa-f]{3,4}|#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?",
+                r"|(?:19|20)\d{2}",
                 r"|1000|1024|2048|4096|8192|16384|32768|65536|131072",
                 r"|262144|524288|1048576|2097152|4194304|8388608|16777216",
                 r")\z"
