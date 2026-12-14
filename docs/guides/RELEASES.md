@@ -124,9 +124,11 @@ the Debian archive keyring, following
 builder image records its installed package manifest at
 `/usr/share/aegis-builder/system-packages.txt`. Release attestations include
 the snapshot timestamp and SHA-256 of that manifest and the builder
-Dockerfile. The GitForge runner does not currently expose the actual runtime
-container image digest to pipeline jobs, so that digest remains an explicit
-provenance gap; the Dockerfile hash is not a substitute for it.
+Dockerfile. The release script records the runner-provided
+`GITFORGE_CONTAINER_IMAGE_ID` when it is a valid `sha256:<64 hex>` image ID;
+otherwise the attestation uses JSON `null`. The GitForge runner does not yet
+provide this value, so the actual runtime image identity remains an explicit
+provenance gap. The Dockerfile hash is not a substitute for it.
 
 The byte-reproducibility result above is evidence for the same built image
 and build inputs, not a guarantee that a future image rebuild is identical.
