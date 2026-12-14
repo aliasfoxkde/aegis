@@ -1,7 +1,6 @@
 """Keep manual release inputs out of generated shell source."""
 
 from pathlib import Path
-import re
 import subprocess
 import unittest
 
@@ -13,26 +12,19 @@ RELEASE_LIB = REPO_ROOT / "scripts/release/lib.sh"
 
 
 class ReleaseWorkflowTest(unittest.TestCase):
-    def test_github_cross_toolchain_matches_the_builder_image(self) -> None:
+    def test_github_fallback_uses_the_pinned_builder_image(self) -> None:
         workflow = WORKFLOW.read_text(encoding="utf-8")
         dockerfile = BUILDER_DOCKERFILE.read_text(encoding="utf-8")
-        zig_version = re.search(r"^ARG ZIG_VERSION=(.+)$", dockerfile, re.MULTILINE)
-        zig_sha256 = re.search(r"^ARG ZIG_SHA256=(.+)$", dockerfile, re.MULTILINE)
-        zigbuild_version = re.search(
-            r"^ARG CARGO_ZIGBUILD_VERSION=(.+)$", dockerfile, re.MULTILINE
+        self.assertIn("docker build --tag aegis-builder:1 scripts/release", workflow)
+        run_command = workflow.split("docker run --rm", maxsplit=1)[1]
+        self.assertLess(
+            run_command.index("aegis-builder:1"),
+            run_command.index("scripts/release/build.sh"),
         )
-        self.assertIsNotNone(zig_version)
-        self.assertIsNotNone(zig_sha256)
-        self.assertIsNotNone(zigbuild_version)
-        self.assertIn(f"zig_version={zig_version.group(1)}", workflow)
-        self.assertIn(f"zig_sha256={zig_sha256.group(1)}", workflow)
-        self.assertIn(
-            f"cargo install --locked --version {zigbuild_version.group(1)} cargo-zigbuild",
-            workflow,
-        )
-        self.assertIn("sha256sum --check --status", workflow)
-        self.assertIn("zig version", workflow)
-        self.assertIn("cargo-zigbuild --version", workflow)
+        self.assertIn("GITFORGE_CONTAINER_IMAGE_ID=${builder_image_id}", workflow)
+        self.assertIn("AEGIS_BUILDER_APT_SNAPSHOT", dockerfile)
+        self.assertIn("system-packages.txt", dockerfile)
+        self.assertIn("builder image apt snapshot does not match", RELEASE_BUILD.read_text(encoding="utf-8"))
 
     def test_release_tag_is_passed_as_environment_data(self) -> None:
         workflow = WORKFLOW.read_text(encoding="utf-8")
