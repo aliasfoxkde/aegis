@@ -36,8 +36,8 @@ The merged `formal-verification` rules scan `.lean` source for incomplete-proof 
 
 - Add `aegis audit lean PATH` with human and JSON output and a versioned schema.
 - Discover zero, one, or multiple nested roots using `lean-toolchain`, `lakefile.toml`, and `lakefile.lean`; associate `.lean` source counts without reading source bodies.
-- Honor `.gitignore` and `.aegisignore`; never follow symlinks during traversal, and mark symlinked config as incomplete/unknown; skip known build/cache directories.
-- Report versioned toolchain pins versus mutable selectors; report Lake config kind without evaluating it; validate manifest JSON object shape and package count without printing dependency URLs or credentials.
+- Honor `.gitignore` and `.aegisignore`; never follow symlinks during traversal, and mark skipped symlinks as incomplete/unknown; skip known build/cache directories.
+- Report versioned toolchain pins versus mutable selectors; report Lake config kind without evaluating it; validate manifest JSON object shape and package count without printing dependency URLs or credentials. Honor literal relative TOML `manifestFile` paths; leave dynamic paths in unevaluated `lakefile.lean` as unknown.
 - A no-project result is an explicit successful `not_detected` status unless the caller requests `--require project`.
 
 ### Phase 2 — CI configuration evidence (complete for GitHub Actions)
@@ -61,6 +61,12 @@ The merged `formal-verification` rules scan `.lean` source for incomplete-proof 
 - Full workspace tests, count gate, focused final-source tests, changed-crate Clippy/Rustdoc, `check-fast`, and hosted three-OS CI.
 - Measure a representative static project audit; target under 5 seconds for ordinary projects and publish the measured result, not a promise.
 - Review report privacy (no manifest URLs/secrets), deterministic ordering, and exit semantics; record the merge receipt.
+
+### Layout follow-up — static manifest and symlink boundaries (in progress)
+
+- Lake supports a configurable `manifestFile`; the auditor now reads a literal relative setting from TOML while keeping `lakefile.lean` unevaluated.
+- Regression fixtures cover three nested project roots, custom and default manifests, dynamic Lean Lake config, and repeated symlinked project paths.
+- Remaining evidence: run the focused core suite and hosted multi-platform checks; keep runtime/performance claims limited to measured repositories.
 
 ## Explicit non-goals for this delivery
 

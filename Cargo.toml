@@ -112,6 +112,7 @@ similar = "3.1"
 time = { version = "0.3", features = ["formatting"] }
 dirs = "7.0"
 serde_yaml = "0.9"
+toml_edit = "0.25.17"
 
 # Property-based testing
 proptest = "1.5"

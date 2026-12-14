@@ -14,6 +14,7 @@ keywords = ["security", "scanning", "pattern-matching", "secrets-detection"]
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+toml_edit = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = ["sync", "fs", "io-util", "rt", "macros"], optional = true }
 tracing = { workspace = true }
