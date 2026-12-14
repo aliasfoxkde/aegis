@@ -43,9 +43,17 @@ jobs:
         # zig supplies the linker for every cross target (glibc, Mach-O,
         # windows-gnu); see scripts/release/Dockerfile for the pinned version.
         run: |
-          pip install ziglang==0.16.0
-          cargo install --locked cargo-zigbuild
-          echo "${HOME}/.local/bin" >> "$GITHUB_PATH"
+          set -euo pipefail
+          zig_version=0.16.0
+          zig_sha256=70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00
+          curl -fsSL "https://ziglang.org/download/${zig_version}/zig-x86_64-linux-${zig_version}.tar.xz" -o /tmp/zig.tar.xz
+          echo "${zig_sha256}  /tmp/zig.tar.xz" | sha256sum --check --status
+          sudo mkdir -p /usr/local/zig
+          sudo tar -xJf /tmp/zig.tar.xz --strip-components=1 -C /usr/local/zig
+          sudo ln -s /usr/local/zig/zig /usr/local/bin/zig
+          cargo install --locked --version 0.24.1 cargo-zigbuild
+          zig version
+          cargo-zigbuild --version
       - name: Build release assets
         run: |
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
