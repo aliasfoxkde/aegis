@@ -530,6 +530,20 @@ fn test_scan_dir_with_unreadable_file_exits_3_not_0() {
 /// macOS alike.
 #[test]
 fn test_scan_per_file_binary_exits_3_not_0() {
+    let workflow = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../.github/workflows/aegis-scan.yml"),
+    )
+    .unwrap();
+    assert!(
+        workflow.contains(r#"scan --file "$file""#),
+        "the changed-file workflow must use explicit per-file mode; a bare path exits 1 before a receipt and this gate accepts 1 as findings"
+    );
+    assert!(
+        workflow.contains(r#"if [ "$code" -gt 1 ]"#),
+        "the changed-file workflow must block on incomplete-scan exit codes"
+    );
+
     let cfg = isolated_config();
     let dir = tempfile::TempDir::new().unwrap();
     let binary = dir.path().join("asset.bin");
