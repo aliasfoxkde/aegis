@@ -27,7 +27,7 @@ fn aegis_cmd() -> Command {
     cmd
 }
 
-fn write_temp_file(name: &str, body: &str) -> PathBuf {
+fn write_temp_file(name: &str, body: &str) -> std::io::Result<PathBuf> {
     let path = std::env::temp_dir().join(format!(
         "aegis_adapter_cli_{}_{}_{}",
         std::process::id(),
@@ -36,15 +36,11 @@ fn write_temp_file(name: &str, body: &str) -> PathBuf {
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_nanos())
     ));
-    std::fs::write(&path, body).expect("write temp fixture");
-    path
+    std::fs::write(&path, body).map(|()| path)
 }
 
-fn parse_stdout_json(stdout: &[u8]) -> Value {
-    let body = std::str::from_utf8(stdout).expect("stdout is utf-8");
-    serde_json::from_str(body).unwrap_or_else(|error| {
-        panic!("stdout is not valid JSON: {error}\nbody: {body}");
-    })
+fn parse_stdout_json(stdout: &[u8]) -> serde_json::Result<Value> {
+    serde_json::from_slice(stdout)
 }
 
 #[test]
@@ -69,7 +65,7 @@ fn adapter_scan_clean_content_returns_pass_exit_zero() {
         "stderr: {}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let json = parse_stdout_json(&output.stdout);
+    let json = parse_stdout_json(&output.stdout).expect("stdout is valid JSON");
     assert_eq!(json["work_request_id"], "wr-int-clean-001");
     assert_eq!(json["scan_result"], "pass");
     assert_eq!(json["allows_work"], true);
@@ -116,7 +112,7 @@ fn adapter_scan_empty_content_returns_blocked_with_exit_three() {
         .expect("spawn aegis");
 
     assert_eq!(output.status.code(), Some(3));
-    let json = parse_stdout_json(&output.stdout);
+    let json = parse_stdout_json(&output.stdout).expect("stdout is valid JSON");
     assert_eq!(json["scan_result"], "blocked");
     assert_eq!(json["allows_work"], false);
 }
@@ -138,14 +134,14 @@ fn adapter_scan_empty_work_request_id_returns_blocked() {
         .expect("spawn aegis");
 
     assert_eq!(output.status.code(), Some(3));
-    let json = parse_stdout_json(&output.stdout);
+    let json = parse_stdout_json(&output.stdout).expect("stdout is valid JSON");
     assert_eq!(json["scan_result"], "blocked");
     assert!(json["error"].as_str().unwrap_or("").contains("empty"));
 }
 
 #[test]
 fn adapter_scan_both_content_and_content_file_rejected() {
-    let fixture = write_temp_file("both_flags", "fn main() {}\n");
+    let fixture = write_temp_file("both_flags", "fn main() {}\n").expect("write fixture");
     let output = aegis_cmd()
         .args([
             "adapter",
@@ -174,7 +170,8 @@ fn adapter_scan_reads_content_file_and_reports_pass() {
     let fixture = write_temp_file(
         "content_file",
         "fn shipped() { println!(\"from file\"); }\n",
-    );
+    )
+    .expect("write fixture");
     let output = aegis_cmd()
         .args([
             "adapter",
@@ -197,7 +194,7 @@ fn adapter_scan_reads_content_file_and_reports_pass() {
         "stderr: {}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let json = parse_stdout_json(&output.stdout);
+    let json = parse_stdout_json(&output.stdout).expect("stdout is valid JSON");
     assert_eq!(json["scan_result"], "pass");
     assert_eq!(json["work_request_id"], "wr-int-file-001");
 }
@@ -219,7 +216,7 @@ fn adapter_scan_missing_content_file_is_blocked() {
         .expect("spawn aegis");
 
     assert_eq!(output.status.code(), Some(3));
-    let json = parse_stdout_json(&output.stdout);
+    let json = parse_stdout_json(&output.stdout).expect("stdout is valid JSON");
     assert_eq!(json["scan_result"], "blocked");
     assert!(json["error"]
         .as_str()
@@ -258,7 +255,7 @@ fn adapter_scan_persists_redacted_evidence_to_output_path() {
         "stderr: {}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let json = parse_stdout_json(&output.stdout);
+    let json = parse_stdout_json(&output.stdout).expect("stdout is valid JSON");
     assert_eq!(
         json["evidence_path"].as_str().unwrap_or(""),
         evidence_path.to_string_lossy()
@@ -294,8 +291,8 @@ fn adapter_scan_idempotent_replay_returns_same_result() {
     let second = cmd();
     assert_eq!(first.status.code(), Some(0));
     assert_eq!(second.status.code(), Some(0));
-    let first_json = parse_stdout_json(&first.stdout);
-    let second_json = parse_stdout_json(&second.stdout);
+    let first_json = parse_stdout_json(&first.stdout).expect("stdout is valid JSON");
+    let second_json = parse_stdout_json(&second.stdout).expect("stdout is valid JSON");
     assert_eq!(first_json["evidence_ref"], second_json["evidence_ref"]);
     assert_eq!(first_json["scan_result"], second_json["scan_result"]);
 }
