@@ -115,7 +115,7 @@ fn path_target_survives_yaml_and_core_bundle_roundtrip() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(
         dir.path().join("path-rule.yaml"),
-        r#"
+        r"
 - name: private-config-path
   category: devops
   match: '(?:^|/)private\.toml$'
@@ -124,7 +124,7 @@ fn path_target_survives_yaml_and_core_bundle_roundtrip() {
   severity: high
   confidence: high
   description: Private config path detected
-"#,
+",
     )
     .unwrap();
 
