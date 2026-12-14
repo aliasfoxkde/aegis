@@ -1,8 +1,8 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
-**Last updated:** 2026-12-13
-**Revision audited:** `main` @ `080d67d` (structural checkout state preserved)
-**Evidence:** merged PRs #263, #266–#279; hosted CI for E2–E6, Lean audit
+**Last updated:** 2026-12-14
+**Revision audited:** `main` @ `0594bb9` (PR #302)
+**Evidence:** merged PRs #263, #266–#279, #298–#302; hosted CI for E1–E6, Lean audit
 fixtures, managed-scan and self-scan evidence; E3/E4 before/after Criterion
 runs; scanner, MCP admission, and documentation drift regressions. This
 roadmap is the execution record;
@@ -47,6 +47,17 @@ The source-oriented checkouts are dominated by small files; the data-heavy
 Kaggle checkout has a different tail and at least one tracked file above
 Aegis's default 10 MiB cap. This inventory does not prove the distribution of
 files Aegis reads.
+
+#### Managed workload eligibility recheck 2026-12-14
+
+The harness job manager's approved Aegis scan profiles remain limited to the
+Firecraft and VIVERE roots; neither profile is a representative Aegis or
+general customer workload, and there is no Aegis-root profile. At 08:27 UTC,
+the manager health report showed the heavy/normal lane blocked by an active
+host storage lease, while light work remained available. No scan was
+submitted or moved outside the approved profile boundary. Production workload
+profiling therefore remains open; do not treat the earlier self-scan or
+tracked-file size inventory as a substitute.
 
 #### CI self-scan input profile 2026-12-13
 

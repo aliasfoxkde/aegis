@@ -255,6 +255,29 @@ This audit is a prioritization record, not evidence that pending external or
 future work is complete. Verify hosted checks and current branch state before
 closing the corresponding ledger items.
 
+### Current-state re-audit — 2026-12-14 (main `0594bb9`)
+
+- Reconciled the canonical checkout, worktrees, local/remote branches, open
+  pull requests, current main SHA, and PR #302's required check rollup. At the
+  start of this pass, main was clean at `0594bb9`; there were no open Aegis
+  PRs or topic worktrees, and the protected `origin/release/v0.1.3` ref
+  remained. This audit uses a separate documentation worktree/branch. PR
+  #302's required checks passed before merge; its separate post-merge workflow
+  run is not used as a substitute for that PR receipt.
+- The managed-run registry has no Aegis-root scan profile. Its approved
+  `firecraft-aegis-scan` and `vivere-aegis-scan` profiles are root-confined to
+  those projects. At 08:27 UTC, the manager reported the heavy/normal lane
+  blocked by an active host storage lease. No workload was submitted; the
+  production profiling item remains open pending an approved representative
+  profile and an available managed lane.
+- Aegis-owned follow-up from PR #301 is complete: the CLI adapter command is
+  present and covered by integration tests. Phase 16's failure matrix,
+  receipt API/UI, and clean-pipeline promotion remain Control-Center-side.
+  Harness PR #32 remains closed unmerged by its owner, without a same-commit
+  GitForge receipt. Neither external item is claimed as completed by Aegis.
+- Refreshed `docs/PLAN.md`, the handoff, and the performance roadmap to use
+  the current `0594bb9` evidence boundary and state these limits explicitly.
+
 ### Closeout refresh — after PR #301 (2026-12-14)
 
 - PR #301 merged as `dff8731` after 25 applicable checks passed. The
