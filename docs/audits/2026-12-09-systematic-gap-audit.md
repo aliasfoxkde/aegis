@@ -180,7 +180,7 @@ before changing file-read behavior.
 | P0 | Clear newly published RustSec findings and reconcile dependency PRs | Complete: PR #255 updated `serde_json` and `sha2`, regenerated notices, passed dependency checks, and merged; duplicate PR #254 is closed. | `cargo audit`, notices, dependency policy, and hosted required checks passed; no duplicate open dependency change. |
 | P0 | Finish scoped local-verification PR without bypassing policy | Complete: PR #272 added explicit hygiene/package/workspace scopes, bounded command timeouts, and a versioned JSON receipt. | Local package run and six contract tests passed; all required hosted checks passed; Phase 19 is closed in `docs/PLAN.md`. |
 | P1 | Close the harness job-manager defects and reconcile external Phase 8–9 work | The stale local/live profile mismatch is resolved. Harness PR #28 is merged with required CI green; PR #30 also merged green. The promotion gate now requires holdout evidence, nonzero thresholds, distinct fixture hashes, and finite tolerance. Runtime holdout isolation, managed-job orchestration, durable trials, authenticated approval, and measured behavioral lift remain external follow-up. PR #29's red Coverage check was merged; treat enforcement as a separate Harness branch-protection gap. | External runtime controls have an owner, implementation plan, and evidence, or are explicitly declined; required checks block merges when red. |
-| P1 | Establish a durable worktree/branch reconciliation routine | All nine long-lived worktrees are clean; the three formerly untracked artifact sets were classified and checksum-archived outside Git. PRs #292 and #294 incorporated reviewed gate fixes. Of 35 baseline refs, 25 active local non-main branches remain with patch-unique history; see [the refreshed branch reconciliation](2026-12-13-branch-reconciliation.md). Harness PR #32 has passing GitHub checks but lacks its required GitForge receipt. | Review each remaining branch's unique content and record a specific port/archive/retirement decision; retrieve the GitForge receipt before merging the Harness PR. |
+| P1 | Establish a durable worktree/branch reconciliation routine | The 2026-12-14 review archived superseded refs with exact local tags, leaving two active historical branches: the environment path-evidence proposal and the AI runtime rule proposal. A clean `perf/single-pass-attribution` checkout remains untouched at its prior main commit. See [the refreshed branch reconciliation](2026-12-13-branch-reconciliation.md). Harness PR #32 has passing GitHub checks but lacks its required GitForge receipt. | Re-author or explicitly retire each remaining proposal against current scanner APIs and corpus gates; retrieve the GitForge receipt before merging the Harness PR. |
 | P1 | Expand structural scanning only with parser-backed evidence | The bounded `pull_request_target` first slice is complete in PR #249. Keep broader checkout/artifact/reusable-workflow/permissions and later-execution analysis deferred until a supported-shape matrix and fixture corpus are ready. | Supported-shape matrix, precision/recall evidence, explicit unsupported cases, and regression fixtures precede any broadening. |
 | P2 | Validate project-level Lean audit against diverse repositories | Complete for current supported layouts: the Kaggle Hill Climb project (3 Lean files, 9 packages; five-run mean 0.01073 seconds), OpenAI NavierStokesAndEuler at `f9e8bc5` (2,659 Lean files, 11 packages; five-run mean 0.02678 seconds), and LeanProject at `a851469` (2 Lean files, 9 packages, 4 workflows; five-run mean 0.01769 seconds) all produced stable, complete reports without running Lean/Lake. PR #285 adds fixtures for literal TOML custom manifest paths, three nested roots, dynamic `lakefile.lean` uncertainty, rejected unsafe paths, and symlink-heavy layouts; its focused suite and hosted CI passed. The measurements use a debug CLI and include process startup; they are not general latency guarantees. | Keep the audit read-only and do not invoke Lean. Measure new repositories when they add a supported layout class; do not generalize runtime from these samples. |
 | P2 | Add cross-surface acceptance scenarios selectively | Decision: current CLI/MCP integration and output-contract suites already cover the identified wire behaviors; no uncovered scenario justified a Gherkin runtime or parallel acceptance layer in this audit. Revisit only when a concrete contract is missing. | A new user-visible contract is added in its native suite, or a future audit identifies a specific gap that benefits from Gherkin. |
@@ -256,3 +256,75 @@ before changing file-read behavior.
 This audit is a prioritization record, not evidence that pending external or
 future work is complete. Verify hosted checks and current branch state before
 closing the corresponding ledger items.
+
+### Re-audit refresh — 2026-12-14 (after PR #295)
+
+- The authoritative checkout is clean `main` at `fc69039`; there are no
+  merged changes after PR #295 at the start of this re-audit. Aegis PR #296
+  is in progress for a gate-parity false negative: replacing a workflow
+  command while retaining its step name was not detected. The focused Python
+  suite passes 32 cases; hosted checks were pending when this record was
+  written.
+- Six historically unique branches were archived after source/test review;
+  exact heads remain under local annotated tags. Nineteen historical local
+  branches still need individual feature-family dispositions. A new clean
+  `perf/single-pass-attribution` checkout was found at the same `main` commit
+  and left untouched because it had no diff or attributable owner.
+- The highest-priority unmerged code candidate found is the path-evidence
+  treatment for `env-file-in-git`. The current content-only rule has a
+  demonstrated precision and recall gap for file-path claims. An older
+  implementation exists, but its scanner/staged accounting API conflicts
+  with current `main`; porting it unchanged would discard newer scan stats
+  and path-class behavior. Re-author the seam, add mode-specific tests, and
+  preserve the distinction between working-tree presence and Git-index
+  evidence before promotion.
+- The same-commit GitForge receipt for Harness PR #32 remains unavailable
+  because `gitforge auth --status` reports no token. All reported GitHub
+  checks were successful; the external merge remains unverified and is not
+  represented as complete.
+
+### Closeout refresh — after PR #296
+
+- Aegis PR #296 merged as `d4e2df0` after all 23 required checks passed. It
+  closes the gate-parity false negative where an enforcement command could be
+  replaced while preserving a workflow step's display name. Both script-backed
+  and shell-only replacements are pinned by regression tests.
+- The audit refresh is submitted as PR #297. Its branch is rebased onto the
+  merged `main`; hosted checks for #297 are still pending at this snapshot.
+- The `perf/single-pass-attribution` worktree remains a clean checkout of
+  `fc69039`, one commit behind `main`, with no observed source diff.
+
+### Branch-family refresh — after PR #296
+
+- The fail-closed/SARIF family review confirmed that staged blob identity,
+  configured size checks, receipt-path injection, stale-report retirement,
+  and the SARIF classifier are represented in current source and tests.
+  Five branch heads were preserved under local annotated archive tags and
+  removed from active refs after mapping their behavior to merged PRs
+  #167/#175/#179/#180/#219. Fourteen historical branches remain for
+  individual review.
+- One branch-only environment-injection validation report remains recoverable
+  through its archive tag. The current gap ledger covers its runtime contract;
+  no source behavior was discarded.
+- The daemon/MCP config branch was verified against PR #199, including the
+  initialization/configuration race regression tests, and the MCP discovery
+  branch against current lifecycle and bounded-frame wire fixtures. Both
+  exact heads are locally archived; twelve historical branches remain for
+  individual review.
+- The release remapping helper, its contract tests, and current CI wiring
+  were verified against PR #205; its old branch was archived. Eleven
+  historical local branches remain for review.
+- The Dockerfile precision family was verified against merged PRs #113/#114
+  and the current filename-scoped liveness regression; its old branch was
+  archived, leaving ten historical local branches to review.
+- The pattern-count correction branch was archived after confirming its
+  677-pattern/35-category figures are superseded by the current catalog
+  (683/36) and `doc_count_drift` gate. Its exact head is retained under
+  `archive/aegis-pattern-count-source-correction-20261016-20261214`; nine
+  historical local branches remain for review.
+- The remaining Atheon parity, handoff reconciliation, SARIF P0, and Control
+  Center W2 branches were reviewed against current main and merged PRs #42
+  and #174, then archived with exact local annotated tags. Two historical
+  branches remain: the environment path-evidence proposal and the AI runtime
+  rule proposal. Both require re-authoring against current APIs and gates;
+  neither was promoted or discarded.
