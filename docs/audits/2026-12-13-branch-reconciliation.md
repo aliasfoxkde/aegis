@@ -72,13 +72,13 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 | `codex/aegis-shared-parity-20260919` | 1 | 0 | — | Preserve; unique work not mapped to a PR. |
 | `codex/aegis-staged-scan-hardening-20261016` | 14 | 0 | — | Preserve; unique work not mapped to a PR. |
 | `codex/aegis-strict-clippy-20260910` | 1 | 1 | — | Preserve; one unique commit plus equivalent history. |
-| `codex/benchmark-failure-propagation-20261120` | 2 | 0 | #209 closed | Preserve; unique content remains despite closed PR. |
-| `codex/junit-output-20261009` | 1 | 0 | — | Preserve; unique work not mapped to a PR. |
+| `codex/benchmark-failure-propagation-20261120` | 2 | 0 | #209 closed | Archived after its benchmark parser fix was ported and citation updates were confirmed in main; exact head retained under `archive/aegis-benchmark-failure-propagation-20261120`. |
+| `codex/junit-output-20261009` | 1 | 0 | — | Archived after JUnit output and its integration tests were confirmed in main; exact head retained under `archive/aegis-junit-output-20261009`. |
 | `codex/pa-handoff-aegis-sarif-20261011` | 1 | 0 | #174 merged | Preserve; branch head has unique commits after merged PR history. |
 | `docs/lean-inspired-fast-verification-plan-20261202` | 5 | 0 | — | Preserve; unique documentation work not mapped to a PR. |
 | `feat/daemon-config-effective` | 4 | 0 | #198 closed | Preserve; unique content remains despite closed PR. |
 | `feat/mcp-discovery` | 1 | 1 | #130 merged | Preserve; one unique follow-up commit remains. |
-| `fix/state-dir-self-scan` | 1 | 1 | — | Preserve; one unique follow-up commit remains. |
+| `fix/state-dir-self-scan` | 1 | 1 | — | Archived after `.aegis` state-directory exclusions and their regression tests were confirmed in main; exact head retained under `archive/aegis-state-dir-self-scan-20260925`. |
 | `platform-handoff/aegis-w1-01` | 1 | 0 | — | Preserve; unique work not mapped to a PR. |
 | `platform-handoff/aegis-w2-02` | 1 | 0 | #41 closed | Preserve; unique content remains despite closed PR. |
 | `platform-handoff/aegis-w2-03` | 22 | 0 | #42 merged | Preserve; branch head has unique commits after merged PR history. |
@@ -107,3 +107,17 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
   by feature family, compare behavior and tests with current `main`, and
   record a specific port, archive, or retirement decision. Do not prune a
   checkout or branch solely because it is old or its remote ref is gone.
+
+## Branch review update — 2026-12-14
+
+- The benchmark trend family review found one uncovered failure path: the
+  summary parser treated grep errors the same as its normal no-match status.
+  The fix and regression case are submitted in the current PR; the old
+  closed-PR branch is retained under its archive tag. Its stable AI citation
+  links were verified in main.
+- The JUnit output and `.aegis` state-directory branches were verified against
+  current source and regression tests, then archived under their exact-head
+  tags. These features were already integrated; no code was replayed.
+- After those dispositions, 25 historical local non-main branches remain
+  beyond the active PR branch. Each has at least one patch-unique commit;
+  the next pass remains a feature-family review rather than age-based pruning.

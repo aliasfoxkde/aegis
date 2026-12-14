@@ -19,6 +19,7 @@ class BenchTrendTest(unittest.TestCase):
         baseline: bool,
         cargo_status: int = 0,
         missing_entropy_baseline: bool = False,
+        fail_summary_grep: bool = False,
     ) -> tuple[int, str]:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -37,9 +38,25 @@ class BenchTrendTest(unittest.TestCase):
                 encoding="utf-8",
             )
             cargo.chmod(0o755)
+            grep = bin_dir / "grep"
+            grep_failure = (
+                'if [[ "${1-}" == "-E" ]]; then exit 2; fi\n'
+                if fail_summary_grep
+                else ""
+            )
+            grep.write_text(
+                "#!/usr/bin/env bash\n"
+                + grep_failure
+                + 'exec "/usr/bin/grep" "$@"\n',
+                encoding="utf-8",
+            )
+            grep.chmod(0o755)
             if baseline:
                 (root / "target/criterion/test/prev").mkdir(parents=True)
-            env = os.environ | {"PATH": f"{bin_dir}:{os.environ['PATH']}"}
+            # Put the test doubles first while using the system Bash and core
+            # utilities directly. This avoids host shell wrappers intercepting
+            # the fake commands used by this contract test.
+            env = os.environ | {"PATH": f"{bin_dir}:/usr/bin:/bin"}
             result = subprocess.run(
                 [str(SCRIPT)], cwd=root, env=env, capture_output=True, text=True
             )
@@ -68,6 +85,10 @@ class BenchTrendTest(unittest.TestCase):
     def test_compare_failure_fails_the_step(self) -> None:
         status, _ = self.run_script(baseline=True, cargo_status=23)
         self.assertEqual(status, 23)
+
+    def test_summary_parser_error_fails_the_step(self) -> None:
+        status, _ = self.run_script(baseline=True, fail_summary_grep=True)
+        self.assertEqual(status, 2)
 
     def test_compare_seeds_a_benchmark_without_its_own_baseline(self) -> None:
         status, args = self.run_script(baseline=True, missing_entropy_baseline=True)

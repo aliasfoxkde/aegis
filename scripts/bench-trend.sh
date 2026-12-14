@@ -35,7 +35,15 @@ if [[ -d target/criterion ]] && find target/criterion -type d -name prev -print 
   } >> "$summary"
 
   run_benches --baseline
-  grep -E '^(\w|time:|change:)' bench.log >> "$summary" || true
+  if grep -E '^(\w|time:|change:)' bench.log >> "$summary"; then
+    :
+  else
+    grep_status=$?
+    # No matching Criterion lines is expected; grep errors are not.
+    if [[ "$grep_status" -ne 1 ]]; then
+      exit "$grep_status"
+    fi
+  fi
   echo '```' >> "$summary"
 else
   echo "No stored baseline (first run or cache miss) — seeding." >> "$summary"
