@@ -401,7 +401,7 @@ pub fn get() -> Vec<Pattern> {
             confidence: "high".to_string(),
             min_entropy: None,
             description: "HITRUST reference detected".to_string(),
-            reference: Some("https://hitrustalliance.net/".to_string()),
+            reference: Some("https://hitrustalliance.net/overview".to_string()),
             tags: vec!["compliance".to_string(), "hitrust".to_string(), "healthcare".to_string()],
             env_var: false,
             binary: false,

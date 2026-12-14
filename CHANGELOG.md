@@ -11,6 +11,8 @@ every release are attached to the matching GitHub release.
 
 - The scheduled benchmark trend script now propagates report-parser errors
   while still accepting grep's normal no-match status.
+- The HITRUST pattern now links to its framework overview page instead of
+  the site root, which rejects automated link checks.
 - The changed-file security workflow now invokes the CLI in explicit
   `--file` mode. A bare file path selected directory-scan mode and returned
   exit code 1 before writing a receipt; because the workflow accepts 1 as

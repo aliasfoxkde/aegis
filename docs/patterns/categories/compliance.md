@@ -520,7 +520,7 @@ HITRUST reference detected
 (?i)hitrust|health\s*information\s*trust
 ```
 
-**Reference**: <https://hitrustalliance.net/>
+**Reference**: <https://hitrustalliance.net/overview>
 
 **Input that fires** (verified by the liveness test):
 
