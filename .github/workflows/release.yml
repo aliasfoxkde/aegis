@@ -26,33 +26,32 @@ jobs:
   release:
     name: Build and publish
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     env:
       RELEASE_TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # v1
-        with:
-          toolchain: stable
-          targets: aarch64-unknown-linux-gnu,x86_64-apple-darwin,aarch64-apple-darwin,x86_64-pc-windows-gnu,wasm32-unknown-unknown
-      - name: Cache cargo registry
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-      - name: Install cross toolchain
-        # zig supplies the linker for every cross target (glibc, Mach-O,
-        # windows-gnu); see scripts/release/Dockerfile for the pinned version.
+      - name: Build pinned release builder image
         run: |
-          pip install ziglang==0.16.0
-          cargo install --locked cargo-zigbuild
-          echo "${HOME}/.local/bin" >> "$GITHUB_PATH"
+          docker build --tag aegis-builder:1 scripts/release
       - name: Build release assets
         run: |
+          set -euo pipefail
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
             printf 'invalid release tag: %s\n' "$RELEASE_TAG" >&2
             exit 1
           }
-          scripts/release/build.sh "$RELEASE_TAG"
+          builder_image_id="$(docker image inspect --format '{{.Id}}' aegis-builder:1)"
+          docker run --rm \
+            --env RELEASE_TAG \
+            --env "GITFORGE_CONTAINER_IMAGE_ID=${builder_image_id}" \
+            --volume "${GITHUB_WORKSPACE}:/workspace" \
+            --workdir /workspace \
+            --entrypoint /bin/bash \
+            aegis-builder:1 \
+            -c 'git config --global --add safe.directory /workspace && exec scripts/release/build.sh "$RELEASE_TAG"'
       - name: Publish to GitHub
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

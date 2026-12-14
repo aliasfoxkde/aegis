@@ -12,6 +12,21 @@ RELEASE_LIB = REPO_ROOT / "scripts/release/lib.sh"
 
 
 class ReleaseWorkflowTest(unittest.TestCase):
+    def test_github_fallback_uses_the_pinned_builder_image(self) -> None:
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        dockerfile = BUILDER_DOCKERFILE.read_text(encoding="utf-8")
+        self.assertIn("docker build --tag aegis-builder:1 scripts/release", workflow)
+        run_command = workflow.split("docker run --rm", maxsplit=1)[1]
+        self.assertLess(
+            run_command.index("aegis-builder:1"),
+            run_command.index("scripts/release/build.sh"),
+        )
+        self.assertIn("GITFORGE_CONTAINER_IMAGE_ID=${builder_image_id}", workflow)
+        self.assertIn("git config --global --add safe.directory /workspace", workflow)
+        self.assertIn("AEGIS_BUILDER_APT_SNAPSHOT", dockerfile)
+        self.assertIn("system-packages.txt", dockerfile)
+        self.assertIn("builder image apt snapshot does not match", RELEASE_BUILD.read_text(encoding="utf-8"))
+
     def test_release_tag_is_passed_as_environment_data(self) -> None:
         workflow = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("RELEASE_TAG: ${{ inputs.tag }}", workflow)
