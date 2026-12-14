@@ -53,6 +53,9 @@ Each pattern is a regex plus scoping and scoring metadata:
 
 - **Match** — a Rust `regex`-syntax pattern matched against candidate
   file content (or environment values for `scope: environment` rules).
+- **Target** — content is the default. Path-targeted rules require an
+  established filesystem, Git-index, or diff path; a string's display label
+  alone does not establish a path.
 - **Severity** — `critical` (40 points), `high` (25), `medium` (10), or
   `low` (3) in the risk score; findings also drive the exit code.
 - **Confidence** — `high` (×1.0), `medium` (×0.7), or `low` (×0.4)
@@ -64,8 +67,9 @@ Each pattern is a regex plus scoping and scoring metadata:
 - **Exclude** — an optional regex matched against the candidate match
   span; a hit suppresses the finding (used to exempt documentation
   examples and safe idioms).
-- **Scope** — file rules scan content; `scope: environment` rules only
-  run during `aegis scan --env`.
+- **Scope** — content rules scan file contents; path rules require an
+  established source path; `scope: environment` rules only run during
+  `aegis scan --env`.
 
 Every pattern ships enabled, and every pattern has a provably firing
 example enforced by the liveness test (`pattern_liveness.rs` in CI).
@@ -192,10 +196,14 @@ reference.
             pattern.confidence,
             if pattern.env_var {
                 "`environment` — runs only during `aegis scan --env`"
+            } else if pattern.match_target == aegis_core::MatchTarget::Path {
+                "`source path` — runs when filesystem, Git-index, or diff evidence establishes the path"
             } else {
                 "`file content`"
             },
-            if pattern.file_extensions.is_empty() {
+            if pattern.match_target == aegis_core::MatchTarget::Path {
+                "all established source paths".to_string()
+            } else if pattern.file_extensions.is_empty() {
                 "every text file".to_string()
             } else {
                 format!("`.{}`", pattern.file_extensions.join("`, `."))
@@ -244,9 +252,16 @@ regex is suppressed:
             let _ = writeln!(out, "**Reference**: <{reference}>\n");
         }
 
-        match example_for(&pattern.name) {
+        let example = if pattern.match_target == aegis_core::MatchTarget::Path {
+            crate::example_path_for(&pattern.name)
+        } else {
+            example_for(&pattern.name)
+        };
+        match example {
             Some(example) => {
-                let label = if pattern.env_var {
+                let label = if pattern.match_target == aegis_core::MatchTarget::Path {
+                    "Source path that fires"
+                } else if pattern.env_var {
                     "Environment value that fires"
                 } else {
                     "Input that fires"
@@ -410,6 +425,20 @@ fn category_description(category: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::redact_token_runs;
+
+    #[test]
+    fn path_rule_docs_show_source_path_as_the_liveness_input() {
+        let docs = super::generate_category_docs();
+        let devops = docs.get("devops").expect("devops category exists");
+        let env_rule = devops
+            .split("### env-file-in-git")
+            .nth(1)
+            .expect("env-file-in-git detail exists");
+        assert!(env_rule.contains("`source path`"));
+        assert!(env_rule.contains("Source path that fires"));
+        assert!(env_rule.contains("config/.env.production"));
+        assert!(!env_rule.contains(".env.cH5dv_bix8h"));
+    }
 
     #[test]
     fn long_token_runs_are_elided() {

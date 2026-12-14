@@ -22,7 +22,7 @@ use crate::config::{Config, PathClassRule};
 use crate::finding::{Finding, FindingKind, InspectionStatus, Location, ScanStats};
 use crate::ignore::IgnoreManager;
 use crate::path_class::{apply_path_class, PathClassMatcher};
-use crate::pattern::{PatternDefinition, PatternRegistry, Severity};
+use crate::pattern::{MatchTarget, PatternDefinition, PatternRegistry, Severity};
 use crate::secret_triage::{triage_secret, SECRET_CATEGORY};
 
 const DIRECTORY_SCAN_BATCH_SIZE: usize = 256;
@@ -30,6 +30,26 @@ const DIRECTORY_SCAN_BATCH_SIZE: usize = 256;
 pub const BASELINE_METADATA_SCHEMA_VERSION: u16 = 1;
 /// Baselines older than this are reported as stale but remain active.
 pub const BASELINE_STALE_AFTER_SECONDS: u64 = 90 * 24 * 60 * 60;
+
+/// Provenance that establishes why a path-scoped rule may evaluate a path.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PathEvidence {
+    /// The scanner opened and inspected this file in the working tree.
+    Filesystem,
+    /// The caller enumerated this path from Git's index and read its blob.
+    GitIndex,
+}
+
+impl PathEvidence {
+    fn description(self) -> &'static str {
+        match self {
+            Self::Filesystem => {
+                "scanned filesystem path; Git tracking is not verified by this scan mode"
+            }
+            Self::GitIndex => "path and content were read from the Git index",
+        }
+    }
+}
 
 /// Informational lifecycle data added to newly generated JSON scan reports.
 ///
@@ -540,6 +560,13 @@ impl Scanner {
         self.ignore_manager.should_ignore(path)
     }
 
+    /// Whether an index path is excluded by scanner policy, without
+    /// applying `.gitignore` to tracked and force-added entries.
+    #[must_use]
+    pub fn should_ignore_staged(&self, path: &Path) -> bool {
+        self.ignore_manager.should_ignore_staged(path)
+    }
+
     /// Maximum byte size accepted for a single file by this scanner.
     #[must_use]
     pub fn max_file_size(&self) -> u64 {
@@ -954,6 +981,34 @@ impl Scanner {
 
         for (file, hunks) in by_file {
             let ext = Self::extension_of_source(&file);
+            if let Some(first_hunk) = hunks.first() {
+                let anchor_line = first_hunk.first().map_or(1, |(line, _)| *line);
+                let first_hunk_text = first_hunk
+                    .iter()
+                    .map(|(_, line)| line.as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                let mut suppression = SuppressionManager::new();
+                suppression.parse_content(&first_hunk_text);
+                let path_findings = self.path_rule_findings(
+                    &file,
+                    Some(&suppression),
+                    "diff target path",
+                    1,
+                    ext.as_deref(),
+                );
+                let mut path_findings: Vec<Finding> = path_findings
+                    .into_iter()
+                    .filter(|finding| self.passes_post_filters(finding))
+                    .collect();
+                for finding in &mut path_findings {
+                    finding.location.line = anchor_line;
+                    finding.recompute_identity();
+                }
+                let (path_findings, suppressed) = self.filter_baseline(path_findings);
+                baseline_suppressed_count += suppressed;
+                all_findings.extend(path_findings);
+            }
             for lines in hunks {
                 let content = lines
                     .iter()
@@ -968,6 +1023,7 @@ impl Scanner {
                     &file,
                     ext.as_deref(),
                     false,
+                    None,
                     None,
                 );
                 for finding in &mut findings {
@@ -1004,12 +1060,27 @@ impl Scanner {
     /// fingerprint, so in-memory content that reproduces a recorded
     /// finding is filtered the same way its on-disk original would be.
     pub fn scan_string(&self, content: &str, source: &str) -> Vec<Finding> {
-        let mut findings = self.scan_string_with_inspection(content, source).0;
+        let mut findings = self.scan_string_with_inspection(content, source, None).0;
         // Content that arrives as a string — from stdin, from a staged
         // blob — carries a path too, so it is classified like any other
         // finding.
         self.apply_path_classes(&mut findings, None);
         findings
+    }
+
+    /// Scan in-memory content with explicit path provenance.
+    ///
+    /// Use this only after independently establishing the path source. A
+    /// display label passed to [`Scanner::scan_string`] does not establish
+    /// filesystem or Git-index presence.
+    pub fn scan_string_with_path_evidence(
+        &self,
+        content: &str,
+        source: &str,
+        evidence: PathEvidence,
+    ) -> Vec<Finding> {
+        self.scan_string_with_stats_and_path_evidence(content, source, evidence)
+            .0
     }
 
     /// Scan in-memory content and return findings together with the scan
@@ -1031,9 +1102,36 @@ impl Scanner {
         source: &str,
         root: Option<&Path>,
     ) -> (Vec<Finding>, ScanStats) {
+        self.scan_string_with_stats_from_and_evidence(content, source, root, None)
+    }
+
+    /// Scan in-memory content with explicit path provenance.
+    ///
+    /// Callers must have established `evidence` independently: for example,
+    /// a staged-scan adapter enumerates the Git index and reads the matching
+    /// blob before supplying [`PathEvidence::GitIndex`]. A source label alone
+    /// is never evidence.
+    pub fn scan_string_with_stats_and_path_evidence(
+        &self,
+        content: &str,
+        source: &str,
+        evidence: PathEvidence,
+    ) -> (Vec<Finding>, ScanStats) {
+        self.scan_string_with_stats_from_and_evidence(content, source, None, Some(evidence))
+    }
+
+    /// Scan in-memory content with explicit path provenance and classify
+    /// results relative to a repository root.
+    pub fn scan_string_with_stats_from_and_evidence(
+        &self,
+        content: &str,
+        source: &str,
+        root: Option<&Path>,
+        path_evidence: Option<PathEvidence>,
+    ) -> (Vec<Finding>, ScanStats) {
         let start = Instant::now();
         let (mut findings, ast_inspection, suppressed_count, baseline_suppressed_count) =
-            self.scan_string_with_inspection(content, source);
+            self.scan_string_with_inspection(content, source, path_evidence);
         self.apply_path_classes(&mut findings, root);
 
         let mut clones = Vec::new();
@@ -1105,9 +1203,17 @@ impl Scanner {
         &self,
         content: &str,
         source: &str,
+        path_evidence: Option<PathEvidence>,
     ) -> (Vec<Finding>, crate::ast::AstInspection, u64, u64) {
         let ext = Self::extension_of_source(source);
-        self.scan_string_with_inspection_ext(content, source, ext.as_deref(), true, None)
+        self.scan_string_with_inspection_ext(
+            content,
+            source,
+            ext.as_deref(),
+            true,
+            None,
+            path_evidence,
+        )
     }
 
     fn scan_string_with_inspection_ext(
@@ -1117,6 +1223,7 @@ impl Scanner {
         ext: Option<&str>,
         apply_baseline: bool,
         preloaded_scanners: Option<&[crate::pattern::CategoryScanner]>,
+        path_evidence: Option<PathEvidence>,
     ) -> (Vec<Finding>, crate::ast::AstInspection, u64, u64) {
         // Parse suppressions from content
         let mut suppression_mgr = SuppressionManager::new();
@@ -1166,6 +1273,15 @@ impl Scanner {
 
         let ast_inspection = AstAnalyzer::inspect_source(content, source);
         let mut findings = findings;
+        if let Some(evidence) = path_evidence {
+            findings.extend(self.path_rule_findings(
+                source,
+                Some(&suppression_mgr),
+                evidence.description(),
+                1,
+                ext,
+            ));
+        }
         // A synthetic annotation marks the value as a deliberate example.
         // The finding stays in the report, tagged, but at low severity so
         // it stops competing with real signals. It is applied before the
@@ -1228,6 +1344,65 @@ impl Scanner {
             suppressed_count,
             baseline_suppressed_count,
         )
+    }
+
+    /// Evaluate enabled path-scoped rules against a source path.
+    fn path_rule_findings(
+        &self,
+        source: &str,
+        suppression: Option<&SuppressionManager>,
+        evidence: &str,
+        line: usize,
+        ext: Option<&str>,
+    ) -> Vec<Finding> {
+        let normalized = source.replace('\\', "/");
+        let patterns = if self.options.include_disabled {
+            self.registry.all()
+        } else {
+            self.registry.enabled()
+        };
+
+        patterns
+            .into_iter()
+            .filter(|pattern| {
+                pattern.definition().match_target == MatchTarget::Path
+                    && pattern.matches_extension(ext)
+            })
+            .filter_map(|pattern| {
+                let matched = pattern.path_match(&normalized)?;
+                if pattern.is_excluded(matched.matched_text) {
+                    return None;
+                }
+                if suppression.is_some_and(|manager| {
+                    manager.is_suppressed(pattern.name(), u32::try_from(line).unwrap_or(u32::MAX))
+                }) {
+                    return None;
+                }
+
+                let candidate = matched.matched_text.trim_start_matches('/');
+                let location = Location::new(source, line, 1, candidate.to_string());
+                let mut finding = Finding::new(
+                    pattern.name(),
+                    pattern.category(),
+                    pattern.severity().to_string(),
+                    pattern.confidence().to_string(),
+                    location,
+                    candidate,
+                    format!("{} (evidence: {evidence})", pattern.description()),
+                )
+                .with_kind(FindingKind::Pattern);
+                if let Some(reference) = pattern.reference() {
+                    finding = finding.with_reference(reference);
+                }
+                if let Some(remediation) = pattern.remediation() {
+                    finding = finding.with_remediation(remediation);
+                }
+                for tag in pattern.tags() {
+                    finding.add_tag(tag.clone());
+                }
+                Some(finding)
+            })
+            .collect()
     }
 
     /// Mark a finding whose line carries a synthetic-value annotation.
@@ -1623,6 +1798,7 @@ impl Scanner {
                 extension.as_deref(),
                 true,
                 preloaded_scanners,
+                Some(PathEvidence::Filesystem),
             );
         if crate::structure::is_workflow_path(&source)
             && (self.options.categories.is_empty()
@@ -2411,6 +2587,7 @@ mod tests {
             name: "aegis-env-token".to_string(),
             category: "secrets".to_string(),
             match_pattern: "AEGIS-ENV-TOKEN-[A-Z0-9]+".to_string(),
+            match_target: MatchTarget::Content,
             severity: Severity::Medium,
             confidence: crate::pattern::Confidence::High,
             description: "A token in an environment variable".to_string(),
@@ -2611,6 +2788,7 @@ mod tests {
             name: "test-content".to_string(),
             category: "test".to_string(),
             match_pattern: "content".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             severity: Severity::Medium,
@@ -2653,6 +2831,7 @@ mod tests {
             name: "test-secret".to_string(),
             category: "secrets".to_string(),
             match_pattern: "secret".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             severity: Severity::High,
@@ -3073,6 +3252,7 @@ mod tests {
                 name: "selected-pattern".to_string(),
                 category: "selected".to_string(),
                 match_pattern: "selected-value".to_string(),
+                match_target: MatchTarget::Content,
                 exclude_pattern: None,
                 file_extensions: Vec::new(),
                 severity: Severity::High,
@@ -3090,6 +3270,7 @@ mod tests {
                 name: "excluded-pattern".to_string(),
                 category: "excluded".to_string(),
                 match_pattern: "excluded-value".to_string(),
+                match_target: MatchTarget::Content,
                 exclude_pattern: None,
                 file_extensions: Vec::new(),
                 severity: Severity::Critical,
@@ -3127,6 +3308,7 @@ mod tests {
                 name: "high-pattern".to_string(),
                 category: "selected".to_string(),
                 match_pattern: "high-value".to_string(),
+                match_target: MatchTarget::Content,
                 exclude_pattern: None,
                 file_extensions: Vec::new(),
                 severity: Severity::High,
@@ -3144,6 +3326,7 @@ mod tests {
                 name: "low-pattern".to_string(),
                 category: "selected".to_string(),
                 match_pattern: "low-value".to_string(),
+                match_target: MatchTarget::Content,
                 exclude_pattern: None,
                 file_extensions: Vec::new(),
                 severity: Severity::Low,
@@ -3212,6 +3395,7 @@ mod tests {
             name: "test-secret".to_string(),
             category: "secrets".to_string(),
             match_pattern: "secret".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             severity: Severity::High,
@@ -3304,6 +3488,7 @@ mod tests {
                 name: format!("pattern-{i}"),
                 category: "test".to_string(),
                 match_pattern: format!("secret{i}"),
+                match_target: MatchTarget::Content,
                 exclude_pattern: None,
                 file_extensions: Vec::new(),
                 enabled: true,
@@ -3374,6 +3559,7 @@ mod tests {
             name: "secrets-aws-access-key".to_string(),
             category: "secrets".to_string(),
             match_pattern: r"AKIA[0-9A-Z]{16}".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -3458,6 +3644,7 @@ mod tests {
             name: "secrets-aws-access-key".to_string(),
             category: "secrets".to_string(),
             match_pattern: r"AKIA[0-9A-Z]{16}".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -3520,6 +3707,7 @@ mod tests {
             name: "secrets-aws-access-key".to_string(),
             category: "secrets".to_string(),
             match_pattern: r"AKIA[0-9A-Z]{16}".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -3578,6 +3766,7 @@ mod tests {
             name: name.to_string(),
             category: category.to_string(),
             match_pattern: regex.to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -3855,6 +4044,7 @@ patterns:
             name: "aws-access-key".to_string(),
             category: "secrets".to_string(),
             match_pattern: r"AKIA[0-9A-Z]{16}".to_string(),
+            match_target: MatchTarget::Content,
             enabled: true,
             severity: Severity::High,
             confidence: crate::pattern::Confidence::High,
@@ -3908,6 +4098,7 @@ patterns:
             name: "test-secret".to_string(),
             category: "secrets".to_string(),
             match_pattern: "secret".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             severity: Severity::High,

@@ -275,6 +275,7 @@ mod tests {
             name: "test-pattern".to_string(),
             category: "test".to_string(),
             match_pattern: r"test\d+".to_string(),
+            match_target: crate::pattern::MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -390,6 +391,7 @@ mod tests {
             name: "bad-pattern".to_string(),
             category: "test".to_string(),
             match_pattern: "(".to_string(), // Invalid regex
+            match_target: crate::pattern::MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -416,6 +418,7 @@ mod tests {
             name: "empty-pattern".to_string(),
             category: "test".to_string(),
             match_pattern: String::new(),
+            match_target: crate::pattern::MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,

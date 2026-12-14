@@ -39,6 +39,7 @@ fn definition(category: &str, severity: Severity) -> PatternDefinition {
         name: PATTERN_NAME.to_string(),
         category: category.to_string(),
         match_pattern: "[A-Za-z0-9+/]{24,}".to_string(),
+        match_target: aegis_core::MatchTarget::Content,
         enabled: true,
         severity,
         confidence: Confidence::High,

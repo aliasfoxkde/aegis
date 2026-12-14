@@ -69,7 +69,9 @@ pub use finding::{
     INSPECTION_LEDGER_SCHEMA_VERSION,
 };
 pub use path_class::{apply_path_class, PathClassMatcher};
-pub use pattern::{Category, Confidence, Pattern, PatternDefinition, PatternRegistry, Severity};
+pub use pattern::{
+    Category, Confidence, MatchTarget, Pattern, PatternDefinition, PatternRegistry, Severity,
+};
 pub use pattern_state::{PatternState, PatternStateError};
 pub use receipt::{ReceiptFinding, ReceiptLocation, ScanReceipt, SCAN_RECEIPT_SCHEMA_VERSION};
 pub use remediation::{
@@ -78,7 +80,7 @@ pub use remediation::{
 };
 pub use risk::{RiskClassification, RiskLevel, RiskScore};
 pub use sbom::{Sbom, SbomComponent, SbomDependency, SbomFormat, SbomFormat::Spdx, SbomGenerator};
-pub use scanner::{BaselineMetadata, ScanError, ScanOptions, Scanner};
+pub use scanner::{BaselineMetadata, PathEvidence, ScanError, ScanOptions, Scanner};
 pub use secret_triage::{triage_secret, SecretTriage, TriageOutcome};
 pub use suppression::Suppression;
 

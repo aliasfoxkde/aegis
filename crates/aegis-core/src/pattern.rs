@@ -132,6 +132,29 @@ pub struct Category {
     pub weight: f64,
 }
 
+/// Input a rule evaluates: scanned file content or the source path itself.
+///
+/// Existing rules default to [`MatchTarget::Content`], preserving their
+/// serialized behavior. Path rules are evaluated only by scanner entry
+/// points that can state how the path was observed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MatchTarget {
+    /// Match the text of the scanned unit.
+    #[default]
+    Content,
+    /// Match the path of the scanned unit, never its content.
+    Path,
+}
+
+impl MatchTarget {
+    /// Whether this is the historical content target.
+    #[must_use]
+    pub const fn is_content(target: &Self) -> bool {
+        matches!(target, Self::Content)
+    }
+}
+
 impl Category {
     /// Create a new category
     pub fn new(name: impl Into<String>, description: impl Into<String>, weight: f64) -> Self {
@@ -153,6 +176,11 @@ pub struct PatternDefinition {
     /// Regex pattern to match
     #[serde(alias = "match")]
     pub match_pattern: String,
+    /// Whether `match_pattern` is applied to content (default) or to the
+    /// candidate source path. Absent values in older pattern files mean
+    /// content, preserving backward compatibility.
+    #[serde(default, skip_serializing_if = "MatchTarget::is_content")]
+    pub match_target: MatchTarget,
     /// Whether the pattern is enabled by default
     pub enabled: bool,
     /// Severity level
@@ -195,6 +223,7 @@ impl Default for PatternDefinition {
             name: String::new(),
             category: String::new(),
             match_pattern: String::new(),
+            match_target: MatchTarget::Content,
             enabled: true,
             severity: Severity::Low,
             confidence: Confidence::Low,
@@ -238,8 +267,19 @@ impl Pattern {
     /// # Errors
     ///
     /// Returns [`PatternError::InvalidRegex`] if the match pattern or the
-    /// optional exclude pattern does not compile.
+    /// optional exclude pattern does not compile, or
+    /// [`PatternError::InvalidDefinition`] if a path target uses a
+    /// content-only option.
     pub fn new(definition: PatternDefinition) -> Result<Self, PatternError> {
+        if definition.match_target == MatchTarget::Path
+            && (definition.env_var || definition.min_entropy.is_some())
+        {
+            return Err(PatternError::InvalidDefinition(format!(
+                "path-targeted pattern `{}` cannot be environment-only or use a content entropy floor",
+                definition.name
+            )));
+        }
+
         let regex = Regex::new(&definition.match_pattern)
             .map_err(|e| PatternError::InvalidRegex(e.to_string()))?;
 
@@ -277,6 +317,7 @@ impl Pattern {
             name: name.into(),
             category: category.into(),
             match_pattern: pattern.into(),
+            match_target: MatchTarget::Content,
             enabled: true,
             severity,
             confidence,
@@ -358,6 +399,33 @@ impl Pattern {
         self.inner.definition.env_var
     }
 
+    /// Whether this pattern is matched against a candidate source path.
+    #[must_use]
+    pub fn is_path_scoped(&self) -> bool {
+        self.inner.definition.match_target == MatchTarget::Path
+    }
+
+    /// Match this path-scoped pattern against a normalized candidate path.
+    #[must_use]
+    pub fn path_match<'a>(&self, path: &'a str) -> Option<PatternMatch<'a>> {
+        if !self.is_path_scoped() {
+            return None;
+        }
+        self.inner.regex.captures(path).map(|captures| {
+            let matched = captures.get(0);
+            PatternMatch {
+                start: matched.map_or(0, |matched| matched.start()),
+                end: matched.map_or(0, |matched| matched.end()),
+                matched_text: matched.map_or("", |matched| matched.as_str()),
+                groups: captures
+                    .iter()
+                    .skip(1)
+                    .map(|group| group.map(|group| group.as_str()))
+                    .collect(),
+            }
+        })
+    }
+
     /// Check if binary files are allowed
     #[must_use]
     pub fn allows_binary(&self) -> bool {
@@ -397,6 +465,9 @@ impl Pattern {
     /// Match against a string
     #[must_use]
     pub fn matches(&self, content: &str) -> bool {
+        if self.is_path_scoped() {
+            return false;
+        }
         // Check entropy if required
         if let Some(min_entropy) = self.inner.definition.min_entropy {
             let entropy = shannon_entropy(content);
@@ -411,6 +482,9 @@ impl Pattern {
     /// Match and return all captures
     #[must_use]
     pub fn find_matches<'a>(&self, content: &'a str) -> Vec<PatternMatch<'a>> {
+        if self.is_path_scoped() {
+            return Vec::new();
+        }
         if let Some(min_entropy) = self.inner.definition.min_entropy {
             let entropy = shannon_entropy(content);
             if entropy < min_entropy {
@@ -589,6 +663,9 @@ pub enum PatternError {
     /// A match or exclude pattern failed to compile as a Rust `regex` syntax.
     #[error("Invalid regex pattern: {0}")]
     InvalidRegex(String),
+    /// A definition combines a path target with content-only options.
+    #[error("Invalid pattern definition: {0}")]
+    InvalidDefinition(String),
     /// A lookup by name found no registered pattern with that name.
     #[error("Pattern not found: {0}")]
     NotFound(String),
@@ -831,7 +908,7 @@ impl PatternRegistry {
         let mut by_category: HashMap<String, Vec<Pattern>> = HashMap::new();
 
         for p in patterns {
-            if p.is_env_var_only() || !p.matches_extension(ext) {
+            if p.is_env_var_only() || p.is_path_scoped() || !p.matches_extension(ext) {
                 continue;
             }
             by_category
@@ -893,6 +970,37 @@ mod tests {
     use super::*;
 
     #[test]
+    fn missing_match_target_keeps_legacy_content_semantics() {
+        let definition: PatternDefinition = serde_json::from_value(serde_json::json!({
+            "name": "legacy",
+            "category": "test",
+            "match_pattern": "secret",
+            "enabled": true,
+            "severity": "high",
+            "confidence": "high",
+            "description": "legacy rule"
+        }))
+        .unwrap();
+
+        assert_eq!(definition.match_target, MatchTarget::Content);
+        let encoded = serde_json::to_value(definition).unwrap();
+        assert!(encoded.get("match_target").is_none());
+    }
+
+    #[test]
+    fn path_target_rejects_content_only_options() {
+        let definition = PatternDefinition {
+            name: "path-with-entropy".to_string(),
+            match_pattern: r"\.env$".to_string(),
+            match_target: MatchTarget::Path,
+            min_entropy: Some(3.0),
+            ..PatternDefinition::default()
+        };
+        let error = Pattern::new(definition).unwrap_err();
+        assert!(error.to_string().contains("content entropy floor"));
+    }
+
+    #[test]
     fn test_severity_parsing() {
         assert_eq!(Severity::parse("critical"), Some(Severity::Critical));
         assert_eq!(Severity::parse("high"), Some(Severity::High));
@@ -936,6 +1044,7 @@ mod tests {
             name: "test".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -971,6 +1080,7 @@ mod tests {
                 name: format!("pattern-{i}"),
                 category: "test".to_string(),
                 match_pattern: format!("test{i}"),
+                match_target: MatchTarget::Content,
                 exclude_pattern: None,
                 file_extensions: Vec::new(),
                 enabled: true,
@@ -1002,6 +1112,7 @@ mod tests {
             name: "duplicate".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1059,6 +1170,7 @@ mod tests {
             name: "test".to_string(),
             category: "test".to_string(),
             match_pattern: "test\\d+".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1085,6 +1197,7 @@ mod tests {
             name: "def-test".to_string(),
             category: "test".to_string(),
             match_pattern: "pattern".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1113,6 +1226,7 @@ mod tests {
             name: "secret-1".to_string(),
             category: "secrets".to_string(),
             match_pattern: "secret1".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1131,6 +1245,7 @@ mod tests {
             name: "secret-2".to_string(),
             category: "secrets".to_string(),
             match_pattern: "secret2".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1149,6 +1264,7 @@ mod tests {
             name: "pii-1".to_string(),
             category: "pii".to_string(),
             match_pattern: "pii1".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1187,6 +1303,7 @@ mod tests {
             name: "test".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1214,6 +1331,7 @@ mod tests {
             name: "unique-name".to_string(),
             category: "test".to_string(),
             match_pattern: "pattern".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1242,6 +1360,7 @@ mod tests {
             name: "get-test".to_string(),
             category: "test".to_string(),
             match_pattern: "pattern".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1273,6 +1392,7 @@ mod tests {
             name: "test1".to_string(),
             category: "cat1".to_string(),
             match_pattern: "test1".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1291,6 +1411,7 @@ mod tests {
             name: "test2".to_string(),
             category: "cat2".to_string(),
             match_pattern: "test2".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1329,6 +1450,7 @@ mod tests {
             name: "env-only".to_string(),
             category: "secrets".to_string(),
             match_pattern: "secret".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1353,6 +1475,7 @@ mod tests {
             name: "binary-allowed".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1371,6 +1494,7 @@ mod tests {
             name: "binary-not-allowed".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1416,6 +1540,7 @@ mod tests {
             name: "serial-test".to_string(),
             category: "test".to_string(),
             match_pattern: "pattern".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1442,6 +1567,7 @@ mod tests {
             name: "find-test".to_string(),
             category: "test".to_string(),
             match_pattern: "\\d+".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1483,6 +1609,7 @@ mod tests {
             name: "enabled-test".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1506,6 +1633,7 @@ mod tests {
             name: "entropy-test".to_string(),
             category: "test".to_string(),
             match_pattern: "\\d+".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1530,6 +1658,7 @@ mod tests {
             name: "entropy-test".to_string(),
             category: "test".to_string(),
             match_pattern: "\\d+".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1559,6 +1688,7 @@ mod tests {
             name: "find-entropy-test".to_string(),
             category: "test".to_string(),
             match_pattern: "\\d+".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1589,6 +1719,7 @@ mod tests {
             name: "str-test".to_string(),
             category: "test".to_string(),
             match_pattern: r"\d+".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1628,6 +1759,7 @@ mod tests {
             name: "cat-test1".to_string(),
             category: "test-cat".to_string(),
             match_pattern: "test1".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1646,6 +1778,7 @@ mod tests {
             name: "cat-test2".to_string(),
             category: "test-cat".to_string(),
             match_pattern: "test2".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1687,6 +1820,7 @@ mod tests {
             name: "debug-test".to_string(),
             category: "test".to_string(),
             match_pattern: "test".to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,
@@ -1718,6 +1852,7 @@ mod tests {
             name: name.to_string(),
             category: category.to_string(),
             match_pattern: regex.to_string(),
+            match_target: MatchTarget::Content,
             exclude_pattern: None,
             file_extensions: Vec::new(),
             enabled: true,

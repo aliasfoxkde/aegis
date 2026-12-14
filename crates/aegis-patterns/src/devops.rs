@@ -18,6 +18,7 @@ pub fn get() -> Vec<Pattern> {
             // contain words such as "skip tests" without bypassing anything.
             match_pattern: r"(?i)(?:--no-verify|continue-on-error\s*:\s*true|(?:bypass|skip|disable|ignore)[\s_-]*(?:ci|pipeline|checks?|tests?|lint)|(?:ci|pipeline|checks?|tests?|lint)[\s_-]*(?:bypass|skip|disable|ignore))"
                 .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -44,6 +45,7 @@ pub fn get() -> Vec<Pattern> {
             name: "github-actions-write-all-permissions".to_string(),
             category: "devops".to_string(),
             match_pattern: r"(?m)^\s*permissions:\s*write-all\b".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -63,6 +65,7 @@ pub fn get() -> Vec<Pattern> {
             // visibly not exactly 40 hexadecimal characters without relying
             // on unsupported regex look-around.
             match_pattern: r"(?m)^\s*uses:\s*[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[^\s@]+)?@(?:[A-Fa-f0-9]{0,39}[G-Zg-z][A-Za-z0-9._/-]*|[A-Fa-f0-9]*[._/-][A-Za-z0-9._/-]*|[A-Fa-f0-9]{1,39}(?:[ \t]|#|$))".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
@@ -79,6 +82,7 @@ pub fn get() -> Vec<Pattern> {
             name: "hardcoded-ip".to_string(),
             category: "devops".to_string(),
             match_pattern: r"(?i)\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "medium".to_string(),
@@ -99,6 +103,7 @@ pub fn get() -> Vec<Pattern> {
             name: "debug-endpoint".to_string(),
             category: "devops".to_string(),
             match_pattern: r"(?i)(debug|test|dev|staging).*(endpoint|api|route)".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "low".to_string(),
             confidence: "medium".to_string(),
@@ -115,6 +120,7 @@ pub fn get() -> Vec<Pattern> {
             name: "docker-socket".to_string(),
             category: "devops".to_string(),
             match_pattern: r"(/var/run/docker\.sock|/run/docker\.sock)".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -131,6 +137,7 @@ pub fn get() -> Vec<Pattern> {
             name: "kubeconfig-reference".to_string(),
             category: "devops".to_string(),
             match_pattern: r"(\.kube/config|kubeconfig)".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
@@ -155,12 +162,16 @@ pub fn get() -> Vec<Pattern> {
             // a class that could eat the preceding newline would start the
             // match on the previous line, where an
             // `aegis:ignore:env-file-in-git` directive would be missed.
-            match_pattern: r"(?m)(?:^|[^\r\nA-Za-z0-9_.])\.env(\.\w+)?\b".to_string(),
+            // Match the final source-path segment. Path findings are emitted
+            // only by scanner entry points with filesystem, Git-index, or
+            // diff provenance; arbitrary content labels cannot fire it.
+            match_pattern: r"(?i)(?:^|[/\\])\.env(?:\.[^/\\]+)?$".to_string(),
+            match_target: aegis_core::MatchTarget::Path,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
             min_entropy: None,
-            description: ".env file may be committed to git".to_string(),
+            description: "Sensitive environment-file path detected".to_string(),
             reference: None,
             tags: vec![
                 "git".to_string(),
@@ -169,13 +180,18 @@ pub fn get() -> Vec<Pattern> {
             ],
             env_var: false,
             binary: false,
-            exclude: None,
+            // Conventional templates are treated as safe by this rule.
+            // Unknown suffixes remain candidates rather than guessed safe.
+            exclude: Some(
+                r"(?i)(?:^|[/\\])\.env\.(?:example|sample|template)$".to_string(),
+            ),
             file_extensions: Vec::new(),
         },
         Pattern {
             name: "terraform-state".to_string(),
             category: "devops".to_string(),
             match_pattern: r"terraform\.tfstate".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -192,6 +208,7 @@ pub fn get() -> Vec<Pattern> {
             name: "ansible-vault".to_string(),
             category: "devops".to_string(),
             match_pattern: r"\$ANSIBLE_VAULT".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
@@ -210,6 +227,7 @@ pub fn get() -> Vec<Pattern> {
             match_pattern:
                 r#"(?i)(gh_token|github_token|circle_token|jenkins_api).*['"][a-zA-Z0-9]{10,}"#
                     .to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "critical".to_string(),
             confidence: "high".to_string(),
@@ -226,6 +244,7 @@ pub fn get() -> Vec<Pattern> {
             name: "dockerignore-missing".to_string(),
             category: "devops".to_string(),
             match_pattern: r"^\.dockerignore".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "low".to_string(),
             confidence: "medium".to_string(),
@@ -242,6 +261,7 @@ pub fn get() -> Vec<Pattern> {
             name: "privileged-container".to_string(),
             category: "devops".to_string(),
             match_pattern: r"(?i)(privileged|--privileged)".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "high".to_string(),
@@ -262,6 +282,7 @@ pub fn get() -> Vec<Pattern> {
             name: "root-user".to_string(),
             category: "devops".to_string(),
             match_pattern: r"(?i)(USER\s+root|RUN\s+.*chmod.*0777)".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),
@@ -281,6 +302,7 @@ pub fn get() -> Vec<Pattern> {
             // prevents Rust, Markdown, and test prose containing words such
             // as `ENV` or `TOKEN` from being reported as Dockerfile secrets.
             match_pattern: r"(?im)^[ \t]*(?:ARG|ENV)[ \t]+[^\r\n]*(?:SECRET|KEY|TOKEN|PASSWORD)".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "high".to_string(),
             confidence: "medium".to_string(),
@@ -297,6 +319,7 @@ pub fn get() -> Vec<Pattern> {
             name: "exposed-port".to_string(),
             category: "devops".to_string(),
             match_pattern: r"EXPOSE\s+\d{2,5}".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "low".to_string(),
             confidence: "high".to_string(),
@@ -313,6 +336,7 @@ pub fn get() -> Vec<Pattern> {
             name: "latest-tag".to_string(),
             category: "devops".to_string(),
             match_pattern: r":latest".to_string(),
+            match_target: aegis_core::MatchTarget::Content,
             enabled: true,
             severity: "medium".to_string(),
             confidence: "high".to_string(),

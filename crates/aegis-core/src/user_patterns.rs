@@ -13,11 +13,13 @@
 //!     severity: high
 //!     description: Internal service token committed to source
 //!     match: 'INTT_[A-Za-z0-9]{24,}'
+//!     match_target: content
 //!     exclude: 'INTT_EXAMPLE'
 //!     file_extensions: [rs, py, ts]
 //!     remediation: Move the token into an environment variable
 //! ```
 
+use crate::pattern::MatchTarget;
 use std::path::Path;
 
 /// File names recognized at the scan root, in lookup order
@@ -68,9 +70,12 @@ pub struct UserPattern {
     /// defaults to `custom`
     #[serde(default)]
     pub category: Option<String>,
-    /// Regex applied per line
+    /// Regex applied to content by default or to a candidate source path.
     #[serde(alias = "match")]
     pub match_pattern: String,
+    /// Whether `match` applies to content (default) or the scanned path.
+    #[serde(default)]
+    pub match_target: MatchTarget,
     /// Regex that suppresses a candidate match span when it also matches
     #[serde(default)]
     pub exclude: Option<String>,
@@ -271,6 +276,15 @@ fn convert(
                 ),
             ));
         }
+        if pattern.match_target == MatchTarget::Path {
+            return Err(UserPatternError::invalid(
+                path,
+                format!(
+                    "pattern `{}`: `min_entropy` applies to matched content and cannot be used with `match_target: path`",
+                    pattern.name
+                ),
+            ));
+        }
     }
 
     if let Some(bad) = pattern
@@ -303,6 +317,7 @@ fn convert(
             .category
             .unwrap_or_else(|| DEFAULT_CATEGORY.to_string()),
         match_pattern: pattern.match_pattern,
+        match_target: pattern.match_target,
         enabled: true,
         severity,
         confidence,
@@ -487,6 +502,29 @@ patterns:
         );
         let err = load_user_pattern_definitions(temp.path()).unwrap_err();
         assert!(err.to_string().contains("min_entropy"), "{err}");
+    }
+
+    #[test]
+    fn entropy_gate_is_rejected_for_path_targeted_rules() {
+        let temp = TempDir::new().unwrap();
+        write_config(
+            temp.path(),
+            r"
+patterns:
+  - name: path-entropy
+    severity: low
+    match: '\\.env$'
+    match_target: path
+    description: Path rule with unsupported entropy gate
+    min_entropy: 3.0
+",
+        );
+        let err = load_user_pattern_definitions(temp.path()).unwrap_err();
+        assert!(
+            err.to_string()
+                .contains("cannot be used with `match_target: path`"),
+            "{err}"
+        );
     }
 
     #[test]

@@ -10,13 +10,14 @@
 use aegis_core::entropy::shannon_entropy;
 use aegis_core::pattern::PatternDefinition;
 use aegis_core::Scanner;
-use aegis_patterns::{example_for, Pattern};
+use aegis_patterns::{example_for, example_path_for, Pattern};
 
 fn convert(p: &Pattern) -> PatternDefinition {
     PatternDefinition {
         name: p.name.clone(),
         category: p.category.clone(),
         match_pattern: p.match_pattern.clone(),
+        match_target: p.match_target,
         enabled: p.enabled,
         severity: aegis_core::Severity::parse(&p.severity).unwrap_or(aegis_core::Severity::Medium),
         confidence: aegis_core::Confidence::parse(&p.confidence)
@@ -77,6 +78,18 @@ fn every_example_fires_its_pattern() {
         };
         if p.env_var {
             validate_env_var_only(p, example, &mut failures);
+        } else if p.match_target == aegis_core::MatchTarget::Path {
+            let Some(path) = example_path_for(&p.name) else {
+                failures.push(format!("{}: no path liveness example", p.name));
+                continue;
+            };
+            let fired = scanner
+                .scan_string_with_path_evidence(example, path, aegis_core::PathEvidence::GitIndex)
+                .iter()
+                .any(|finding| finding.pattern == p.name);
+            if !fired {
+                failures.push(format!("{}: no finding on path example {path}", p.name));
+            }
         } else {
             let filename = source_for(p);
             // No trailing newline: several rules are `$`-anchored, and the

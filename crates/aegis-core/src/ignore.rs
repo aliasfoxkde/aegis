@@ -111,6 +111,17 @@ impl IgnoreManager {
     /// Later matching rules override earlier ones, so a `!pattern` line in
     /// `.aegisignore` re-includes a path excluded by `.gitignore`.
     pub fn should_ignore(&self, path: &Path) -> bool {
+        self.should_ignore_with_gitignore(path, true)
+    }
+
+    /// Check scanner-owned and Aegis ignore rules without applying
+    /// `.gitignore`. Git-index scans must include tracked, force-added paths
+    /// even when the working-tree walk would ignore them.
+    pub fn should_ignore_staged(&self, path: &Path) -> bool {
+        self.should_ignore_with_gitignore(path, false)
+    }
+
+    fn should_ignore_with_gitignore(&self, path: &Path, include_gitignore: bool) -> bool {
         // Built-in rules first: build/cache/VCS directories are always
         // ignored and cannot be re-included. `.aegis` is the scanner's
         // own state directory — its baseline quotes the very findings it
@@ -144,7 +155,7 @@ impl IgnoreManager {
         let basename = rel.rsplit('/').next().unwrap_or(rel);
 
         let mut ignored = false;
-        {
+        if include_gitignore {
             let gitignore_rules = self.gitignore_rules.read();
             for rule in gitignore_rules.iter() {
                 if rule_matches(rule, rel, basename) {
