@@ -369,6 +369,37 @@ class WorkflowStepDetectorTest(unittest.TestCase):
         )
         self.assertEqual(helper.gate_problems(base, head), [])
 
+    def test_a_script_gate_replaced_under_the_same_name_is_reported(self) -> None:
+        base = files(**{CI_WORKFLOW: GATE_WORKFLOW})
+        head = files(
+            **{
+                CI_WORKFLOW: GATE_WORKFLOW.replace(
+                    "run: scripts/check-allow-expiry.sh",
+                    "run: echo 'expiry check skipped'",
+                )
+            }
+        )
+        problems = helper.gate_problems(base, head)
+        self.assertTrue(
+            any("check-allow-expiry" in problem for problem in problems), problems
+        )
+
+    def test_a_shell_only_gate_replaced_under_the_same_name_is_reported(self) -> None:
+        base = files(**{CI_WORKFLOW: GATE_WORKFLOW})
+        head = files(
+            **{
+                CI_WORKFLOW: GATE_WORKFLOW.replace(
+                    "git diff --exit-code THIRD-PARTY-NOTICES.md",
+                    "echo 'notice check skipped'",
+                )
+            }
+        )
+        problems = helper.gate_problems(base, head)
+        self.assertTrue(
+            any("Diff against committed notices" in problem for problem in problems),
+            problems,
+        )
+
     def test_a_removed_workflow_is_reported(self) -> None:
         base = files(**{CI_WORKFLOW: GATE_WORKFLOW})
         head = files(**{CI_WORKFLOW: None})

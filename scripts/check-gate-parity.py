@@ -195,26 +195,39 @@ def scripts_in(body: str) -> set[str]:
     return found
 
 
+def normalized_run_body(body: str) -> tuple[str, ...]:
+    """Return meaningful run lines for shell-only gate identity checks."""
+    return tuple(
+        line.strip()
+        for line in body.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    )
+
+
 def removed_steps(base_text: str, head_text: str) -> list[str]:
     """Return the base steps that the head no longer runs.
 
-    A step counts as removed when nothing in the head invokes the scripts
-    it invoked *and* no head step carries its name. Renaming a step while
-    it keeps running its script is not a removal; deleting the step, or
-    repointing it at a different script, is.
+    Script-backed steps are matched by their invoked script paths, so a
+    rename is harmless but replacing the command is not. Shell-only steps
+    are matched by their meaningful command lines because they have no
+    script path to identify them; changing their display name or comments
+    does not count as removal.
     """
-    head_scripts: set[str] = set()
-    head_names: set[str] = set()
-    for name, body in parse_steps(head_text):
-        head_names.add(name)
-        head_scripts |= scripts_in(body)
+    head_steps = parse_steps(head_text)
+    head_scripts = set().union(*(scripts_in(body) for _, body in head_steps))
+    head_bodies = {normalized_run_body(body) for _, body in head_steps}
 
     removed: list[str] = []
     for name, body in parse_steps(base_text):
         base_scripts = scripts_in(body)
-        if base_scripts & head_scripts:
+        if base_scripts and base_scripts <= head_scripts:
             continue
-        if name and name in head_names:
+        # A display name is not evidence that enforcement still runs: a
+        # step can keep its name while its `run` body is replaced with a
+        # no-op. Shell-only gates have no script path to identify them, so
+        # compare their meaningful commands while allowing harmless label
+        # and comment edits.
+        if not base_scripts and normalized_run_body(body) in head_bodies:
             continue
         label = name or body.strip().splitlines()[0]
         if base_scripts:
