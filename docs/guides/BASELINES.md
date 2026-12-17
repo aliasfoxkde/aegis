@@ -1,5 +1,7 @@
 # Finding baselines
 
+<!-- currency: current 2026-12-13 -->
+
 A baseline lets a CI gate report only findings that are new since the baseline
 was recorded. Aegis matches findings by their exact fingerprint; a matching
 finding is filtered from the report and counted in

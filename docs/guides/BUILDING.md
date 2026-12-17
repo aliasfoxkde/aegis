@@ -1,5 +1,7 @@
 # Building from Source
 
+<!-- currency: current 2026-12-13 -->
+
 This guide is for contributors who want to build Aegis from source.
 
 ## Requirements

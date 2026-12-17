@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # data-visualization patterns
 
 Charting and visualization pitfalls

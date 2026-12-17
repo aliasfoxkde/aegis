@@ -268,8 +268,18 @@ fn pattern_docs_are_fresh() {
 
     // Windows runners check out with CRLF while the generator emits LF, so
     // compare newline-insensitively — the freshness guarantee is about
-    // content, not checkout line endings.
-    let normalize = |s: &str| s.replace('\r', "");
+    // content, not checkout line endings. The currency marker line is
+    // likewise excluded: it records the generation date (RH041), so it
+    // legitimately differs between the committed page and a same-day
+    // regeneration check run on any other date. Every other line must
+    // still match exactly.
+    let normalize = |s: &str| {
+        s.replace('\r', "")
+            .lines()
+            .filter(|line| !line.starts_with("<!-- currency:"))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
     let regenerate = "run cargo run -p aegis-patterns --example generate_docs";
 
     let index_committed = std::fs::read_to_string(docs_dir.join("README.md"))

@@ -1,5 +1,7 @@
 # Path-scoped rules
 
+<!-- currency: current 2026-12-14 -->
+
 ## Contract
 
 Pattern definitions may set `match_target: path`. The regex then evaluates

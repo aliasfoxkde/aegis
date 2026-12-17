@@ -1,5 +1,7 @@
 # Aegis Documentation
 
+<!-- currency: current 2026-12-17 -->
+
 Comprehensive security scanning tool for DevOps, CI/CD pipelines, and AI systems.
 
 ## Getting Started

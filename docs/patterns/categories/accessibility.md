@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # accessibility patterns
 
 WCAG 2.x success criteria for markup, media, and styles

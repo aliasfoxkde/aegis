@@ -1,5 +1,7 @@
 # Aegis Module Architecture
 
+<!-- currency: current 2026-12-14 -->
+
 This document describes the architecture of the Aegis codebase.
 
 ## Crate Structure

@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # ai-safety patterns
 
 Agentic and LLM application safety checks

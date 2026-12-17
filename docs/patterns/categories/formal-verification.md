@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # formal-verification patterns
 
 Lean proof-completeness and trust-policy signals; not theorem verification

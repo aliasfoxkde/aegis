@@ -1,5 +1,7 @@
 # Installation
 
+<!-- currency: current 2026-09-24 -->
+
 ## Quick Install (Recommended for Users)
 
 Install the latest binary release for your platform. Every archive

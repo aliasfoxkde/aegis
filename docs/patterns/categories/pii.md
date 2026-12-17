@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # pii patterns
 
 Personal data: emails, phones, national IDs

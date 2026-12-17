@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # git-hygiene patterns
 
 Repository hygiene: artifacts, debug files, history

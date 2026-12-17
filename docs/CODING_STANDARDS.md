@@ -1,5 +1,7 @@
 # Coding Standards
 
+<!-- currency: current 2026-09-24 -->
+
 ## Rust Standards
 
 ### No Unsafe Code

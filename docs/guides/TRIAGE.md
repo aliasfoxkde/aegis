@@ -1,5 +1,7 @@
 # Triage: path classes, synthetic values, and secret verdicts
 
+<!-- currency: current 2026-11-16 -->
+
 A repository that ships mostly documentation and fixtures produces findings
 that are true of the text and irrelevant to the risk. A prose sentence that
 mentions a credential-shaped string is not a credential, and a test fixture

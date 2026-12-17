@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # infrastructure patterns
 
 Infrastructure as code security

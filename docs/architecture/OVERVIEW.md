@@ -1,5 +1,7 @@
 # Aegis Architecture
 
+<!-- currency: current 2026-12-14 -->
+
 ## Overview
 
 Aegis is a pattern matching engine designed for:

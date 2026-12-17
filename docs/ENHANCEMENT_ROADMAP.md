@@ -1,5 +1,7 @@
 # Aegis Enhancement Roadmap
 
+<!-- currency: archived 2026-11-27 -->
+
 > **Archived (2026-09-23).** This is a historical research document; its
 > items have been superseded, implemented, or folded into the live
 > roadmap in [`PLAN.md`](PLAN.md). Do not treat status claims here

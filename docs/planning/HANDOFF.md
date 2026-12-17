@@ -1,5 +1,7 @@
 # Aegis Handoff — Security Scanner
 
+<!-- currency: current 2026-12-17 -->
+
 **Last Updated:** 2026-12-17
 **Status:** Active — v0.6.7 is the current published release (tag `2eee98d`,
 published 2026-12-14, 10 release assets verified live). This handoff's

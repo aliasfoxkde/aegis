@@ -1,5 +1,7 @@
 # Aegis daemon protocol
 
+<!-- currency: current 2026-12-01 -->
+
 The daemon is a long-lived scanner that serves one machine's worth of
 clients over a Unix domain socket. It exists so that a client — an IDE, an
 agent, a CI job on the same host — can scan without paying the cost of

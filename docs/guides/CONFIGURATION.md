@@ -1,5 +1,7 @@
 # Configuration
 
+<!-- currency: current 2026-12-12 -->
+
 ## Profiles
 
 Aegis takes its settings from CLI flags plus an optional JSON **profile**

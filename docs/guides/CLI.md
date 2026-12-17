@@ -1,5 +1,7 @@
 # CLI Reference
 
+<!-- currency: current 2026-12-14 -->
+
 ## Commands
 
 ### aegis scan

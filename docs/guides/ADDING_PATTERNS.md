@@ -1,5 +1,7 @@
 # Adding Patterns
 
+<!-- currency: current 2026-09-05 -->
+
 Aegis patterns can be added in two ways:
 
 1. **Rust code** (core patterns, in `crates/aegis-patterns/src/`)
