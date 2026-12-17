@@ -1,23 +1,27 @@
 # Aegis Handoff — Security Scanner
 
-**Last Updated:** 2026-12-14
-**Status:** Active — v0.6.6 is the current published release. This handoff's
-verified source baseline is `0f41fcb` (PR #308); scanner optimization phases
-E1–E6 are merged. PRs #305–#308
-also landed builder package pinning, runner image identity receipt support,
-post-release audit updates, and CSS hex color false-positive handling. PR #308
-passed all 25 applicable required checks. Issue #304 remains open for release
-adoption of the pattern fix. The
+**Last Updated:** 2026-12-17
+**Status:** Active — v0.6.7 is the current published release (tag `2eee98d`,
+published 2026-12-14, 10 release assets verified live). This handoff's
+verified source baseline is `fe71aae` (PR #315); scanner optimization phases
+E1–E6 are merged. PRs #309–#315
+also landed the v0.6.7 version bump (#313; #310/#312 closed superseded),
+the pinned-Zig release-toolchain fix (#314), and the Dependabot
+actions-group bump (#315, all 25 applicable checks green). Issue #304
+(CSS hex colors tripping `magic-number`) is closed: the PR #308 fix
+shipped in v0.6.7. The
 [hill-climb roadmap](HILL_CLIMB_ROADMAP_2026-12-12.md) records measured
 results and remaining phases. The current branch and gap reviews are in the
-[systematic audit](../audits/2026-12-09-systematic-gap-audit.md) and
+[systematic audit](../audits/2026-12-09-systematic-gap-audit.md), the
+[2026-12-17 re-audit](../audits/2026-12-17-systematic-audit-and-phased-plan.md),
+and
 [branch reconciliation](../audits/2026-12-13-branch-reconciliation.md).
 At this evidence refresh, no Aegis PRs are open; verify current hosted state
 before treating later proposals as landed.
 **Location:** `/nas/Temp/repos/aegis`
 
 > **Current execution authority:** Use `/nas/Temp/repos/Platform-Architecture/docs/planning/HANDOFF_AUDIT_2026-08-13.md` for verified cross-repository findings and `/nas/Temp/repos/Platform-Architecture/docs/planning/CODEX_CLI_EXECUTION_PACKETS_2026-08-13.md` for bounded implementation sessions.
-**Evidence boundary (source baseline):** `origin/main` at `0f41fcb67e9944a6d557f90c569470a869ff02ad`, verified 2026-12-14 after PR #308. PRs #301–#303 and #305–#308 are merged with required checks passed. PR #305 pins Debian builder package inputs and records their manifest and recipe hashes; PR #307 adds a validated `GITFORGE_CONTAINER_IMAGE_ID` receipt field, but the GitForge runner does not yet provide that runtime identity. PR #308 prevents CSS hex colors from triggering the magic-number rule and updates platform test counts. Issue #304 remains open for release adoption. Older implementation receipts below retain their original dates and are historical evidence.
+**Evidence boundary (source baseline):** `origin/main` at `fe71aae45a555d672692f56774a27bbdbf4a6c8b`, verified 2026-12-17 after PR #315. PRs #301–#315 are merged (except #310/#312, closed superseded, and #304's fix released in v0.6.7) with required checks passed where applicable. PR #305 pins Debian builder package inputs and records their manifest and recipe hashes; PR #307 adds a validated `GITFORGE_CONTAINER_IMAGE_ID` receipt field, but the GitForge runner does not yet provide that runtime identity. PR #308 prevents CSS hex colors from triggering the magic-number rule and updates platform test counts; that fix shipped in v0.6.7 (published 2026-12-14) and issue #304 is closed. PR #314 installs the pinned Zig binary on the GitHub release runner. Older implementation receipts below retain their original dates and are historical evidence.
 **MSRV:** 1.88 (pinned by locked deps `time 0.3.55` / `ignore 0.4.33`; CI and
 the release builder image both use `rust:1.88`)
 

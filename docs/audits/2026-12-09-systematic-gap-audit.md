@@ -447,3 +447,18 @@ closing the corresponding ledger items.
   branches remain: the environment path-evidence proposal and the AI runtime
   rule proposal. Both require re-authoring against current APIs and gates;
   neither was promoted or discarded.
+
+### Re-audit — 2026-12-17 (after PRs #313–#315, v0.6.7)
+
+- The full re-audit is [2026-12-17-systematic-audit-and-phased-plan.md](2026-12-17-systematic-audit-and-phased-plan.md).
+  Headline deltas against the 2026-12-14 closeout above: v0.6.7 is
+  published (10 assets verified live) and issue #304 is closed on the
+  PR #308 fix shipping in it; PR #314 (pinned Zig on the release
+  runner) and PR #315 (Dependabot actions bump, merged as `fe71aae`)
+  landed; five topic refs/worktrees that accumulated after the
+  "only main remains" closeout were archived under pushed
+  `archive/*20261217` tags and removed. The prioritized ledger above
+  is otherwise unchanged: representative-workload profiling,
+  parser-backed structural expansion, GitForge runner image identity,
+  and the external Control Center / Harness items remain open and are
+  phased in the new audit.
