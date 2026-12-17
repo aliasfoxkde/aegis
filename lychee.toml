@@ -31,9 +31,13 @@ exclude = [
                          # retries below
     "localhost",         # doc examples
     "127.0.0.1",         # doc examples
+    "packaging.python.org", # 429 to shared runner IPs; 200 from the
+    "pip.pypa.io",          # Fedora host verified 2026-12-17. The pypa
+    "pipenv.pypa.io",       # docs hosts throttle datacenter clients, so a
+    "setuptools.pypa.io",   # CI failure there is throttling, not a moved page
 ]
 # Slow CDNs and connection flaps from CI ranges: give each request
 # room and retry before failing. (A browser user_agent is NOT the fix —
 # w3.org 403s UAs that claim Chrome without full browser headers.)
-max_retries = 4
+max_retries = 6
 timeout = 30
