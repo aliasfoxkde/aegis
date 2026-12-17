@@ -324,6 +324,16 @@ jobs:
           tool: cargo-llvm-cov
       - name: Generate coverage
         run: cargo llvm-cov --locked --workspace --lcov --output-path lcov.info
+      # Keep the CI-generated report downloadable: it is the
+      # authoritative coverage source (local line mapping differs),
+      # and per-line gap analysis needs the file, not just the floor
+      # percentage in the log. Retention matches the audit cycle.
+      - name: Upload lcov report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lcov-${{ github.sha }}
+          path: lcov.info
+          retention-days: 14
       # The enforcing gate: Codecov uploads currently fail (no
       # CODECOV_TOKEN secret), so the codecov.yml targets are never
       # evaluated there. This step fails the build below the floor
