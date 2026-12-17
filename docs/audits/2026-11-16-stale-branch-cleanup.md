@@ -3,7 +3,7 @@
 **Issue:** [#136](https://github.com/aliasfoxkde/aegis/issues/136) — "chore: stale-branch cleanup record — 66 deleted, 13 kept with unmerged work"
 **Scope:** the two remotes of this repository — `origin` (`https://github.com/aliasfoxkde/aegis.git`) and `gitforge` (`http://localhost:42782/bigdata-ci/aegis.git`)
 **Audit boundary:** branch `main`, HEAD `086d478c0f89608cf926795910cf5a0881c0852e` (`origin/main`, verified 2026-11-16)
-**Method:** see [Method](#method). Every claim below is reproducible from the repository; no claim rests on a watcher's memory of an earlier run.
+**Method:** see [Method](#2-method). Every claim below is reproducible from the repository; no claim rests on a watcher's memory of an earlier run.
 
 ---
 

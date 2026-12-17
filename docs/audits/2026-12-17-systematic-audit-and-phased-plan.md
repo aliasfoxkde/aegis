@@ -114,9 +114,32 @@ its acceptance evidence; nothing is marked done without it.
       push the archive tags (receipt above).
 - [x] Refresh HANDOFF, PLAN snapshot, systematic audit, branch
       reconciliation, hill-climb header, CHANGELOG links, docs index.
-- [ ] Run the estate hygiene scanner and record its verdict; fix any
-      objective violation it reports (structure only — prose accuracy
-      is this document's job).
+- [x] Run the estate hygiene scanner (`check_repo_hygiene.py`, profile
+      `tooling`): **6 errors, 76 warnings**. Dispositions below; the
+      one real defect (broken anchor) is fixed in this change.
+  - `RH030` broken `#method` anchor in the 2026-11-16 stale-branch
+    cleanup record — **fixed** (`#2-method`).
+  - `RH001` root documents: `THIRD-PARTY-NOTICES.md` is a generated
+    release artifact carried verbatim in every tarball and diffed by
+    the notices CI job — moving it would break the release contract,
+    so it stays as a recorded exception. `PLATFORM_INTEGRATION.md` is
+    the estate cross-repo integration contract referenced from six
+    other documents and sibling repositories; relocation is a
+    follow-up decision for its owner, not a unilateral move here.
+  - `RH010` README lacks literal `overview`/`usage` headings: the
+    `Features` and `Quick Start` sections carry those roles; renaming
+    working headings to satisfy a literal heading rule would degrade
+    the document. Recorded exception.
+  - `RH050` CODEOWNERS "wrong location" is a scanner artifact of
+    walking the nested `.worktrees/` checkouts; the real
+    `.github/CODEOWNERS` is present and GitHub-readable.
+  - `RH041` warnings (no date/currency marker) are concentrated in
+    `docs/patterns/categories/*`, which are **generated** by
+    `cargo run -p aegis-patterns --example generate_docs`; hand-adding
+    markers there would be overwritten. If the rule is to apply to
+    generated pages, the generator must emit the marker — recorded
+    as a follow-up task in Phase B, not hand-fixed.
+  - `RH052` warnings are likewise nested-worktree scan artifacts.
 - [ ] Decide the disposition of the untracked
       `docs/audits.pre-reconcile-20261120/` backup and the nested
       FireCraft clone: keep ignored, or record an owned exception.
@@ -136,6 +159,10 @@ its acceptance evidence; nothing is marked done without it.
       **up only** if the CI report supports it. A 99% floor is adopted
       only when measured coverage reaches it — pinning above reality
       is exactly the failure Phase 17C recorded.
+- [ ] Emit a date/currency marker from the pattern-docs generator so
+      generated category pages satisfy RH041 without hand edits.
+      Acceptance: regenerated pages carry the marker and
+      `doc_count_drift` stays green.
 - [ ] If coverage work is pursued, target the largest uncovered
       production modules first with behavior tests in the owning
       crate's existing suite (no coverage-only filler tests).
@@ -187,8 +214,14 @@ its acceptance evidence; nothing is marked done without it.
 
 ## Verification performed
 
-Recorded in the PR receipt for this change: hygiene scanner verdict,
-`scripts/verify-change.py hygiene`, doc-count drift test, link check
-via CI, and the full hosted gate set on the PR head. Local figures
-quoted anywhere in the living docs remain bound to their original
-receipts and dates.
+Recorded in the PR receipt for this change: hygiene scanner verdict
+(above), `scripts/verify-change.py hygiene` (passed), doc-count drift
+test (2/2 passed), and the full hosted gate set on the PR head
+(25 passed; the Links job needed one rerun after python.org returned
+429 rate-limit responses for pre-existing pattern-reference URLs —
+transient, not a content defect). A local `cargo llvm-cov` run was
+declined by the harness managed-queue policy for workspace-wide
+validation; per PLAN Phase 17C the CI-generated lcov report is the
+authoritative coverage source regardless, so no local coverage figure
+is claimed. Local figures quoted anywhere in the living docs remain
+bound to their original receipts and dates.
