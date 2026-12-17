@@ -14,7 +14,7 @@ All of these were verified to pass from the repository root on the current worki
 # Build
 cargo build --workspace --release
 
-# Test (1109 tests across 34 test binaries on Linux and macOS; 1077 on Windows — includes baseline lifecycle, Lean project audit, structural workflow, JUnit output fixtures, MCP per-scan option guards, entropy equivalence, streaming scan batches, worker-count parity, RegexSet capture parity, MCP directory scan admission, Lean manifest layout guards, per-file invalid UTF-8 handling, path-scoped rule evidence, Control Center adapter CLI integration, and CSS hex color handling)
+# Test (1111 tests across 34 test binaries on Linux and macOS; 1079 on Windows — includes baseline lifecycle, Lean project audit, structural workflow, JUnit output fixtures, MCP per-scan option guards, entropy equivalence, streaming scan batches, worker-count parity, RegexSet capture parity, MCP directory scan admission, Lean manifest layout guards, per-file invalid UTF-8 handling, path-scoped rule evidence, Control Center adapter CLI integration, CSS hex color handling, and pattern-docs currency markers)
 cargo test --workspace
 
 # Focused local checks (explicit scope; hosted CI remains authoritative)
