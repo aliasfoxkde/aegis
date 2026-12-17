@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # compliance patterns
 
 Regulatory frameworks: GDPR, HIPAA, PCI-DSS, SOC 2

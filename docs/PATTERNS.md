@@ -1,5 +1,7 @@
 # Pattern Specification
 
+<!-- currency: current 2026-12-14 -->
+
 ## Overview
 
 Patterns are the core detection units in Aegis. Each pattern is a Rust

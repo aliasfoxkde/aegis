@@ -1,5 +1,7 @@
 # Lean formal-verification signals
 
+<!-- currency: current 2026-12-14 -->
+
 Aegis can scan Lean 4 source for a small set of proof-completeness and trust-policy markers. These are static source signals. They are useful during repository review, but they do **not** prove that a theorem is valid, that a project builds, or that a theorem statement expresses the intended requirement.
 
 ## Scan a Lean project

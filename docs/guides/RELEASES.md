@@ -1,5 +1,7 @@
 # Cutting a Release
 
+<!-- currency: current 2026-12-14 -->
+
 Aegis releases are built by the **GitForge** pipeline and synced to the
 GitHub release for distribution. Both paths run the same scripts, so the
 asset set is identical regardless of who drove the build.

@@ -1,5 +1,7 @@
 # Lean project audit and CI
 
+<!-- currency: current 2026-12-14 -->
+
 `aegis audit lean` inventories Lean project configuration and supported GitHub Actions workflow evidence. It is a fast, read-only check: it does not parse Lean source bodies, evaluate `lakefile.lean`, start Lean/Lake, install toolchains, or download dependencies. It reports what configuration is present; it cannot prove that CI ran successfully.
 
 ## Local commands

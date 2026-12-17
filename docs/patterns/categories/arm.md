@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # arm patterns
 
 Azure Resource Manager template issues

@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # healthcare patterns
 
 Clinical data and HIPAA-adjacent rules

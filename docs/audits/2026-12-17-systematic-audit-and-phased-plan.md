@@ -123,9 +123,14 @@ its acceptance evidence; nothing is marked done without it.
     release artifact carried verbatim in every tarball and diffed by
     the notices CI job — moving it would break the release contract,
     so it stays as a recorded exception. `PLATFORM_INTEGRATION.md` is
-    the estate cross-repo integration contract referenced from six
-    other documents and sibling repositories; relocation is a
-    follow-up decision for its owner, not a unilateral move here.
+    the estate cross-repo integration contract: Platform-Architecture
+    mandates this exact root file in every component repo
+    (`AI_HANDOFF_PLAN.md` there; the Aegis receipt of 2026-08-24), so
+    the generic root-doc rule yields to the estate convention.
+    Both are now recorded as dated exceptions in
+    `config/repo-hygiene-policy.yaml` (owner `@aliasfoxkde`, expires
+    2027-12-17), as is `RH010` below. With the policy file present
+    the scanner reports **0 errors** on this tree.
   - `RH010` README lacks literal `overview`/`usage` headings: the
     `Features` and `Quick Start` sections carry those roles; renaming
     working headings to satisfy a literal heading rule would degrade
@@ -133,12 +138,15 @@ its acceptance evidence; nothing is marked done without it.
   - `RH050` CODEOWNERS "wrong location" is a scanner artifact of
     walking the nested `.worktrees/` checkouts; the real
     `.github/CODEOWNERS` is present and GitHub-readable.
-  - `RH041` warnings (no date/currency marker) are concentrated in
-    `docs/patterns/categories/*`, which are **generated** by
-    `cargo run -p aegis-patterns --example generate_docs`; hand-adding
-    markers there would be overwritten. If the rule is to apply to
-    generated pages, the generator must emit the marker — recorded
-    as a follow-up task in Phase B, not hand-fixed.
+  - `RH041` warnings (no date/currency marker): the 36 generated
+    category pages plus the pattern index now carry a generator-emitted
+    `<!-- currency: current <generation-date> -->` fence (the
+    freshness test normalizes that single line, as it already did for
+    CRLF). The 28 hand-written living docs carry fences dated by each
+    file's last commit. After these changes the scanner's only
+    remaining warnings are five `RH021` "no per-directory index"
+    notes; `docs/README.md` is the index for those trees, recorded
+    here rather than duplicated into every subdirectory.
   - `RH052` warnings are likewise nested-worktree scan artifacts.
 - [ ] Decide the disposition of the untracked
       `docs/audits.pre-reconcile-20261120/` backup and the nested
@@ -159,10 +167,36 @@ its acceptance evidence; nothing is marked done without it.
       **up only** if the CI report supports it. A 99% floor is adopted
       only when measured coverage reaches it — pinning above reality
       is exactly the failure Phase 17C recorded.
-- [ ] Emit a date/currency marker from the pattern-docs generator so
+
+#### Coverage measurement — 2026-12-17, CI run 49995949418 (main `b20dda4`)
+
+The CI Coverage job (`coverage-floor.sh lcov.info 97.0`, job
+154110665553) reported, verbatim: **97.17% lines covered
+(35870/36913, floor 97.0%)**, counted set excluding the two
+`codecov.yml` ignores. Per crate: aegis-patterns 99.95%
+(14020/14027), aegis-core 96.06% (13621/14180), aegis-cli 95.53%
+(4144/4338), aegis-mcp 94.88% (2371/2499), aegis-bundler 94.13%
+(321/341), aegis-daemon 91.16% (1393/1528).
+
+Against the 99% objective: **not reached — 1.83 points and 1,043
+lines short.** The honest path is the per-crate test backlog above
+(core first: 559 lines), ratcheting the floor only behind measured
+CI reports. Claiming 99% today would require either excluding code
+from the counted set or pinning the floor above reality; both are
+gate-weakenings this repository's policy rejects.
+- [x] Emit a date/currency marker from the pattern-docs generator so
       generated category pages satisfy RH041 without hand edits.
-      Acceptance: regenerated pages carry the marker and
-      `doc_count_drift` stays green.
+      Done: `currency_marker()` in `crates/aegis-patterns/src/docs.rs`
+      (SystemTime → civil date, unit-tested against known epoch days);
+      regenerated pages carry exactly one added line each;
+      `pattern_docs_are_fresh` normalizes the marker line only.
+- [ ] Close the measured coverage gap to 99% (see measurement below):
+      1,043 uncovered production lines. Per-crate work order by gap
+      size: aegis-core (559), aegis-cli (194), aegis-daemon (135),
+      aegis-mcp (128), aegis-bundler (20), aegis-patterns (7).
+      Acceptance: CI coverage job reports the higher figure; the
+      97.0% floor in `ci.yml` is ratcheted up only to a measured
+      value, in the same PR that lands the tests.
 - [ ] If coverage work is pursued, target the largest uncovered
       production modules first with behavior tests in the owning
       crate's existing suite (no coverage-only filler tests).
@@ -211,6 +245,33 @@ its acceptance evidence; nothing is marked done without it.
       and not claimed merged anywhere.
 - [ ] Managed-scan Aegis-root profile approval (unblocks Phase C
       profiling). Owner: harness operator.
+
+## External best-practice research (2026-12-17)
+
+Checked against current upstream guidance rather than memory:
+
+- **Toolchain pinning:** `dtolnay/rust-toolchain` is the standard
+  concise installer, and its README reiterates the full-length-SHA
+  pinning rule for workflows (a SHA outside master-branch history
+  gets garbage-collected). Aegis already SHA-pins every action and
+  pins the toolchain per job (MSRV 1.88, nightly for fuzz) —
+  conforming; no change.
+- **Coverage tooling:** `cargo-llvm-cov` (taiki-e) is the documented
+  precise line/region coverage route for Rust CI, with branch
+  coverage still nightly-only. Aegis runs it in the Coverage job
+  with enforced project/patch floors — conforming, and the reason
+  the figure above is taken from CI, not a local run.
+- **CI build speed:** current Rust-CI guidance (e.g. corrode.dev's
+  CI tips) centers on `Swatinem/rust-cache` / `actions/cache` plus
+  `cargo check` before full builds. Aegis caches via pinned
+  `actions/cache` and splits check/test/build lanes across jobs;
+  measured CI durations here do not justify a cache-action swap,
+  which would also need Dependabot/group review. Recorded as
+  considered, not adopted.
+
+No external practice was found that Aegis lacks *and* that its own
+gate-parity policy would admit without a named rule, owner, and
+failure contract (the standard the systematic audit already sets).
 
 ## Verification performed
 

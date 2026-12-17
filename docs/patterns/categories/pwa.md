@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # pwa patterns
 
 Progressive web app checks

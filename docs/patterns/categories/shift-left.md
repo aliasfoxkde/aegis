@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # shift-left patterns
 
 Early-lifecycle security practices

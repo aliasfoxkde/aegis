@@ -1,0 +1,26 @@
+schema: repo-hygiene-policy-v1
+type: tooling
+
+# Repository hygiene profile for Aegis (see
+# docs/reference/repository-hygiene-scanner-policy.md in the
+# Platform-Architecture repo for the scanner contract). Every
+# exception below is a deliberate, dated decision: re-approve or fix
+# the underlying condition before the expiry date.
+skip_rules: []
+
+exceptions:
+  - rule: RH001
+    reason: "THIRD-PARTY-NOTICES.md is a generated release artifact: cargo-about output carried verbatim in every platform tarball and diffed by the Third-Party Notices CI job. Moving it breaks the release contract."
+    owner: "@aliasfoxkde"
+    scope: "THIRD-PARTY-NOTICES.md"
+    expires: 2027-12-17
+  - rule: RH001
+    reason: "PLATFORM_INTEGRATION.md at the root is the estate-wide component contract: every Platform-Architecture component repo carries this exact root file (see AI_HANDOFF_PLAN.md and AEGIS_PLATFORM_INTEGRATION_RECEIPT_2026-08-24.md there). Relocating it would break the cross-repo convention; re-decide with the estate owner before expiry."
+    owner: "@aliasfoxkde"
+    scope: "PLATFORM_INTEGRATION.md"
+    expires: 2027-12-17
+  - rule: RH010
+    reason: "README.md carries the Overview role as its opening summary plus Features, and the Usage role as Quick Start. Renaming working headings to match the literal section names would degrade the document without adding information."
+    owner: "@aliasfoxkde"
+    scope: "README.md"
+    expires: 2027-12-17

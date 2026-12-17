@@ -1,5 +1,7 @@
 # Structural repository analysis
 
+<!-- currency: current 2026-12-13 -->
+
 Aegis combines per-file patterns with checks that need relationships between
 configuration fields. File and directory scans can analyze complete workflow
 documents; staged and diff scans do not claim structural coverage because

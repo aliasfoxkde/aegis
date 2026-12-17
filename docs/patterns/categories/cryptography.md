@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # cryptography patterns
 
 Cryptographic primitive misuse: weak hashes, broken modes, predictable key material

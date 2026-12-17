@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # web-security patterns
 
 XSS, injection, CORS, and SSRF

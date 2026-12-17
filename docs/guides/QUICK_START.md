@@ -1,5 +1,7 @@
 # Quick Start
 
+<!-- currency: current 2026-11-01 -->
+
 ## Basic Usage
 
 ### Scan a Directory

@@ -14,13 +14,49 @@
 //!   liveness-verified example input (credential-shaped runs elided by
 //!   `redact_token_runs`) and the raw regex.
 //!
-//! Generation is deterministic: categories and patterns are emitted in
-//! sorted order.
+//! Generation is deterministic apart from the currency marker on the
+//! first line of each page: categories and patterns are emitted in sorted
+//! order, and the marker records the generation date for the estate
+//! hygiene scanner (RH041). The freshness test normalizes that one line
+//! out of the comparison, the same way it normalizes checkout line
+//! endings.
 
 use crate::all_patterns;
 use crate::example_for;
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use std::time::SystemTime;
+use std::time::UNIX_EPOCH;
+
+/// HTML-comment currency marker carrying today's UTC date, e.g.
+/// `<!-- currency: current 2026-12-17 -->`. This is the form the
+/// repository-hygiene scanner (RH041) recognizes; because the marker
+/// changes daily, the freshness test strips it before comparing.
+fn currency_marker() -> String {
+    let days = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|d| i64::try_from(d.as_secs() / 86_400).ok())
+        .unwrap_or(0);
+    let (year, month, day) = civil_from_days(days);
+    format!("<!-- currency: current {year:04}-{month:02}-{day:02} -->\n")
+}
+
+/// Convert days since 1970-01-01 to a `(year, month, day)` civil date
+/// (Howard Hinnant's algorithm, public-domain formulation).
+fn civil_from_days(days_since_epoch: i64) -> (i64, i64, i64) {
+    let z = days_since_epoch + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097; // [0, 146096]
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365; // [0, 399]
+    let year = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100); // [0, 365]
+    let mp = (5 * doy + 2) / 153; // [0, 11]
+    let day = doy - (153 * mp + 2) / 5 + 1; // [1, 31]
+    let month = if mp < 10 { mp + 3 } else { mp - 9 }; // [1, 12]
+                                                       // Shift Jan/Feb into the following civil year.
+    (if month <= 2 { year + 1 } else { year }, month, day)
+}
 
 /// Render the high-level pattern index (`docs/patterns/README.md`).
 #[must_use]
@@ -31,6 +67,7 @@ pub fn generate_pattern_index() -> String {
     let categories = by_category.len();
 
     let mut out = String::with_capacity(16 * 1024);
+    out.push_str(&currency_marker());
     let _ = writeln!(
         out,
         "# Detection Patterns
@@ -144,6 +181,7 @@ fn group_by_category(all: &[crate::Pattern]) -> BTreeMap<&str, Vec<&crate::Patte
 
 fn render_category_page(category: &str, patterns: &[&crate::Pattern]) -> String {
     let mut out = String::with_capacity(16 * 1024);
+    out.push_str(&currency_marker());
     let _ = writeln!(
         out,
         "# {category} patterns
@@ -424,7 +462,34 @@ fn category_description(category: &str) -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use super::civil_from_days;
     use super::redact_token_runs;
+
+    #[test]
+    fn civil_from_days_matches_known_dates() {
+        assert_eq!(civil_from_days(0), (1970, 1, 1));
+        assert_eq!(civil_from_days(19_723), (2024, 1, 1));
+        assert_eq!(civil_from_days(20_000), (2024, 10, 4));
+        // 2026-12-17, the date this marker format was introduced.
+        assert_eq!(civil_from_days(20_804), (2026, 12, 17));
+    }
+
+    #[test]
+    fn generated_pages_carry_a_currency_marker() {
+        let index = super::generate_pattern_index();
+        assert!(
+            index.starts_with("<!-- currency: current "),
+            "index must open with the RH041 currency marker: {}",
+            &index[..index.len().min(60)]
+        );
+        let docs = super::generate_category_docs();
+        for (category, page) in &docs {
+            assert!(
+                page.starts_with("<!-- currency: current "),
+                "category page {category} must open with the RH041 currency marker"
+            );
+        }
+    }
 
     #[test]
     fn path_rule_docs_show_source_path_as_the_liveness_input() {

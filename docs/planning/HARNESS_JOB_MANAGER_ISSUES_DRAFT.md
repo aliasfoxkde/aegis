@@ -1,5 +1,7 @@
 # Harness job manager issues (draft, not yet filed)
 
+<!-- currency: current 2026-12-12 -->
+
 Two defects found while validating Aegis work in a NAS worktree
 (`/nas/Temp/repos/aegis/.claude/worktrees/...`) on 2026-11-26. Both are in
 `scripts/harness_job_manager.py` in the separate `backend-fixed` repository.

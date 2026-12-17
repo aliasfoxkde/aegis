@@ -1,5 +1,7 @@
 # CI/CD Integration Guide
 
+<!-- currency: current 2026-12-13 -->
+
 ## Overview
 
 Aegis integrates with CI/CD pipelines for early issue detection.

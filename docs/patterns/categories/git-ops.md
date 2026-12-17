@@ -1,3 +1,4 @@
+<!-- currency: current 2026-12-17 -->
 # git-ops patterns
 
 GitOps workflow and manifest checks

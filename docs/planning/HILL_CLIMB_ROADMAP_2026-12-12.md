@@ -1,5 +1,7 @@
 # Primary Stack Hill-Climb Roadmap — Aegis
 
+<!-- currency: current 2026-12-17 -->
+
 **Last updated:** 2026-12-17 (status refresh only; evidence below is bound
 to its original revisions)
 **Revision audited:** `main` @ `10836da` (PR #305); baselined again at

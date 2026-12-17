@@ -1,5 +1,7 @@
 # Aegis Project Plan
 
+<!-- currency: current 2026-12-17 -->
+
 Living plan for Aegis — a high-performance Rust security scanner for
 secrets, AI-generated code, code quality, and DevOps/CI/CD issues. The
 original Go→Rust rewrite is complete; this document now tracks hardening

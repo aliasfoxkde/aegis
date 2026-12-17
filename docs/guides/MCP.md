@@ -1,5 +1,7 @@
 # MCP Server (`aegis-mcp`)
 
+<!-- currency: current 2026-12-12 -->
+
 Aegis ships a JSON-RPC 2.0 server over stdio for integration with AI
 tools and scripts.
 
