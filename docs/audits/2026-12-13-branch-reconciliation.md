@@ -269,3 +269,30 @@ PR state is the latest Aegis PR whose head branch name exactly matches.
 - Harness PR #32 remains closed unmerged by its owner. Its GitHub checks
   passed, but no same-commit GitForge receipt was available, so it is an
   external owner decision and is not part of Aegis's completed work.
+
+## Closeout refresh — 2026-12-17 (after PR #315)
+
+- Five topic refs accumulated after the PR #301 closeout above
+  (`version/bump-v0.6.7` PR #310 closed, `version/bump-v0.6.7-current-main`
+  PR #312 closed, `version/bump-v0.6.7-main2` PR #313 merged,
+  `fix/magic-number-css-hex-304` PR #308 merged,
+  `fix/github-release-cross-toolchain` PR #314 merged) plus the merged
+  PR #309/#311 docs heads. Each exact head is preserved under a pushed
+  annotated tag: `archive/aegis-pr310-version-bump-20261217`,
+  `archive/aegis-pr312-version-bump-20261217`,
+  `archive/aegis-pr313-version-bump-20261217`,
+  `archive/aegis-pr308-magic-number-css-hex-20261217`,
+  `archive/aegis-pr314-release-toolchain-20261217`,
+  `archive/aegis-pr309-handoff-20261217`,
+  `archive/aegis-pr311-handoff-wording-20261217`. Unlike the earlier
+  local-only archive tags, these were pushed to origin.
+- Their worktrees (`bump-v0-6-7*`, `fix-magic-number-css-hex-304`,
+  `/var/tmp/aegis-release-toolchain`) were clean and removed; the
+  local branches and the two remaining remote version refs were
+  deleted. Remaining refs: local `main`; remote `main` and protected
+  `release/v0.1.3`. No Aegis PRs are open after PR #315 merged as
+  `fe71aae` (25 checks green).
+- The unregistered nested clone at `.worktrees/firecraft-marketing-refresh/`
+  (dirty FireCraft marketing-site files, not in `git worktree list`)
+  was left untouched; it is external work preserved byte-for-byte,
+  not an Aegis topic worktree.

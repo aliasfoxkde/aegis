@@ -44,7 +44,8 @@ Comprehensive security scanning tool for DevOps, CI/CD pipelines, and AI systems
 
 ## Audits and evidence
 
-- [Systematic gap audit, 2026-12-09](audits/2026-12-09-systematic-gap-audit.md) - Current implementation evidence and cross-repository follow-up
+- [Systematic re-audit and phased plan, 2026-12-17](audits/2026-12-17-systematic-audit-and-phased-plan.md) - Current baseline (v0.6.7, PR #315), findings, and the ordered work plan
+- [Systematic gap audit, 2026-12-09](audits/2026-12-09-systematic-gap-audit.md) - Implementation evidence and cross-repository follow-up (status refreshes through 2026-12-17)
 - [Gap analysis, 2026-11-23](audits/2026-11-23-gap-analysis.md) - The
   current open findings and the ordered work to close them
 - [Lean project audit plan](audits/2026-12-03-lean-project-audit-plan.md) - Implementation decisions, scope, and validation record
