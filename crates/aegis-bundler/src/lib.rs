@@ -363,6 +363,56 @@ mod tests {
     }
 
     #[test]
+    fn test_invalid_match_target_aborts_bundle_build() {
+        let temp_dir = TempDir::new().unwrap();
+        let yaml_file = temp_dir.path().join("patterns.yaml");
+        let yaml_content = r#"
+- name: bad-target-pattern
+  category: test
+  match: "valid"
+  match_target: sideways
+  enabled: true
+  severity: high
+  confidence: medium
+  description: Bad match target
+"#;
+        std::fs::write(&yaml_file, yaml_content).unwrap();
+        let err = read_patterns_from_dir(temp_dir.path()).unwrap_err();
+        assert!(
+            err.to_string().contains("Invalid match_target 'sideways'"),
+            "error must name the invalid target: {err}"
+        );
+        assert!(
+            err.to_string().contains("bad-target-pattern"),
+            "error must name the offending pattern: {err}"
+        );
+    }
+
+    #[test]
+    fn test_malformed_yaml_aborts_bundle_build() {
+        let temp_dir = TempDir::new().unwrap();
+        let yaml_file = temp_dir.path().join("patterns.yaml");
+        std::fs::write(&yaml_file, "- name: [unclosed\n  match: \"x\"\n").unwrap();
+        let err = read_patterns_from_dir(temp_dir.path()).unwrap_err();
+        assert!(
+            err.to_string().contains("Failed to parse"),
+            "error must report the parse failure: {err}"
+        );
+    }
+
+    #[test]
+    fn test_non_utf8_yaml_aborts_bundle_build() {
+        let temp_dir = TempDir::new().unwrap();
+        let yaml_file = temp_dir.path().join("patterns.yaml");
+        std::fs::write(&yaml_file, [0xff, 0xfe, 0x00, 0x28]).unwrap();
+        let err = read_patterns_from_dir(temp_dir.path()).unwrap_err();
+        assert!(
+            err.to_string().contains("Failed to read"),
+            "error must report the read failure: {err}"
+        );
+    }
+
+    #[test]
     fn test_read_patterns_from_dir_empty() {
         let temp_dir = TempDir::new().unwrap();
         // Don't create any yaml files

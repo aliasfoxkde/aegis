@@ -156,7 +156,7 @@ its acceptance evidence; nothing is marked done without it.
 ### Phase B — Verification depth (Aegis-owned)
 
 - [ ] Full local matrix on the current baseline: fmt, clippy
-      `-D warnings`, workspace tests (1118 Linux / 34 binaries),
+      `-D warnings`, workspace tests (1127 Linux / 34 binaries),
       rustdoc, self-scan (0 findings expected), `verify-change.py`
       hygiene + workspace scopes. Acceptance: recorded command output
       in the PR receipt; hosted CI green on the PR head.
