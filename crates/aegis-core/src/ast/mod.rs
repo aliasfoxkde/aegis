@@ -1098,6 +1098,77 @@ func main() {}
     }
 
     #[test]
+    fn test_python_analysis_flags_language_patterns() {
+        let analyzer = AstAnalyzer::new(Language::Python);
+        let content = r#"
+cursor.execute("SELECT * FROM users WHERE id = '{}'".format(user_id))
+data = pickle.loads(payload)  # aegis:ignore:deserialization-vulnerability,insecure-deserialization -- synthetic fixtures
+api_key = "hardcoded-value"
+password = os.environ.get("APP_PASSWORD")
+eval(user_input)  # aegis:ignore:eval-usage
+exec(user_input)
+subprocess.run(cmd, shell=True)
+data = yaml.load(stream)  # aegis:ignore:deserialization-vulnerability,insecure-deserialization -- synthetic fixtures
+digest = hashlib.md5(password)  # aegis:ignore:weak-password-hash -- synthetic fixtures
+digest2 = hashlib.sha1(password)  # aegis:ignore:weak-password-hash -- synthetic fixtures
+note = "TODO: revisit"
+"#;
+        let result = analyzer.analyze_content(content, "test.py").unwrap();
+        let patterns: Vec<&str> = result.findings.iter().map(|f| f.pattern.as_str()).collect();
+        assert!(patterns.contains(&"sql-injection"), "{patterns:?}");
+        assert!(
+            patterns.contains(&"insecure-deserialization"),
+            "{patterns:?}"
+        );
+        assert!(patterns.contains(&"hardcoded-credential"), "{patterns:?}");
+        assert!(patterns.contains(&"dangerous-execution"), "{patterns:?}");
+        assert!(patterns.contains(&"command-injection"), "{patterns:?}");
+        assert!(patterns.contains(&"weak-crypto"), "{patterns:?}");
+        assert!(result.complexity.has_todo);
+        // The os.environ line reads its secret from the environment, so
+        // exactly one hardcoded-credential finding is expected (api_key).
+        assert_eq!(
+            patterns
+                .iter()
+                .filter(|p| **p == "hardcoded-credential")
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn test_javascript_analysis_flags_browser_and_crypto_patterns() {
+        let analyzer = AstAnalyzer::new(Language::JavaScript);
+        let content = r#"
+document.domain = "example.com";
+el.innerHTML = userInput; // aegis:ignore:stored-xss -- synthetic fixtures
+setTimeout("eval(code)", 100); // aegis:ignore:eval-usage -- synthetic fixtures
+crypto.createCipher("aes-256", key);
+const todoText = "TODO: migrate";
+"#;
+        let result = analyzer.analyze_content(content, "test.js").unwrap();
+        let patterns: Vec<&str> = result.findings.iter().map(|f| f.pattern.as_str()).collect();
+        assert_eq!(
+            patterns.iter().filter(|p| **p == "xss").count(),
+            2,
+            "{patterns:?}"
+        );
+        assert!(patterns.contains(&"dangerous-execution"), "{patterns:?}");
+        assert!(patterns.contains(&"weak-crypto"), "{patterns:?}");
+        assert!(result.complexity.has_todo);
+    }
+
+    #[test]
+    fn test_analyze_content_unsupported_language_is_empty() {
+        let analyzer = AstAnalyzer::new(Language::Java);
+        let result = analyzer
+            .analyze_content("class App { void main() {} }\n", "App.java")
+            .unwrap();
+        assert!(result.findings.is_empty());
+        assert_eq!(result.complexity.loc, 0);
+    }
+
+    #[test]
     fn test_inspect_source_reports_parser_coverage() {
         let inspection = AstAnalyzer::inspect_source("eval('x')\n", "fixture.py"); // aegis:ignore:eval-usage
         assert_eq!(inspection.language.as_deref(), Some("py"));
