@@ -59,7 +59,7 @@ be claimed.
 | Advisory waivers parity (cargo-audit ↔ cargo-deny) | `scripts/check-advisory-parity.sh` | CI "Dependency Policy" |
 | The fuzz lockfile pins the workspace | `scripts/check-fuzz-lock.sh` | CI "Dependency Policy" |
 | Known dependency vulnerabilities | `cargo audit` and `cargo deny check` | CI "Security Audit", CI "Dependency Policy" |
-| Line-coverage floor | `scripts/coverage-floor.sh` (97.4%; measured 97.52% on 2026-12-18) | CI "Coverage" |
+| Line-coverage floor | `scripts/coverage-floor.sh` (97.5%; measured 97.62% on 2026-12-18) | CI "Coverage" |
 | Patch-coverage floor (the production lines a change adds; Criterion benches are exercised by the benchmark workflow) | `scripts/patch-coverage-floor.py` (90.0%) | CI "Coverage"; its own unit test runs in CI "Gate policy" |
 | Vulnerabilities in this repository's own code | CodeQL and the repository's own scan | CI "CodeQL", `aegis-scan.yml` (findings and incomplete scans fail) |
 | The WASM bindings still compile | `cargo build --target wasm32-unknown-unknown --package aegis-wasm` | CI "WASM" |
