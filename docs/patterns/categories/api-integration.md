@@ -1,4 +1,4 @@
-<!-- currency: current 2026-12-17 -->
+<!-- currency: current 2026-12-18 -->
 # api-integration patterns
 
 HTTP client and webhook integration mistakes

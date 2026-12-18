@@ -1,4 +1,4 @@
-<!-- currency: current 2026-12-17 -->
+<!-- currency: current 2026-12-18 -->
 # terraform patterns
 
 HashiCorp Terraform issues

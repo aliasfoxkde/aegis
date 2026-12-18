@@ -1,4 +1,4 @@
-<!-- currency: current 2026-12-17 -->
+<!-- currency: current 2026-12-18 -->
 # compliance patterns
 
 Regulatory frameworks: GDPR, HIPAA, PCI-DSS, SOC 2
@@ -656,7 +656,7 @@ NIST SP 800-190 (Container Security) reference detected
 (?i)nist\s*800[-_]?190|container\s*security\s*guide
 ```
 
-**Reference**: <https://nvlpubs.nist.gov/NISTpubs/SpecialPublications/NIST.SP.800-190.pdf>
+**Reference**: <https://csrc.nist.gov/pubs/sp/800/190/final>
 
 **Input that fires** (verified by the liveness test):
 
@@ -683,7 +683,7 @@ NIST SP 800-53 reference detected
 (?i)nist\s*800[-_]?53|sp\s*800[-_]?53
 ```
 
-**Reference**: <https://nvlpubs.nist.gov/NISTpubs/SpecialPublications/NIST.SP.800-53r5.pdf>
+**Reference**: <https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final>
 
 **Input that fires** (verified by the liveness test):
 

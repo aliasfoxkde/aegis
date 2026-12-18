@@ -1,4 +1,4 @@
-<!-- currency: current 2026-12-17 -->
+<!-- currency: current 2026-12-18 -->
 # code-quality patterns
 
 Language anti-patterns and dangerous constructs

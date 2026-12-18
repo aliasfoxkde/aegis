@@ -1,4 +1,4 @@
-<!-- currency: current 2026-12-17 -->
+<!-- currency: current 2026-12-18 -->
 # llm-guardrails patterns
 
 Prompt-injection and LLM guardrail checks

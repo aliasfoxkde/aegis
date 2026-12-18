@@ -1,4 +1,4 @@
-<!-- currency: current 2026-12-17 -->
+<!-- currency: current 2026-12-18 -->
 # Detection Patterns
 
 Aegis ships **683 detection patterns** across **36 categories**.
