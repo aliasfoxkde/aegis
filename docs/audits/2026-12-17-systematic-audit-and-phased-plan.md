@@ -184,6 +184,18 @@ lines short.** The honest path is the per-crate test backlog above
 CI reports. Claiming 99% today would require either excluding code
 from the counted set or pinning the floor above reality; both are
 gate-weakenings this repository's policy rejects.
+
+**Progress 2026-12-18 (PR #318 artifact → PR #320):** the lcov
+artifact from CI run 50350302149 named the core gaps
+(`ast/mod.rs` 107, `lean_project.rs` 98, `scanner.rs` 92). PR #320
+added AST-analyzer and Lean-audit behavior tests; its Coverage job
+(run 50355989086) measured **97.52% project lines (36205/37126)**,
+aegis-core 96.06% → **96.96%**. The floor was ratcheted
+97.0 → **97.4** behind that figure (ci.yml + codecov.yml synced).
+Remaining gap to 99%: 921 lines (core 437, cli 194, daemon 135,
+mcp 128, bundler 20, patterns 7) — next targets by CI lcov:
+`scanner.rs` baseline-schema/clone-error branches and
+`lean_project.rs` workflow-evidence branches.
 - [x] Emit a date/currency marker from the pattern-docs generator so
       generated category pages satisfy RH041 without hand edits.
       Done: `currency_marker()` in `crates/aegis-patterns/src/docs.rs`
