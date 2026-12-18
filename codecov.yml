@@ -20,7 +20,7 @@ coverage:
   status:
     project:
       default:
-        target: 97%
+        target: 97.4%
         threshold: 1%
     patch:
       default:

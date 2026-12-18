@@ -1,4 +1,4 @@
-<!-- currency: current 2026-12-17 -->
+<!-- currency: current 2026-12-18 -->
 # ai-slop patterns
 
 LLM prose style markers: em dashes, typographic punctuation, slop lexicon — informative

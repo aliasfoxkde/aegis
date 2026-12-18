@@ -1136,4 +1136,150 @@ mod tests {
             assert!(!detail.contains("secret"));
         }
     }
+
+    #[test]
+    fn audit_rejects_a_file_as_root() {
+        let file = tempfile::NamedTempFile::new().expect("temp file");
+        let error = audit(file.path()).expect_err("file root must be rejected");
+        assert!(matches!(error, LeanProjectAuditError::InvalidRoot(_)));
+    }
+
+    #[test]
+    fn toolchain_selector_immutability_matrix() {
+        assert!(is_immutable_toolchain_selector("v4.18.0"));
+        assert!(is_immutable_toolchain_selector("4.18.0"));
+        assert!(is_immutable_toolchain_selector("v1.2.3.-rc1"));
+        assert!(is_immutable_toolchain_selector("v1.2.3.+build5"));
+        assert!(is_immutable_toolchain_selector(
+            "0123456789abcdef0123456789abcdef01234567"
+        ));
+        assert!(!is_immutable_toolchain_selector("v1.2.3.x"));
+        assert!(!is_immutable_toolchain_selector("v1.2.3.-"));
+        assert!(!is_immutable_toolchain_selector("v1.2.3-rc1"));
+        assert!(!is_immutable_toolchain_selector("nightly"));
+        assert!(!is_immutable_toolchain_selector("v4.18"));
+        assert!(!is_immutable_toolchain_selector(
+            "0123456789abcdef0123456789abcdef0123456"
+        ));
+        assert!(!is_immutable_toolchain_selector(""));
+    }
+
+    #[test]
+    fn audit_reports_malformed_workflow_and_manifest_shapes() {
+        let temp = tempfile::tempdir().expect("temp directory");
+        fs::write(
+            temp.path().join("lean-toolchain"),
+            "leanprover/lean4:v4.18.0\n",
+        )
+        .expect("toolchain");
+        fs::write(temp.path().join("lakefile.toml"), "name = \"sample\"\n").expect("lakefile");
+        fs::write(temp.path().join("lake-manifest.json"), "[]").expect("manifest");
+        fs::create_dir_all(temp.path().join(".github/workflows")).expect("workflow dir");
+        fs::write(
+            temp.path().join(".github/workflows/broken.yml"),
+            "jobs:\n\tcheck: [unclosed\n",
+        )
+        .expect("malformed workflow");
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let external = tempfile::tempdir().expect("external directory");
+            fs::write(
+                external.path().join("real.yml"),
+                "jobs:\n  check:\n    steps:\n      - run: lake build\n",
+            )
+            .expect("external workflow");
+            symlink(
+                external.path().join("real.yml"),
+                temp.path().join(".github/workflows/linked.yml"),
+            )
+            .expect("symlink workflow");
+            fs::write(external.path().join("ignore.txt"), "target\n").expect("ignore target");
+            symlink(
+                external.path().join("ignore.txt"),
+                temp.path().join(".gitignore"),
+            )
+            .expect("symlink ignore");
+        }
+
+        let report = audit(temp.path()).expect("audit");
+        let EvidenceStatus::Review { detail } = &report.projects[0].manifest else {
+            panic!("expected not-an-object manifest review status");
+        };
+        assert!(detail.contains("not an object"), "{detail}");
+        assert!(
+            report
+                .notices
+                .iter()
+                .any(|notice| notice.contains("could not parse workflow")),
+            "{:?}",
+            report.notices
+        );
+        assert!(matches!(report.ci.build, EvidenceStatus::Unknown { .. }));
+
+        #[cfg(unix)]
+        {
+            assert!(!report.complete);
+            assert!(
+                report
+                    .notices
+                    .iter()
+                    .any(|notice| notice.contains("skipped symlinked root ignore")),
+                "{:?}",
+                report.notices
+            );
+            assert!(
+                report
+                    .notices
+                    .iter()
+                    .any(|notice| notice.contains("skipped symlinked GitHub Actions workflow")),
+                "{:?}",
+                report.notices
+            );
+        }
+    }
+
+    #[test]
+    fn audit_reports_manifest_without_packages_and_oversized_manifest() {
+        let no_packages = tempfile::tempdir().expect("temp directory");
+        fs::write(
+            no_packages.path().join("lean-toolchain"),
+            "leanprover/lean4:v4.18.0\n",
+        )
+        .expect("toolchain");
+        fs::write(
+            no_packages.path().join("lakefile.toml"),
+            "name = \"sample\"\n",
+        )
+        .expect("lakefile");
+        fs::write(no_packages.path().join("lake-manifest.json"), "{}").expect("manifest");
+        let report = audit(no_packages.path()).expect("audit");
+        let EvidenceStatus::Review { detail } = &report.projects[0].manifest else {
+            panic!("expected no-packages manifest review status");
+        };
+        assert!(detail.contains("no package array"), "{detail}");
+
+        let oversized = tempfile::tempdir().expect("temp directory");
+        fs::write(
+            oversized.path().join("lean-toolchain"),
+            "leanprover/lean4:v4.18.0\n",
+        )
+        .expect("toolchain");
+        fs::write(
+            oversized.path().join("lakefile.toml"),
+            "name = \"sample\"\n",
+        )
+        .expect("lakefile");
+        fs::write(
+            oversized.path().join("lake-manifest.json"),
+            vec![b'a'; 1024 * 1024 + 1],
+        )
+        .expect("oversized manifest");
+        let report = audit(oversized.path()).expect("audit");
+        let EvidenceStatus::Unknown { detail } = &report.projects[0].manifest else {
+            panic!("expected unreadable manifest unknown status");
+        };
+        assert!(detail.contains("byte inspection limit"), "{detail}");
+    }
 }
