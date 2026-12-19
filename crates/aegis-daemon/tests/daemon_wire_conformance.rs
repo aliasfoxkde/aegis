@@ -507,3 +507,82 @@ async fn a_secret_finding_carries_its_triage_verdict_over_the_wire() {
     }
     drop(daemon);
 }
+
+/// A daemon started with group allowlist env vars builds its peer
+/// policy from the environment (`DaemonPeerPolicy::from_env` in the
+/// spawned process) and binds its socket group-accessible.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn env_allowlist_gives_the_socket_group_access_mode() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let root = tempfile::tempdir().expect("root");
+    let socket_path =
+        std::env::temp_dir().join(format!("ad-conf-{}-envmode.sock", std::process::id()));
+    let child = Command::new(daemon_binary())
+        .env("AEGIS_DAEMON_SOCKET_PATH", &socket_path)
+        .env("AEGIS_DAEMON_SCAN_ROOT", root.path())
+        .env("AEGIS_DAEMON_ALLOWED_GIDS", "2000")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn aegis-daemon");
+    let mut process = DaemonProcess { child };
+
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(15);
+    while !socket_path.exists() {
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "daemon socket never appeared"
+        );
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    let mode = std::fs::metadata(&socket_path)
+        .expect("socket metadata")
+        .permissions()
+        .mode();
+    assert_eq!(
+        mode & 0o777,
+        0o660,
+        "group allowlist widens the socket mode"
+    );
+
+    let pid = process.child.id();
+    let _killed = Command::new("kill")
+        .args(["-INT", &pid.to_string()])
+        .status()
+        .expect("send SIGINT");
+    let exit = process.child.wait().expect("daemon exits after SIGINT");
+    assert!(exit.success(), "daemon exit status: {exit}");
+}
+
+/// SIGINT drives the accept loop's shutdown branch: the process exits
+/// successfully and removes its socket file instead of leaking it.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn sigint_shuts_the_daemon_down_and_removes_the_socket() {
+    let root = tempfile::tempdir().expect("root");
+    std::fs::write(root.path().join("seed.txt"), b"seed").expect("seed file");
+    let (mut process, socket_path) = start_daemon(root.path(), "shutdown", None).await;
+    assert!(socket_path.exists(), "socket bound at startup");
+
+    let pid = process.child.id();
+    let kill = Command::new("kill")
+        .args(["-INT", &pid.to_string()])
+        .status()
+        .expect("send SIGINT");
+    assert!(kill.success(), "kill command succeeded");
+
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(15);
+    loop {
+        if let Some(status) = process.child.try_wait().expect("poll daemon") {
+            assert!(status.success(), "daemon exit status: {status}");
+            break;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "daemon did not exit within 15s of SIGINT"
+        );
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    }
+    assert!(!socket_path.exists(), "shutdown removes the socket file");
+}
