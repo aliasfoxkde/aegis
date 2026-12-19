@@ -1241,6 +1241,42 @@ mod tests {
     }
 
     #[test]
+    fn audit_reports_symlinked_toolchain_as_unknown() {
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            let temp = tempfile::tempdir().expect("temp directory");
+            let external = tempfile::tempdir().expect("external directory");
+            fs::write(
+                external.path().join("lean-toolchain"),
+                "leanprover/lean4:v4.18.0\n",
+            )
+            .expect("external toolchain");
+            symlink(
+                external.path().join("lean-toolchain"),
+                temp.path().join("lean-toolchain"),
+            )
+            .expect("symlink toolchain");
+            fs::write(temp.path().join("lakefile.toml"), "name = \"sample\"\n").expect("lakefile");
+
+            let report = audit(temp.path()).expect("audit");
+            assert!(matches!(
+                report.projects[0].toolchain,
+                EvidenceStatus::Unknown { .. }
+            ));
+            assert!(!report.complete);
+            assert!(
+                report
+                    .notices
+                    .iter()
+                    .any(|notice| notice.contains("skipped symlinked toolchain file")),
+                "{:?}",
+                report.notices
+            );
+        }
+    }
+
+    #[test]
     fn audit_reports_manifest_without_packages_and_oversized_manifest() {
         let no_packages = tempfile::tempdir().expect("temp directory");
         fs::write(

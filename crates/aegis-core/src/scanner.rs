@@ -2459,6 +2459,65 @@ mod tests {
     use tempfile::TempDir;
 
     #[test]
+    fn test_unquote_c_style_decodes_every_escape() {
+        assert_eq!(
+            unquote_c_style(r#""a\a\b\f\n\r\t\v\\\"b""#),
+            Some("a\u{7}\u{8}\u{c}\n\r\t\u{b}\\\"b".to_string())
+        );
+        assert_eq!(unquote_c_style(r#""\060\061""#), Some("01".to_string()));
+        // 0xC3 0xA9 is the UTF-8 encoding of é, as git emits it.
+        assert_eq!(
+            unquote_c_style(r#""caf\303\251""#),
+            Some("café".to_string())
+        );
+        // Anything after the closing quote (e.g. a diff timestamp) drops.
+        assert_eq!(
+            unquote_c_style(r#""abc"1234567890 +0000""#),
+            Some("abc".to_string())
+        );
+    }
+
+    #[test]
+    fn test_unquote_c_style_rejects_malformed_input() {
+        assert_eq!(unquote_c_style("no-leading-quote"), None);
+        assert_eq!(unquote_c_style(r#""unterminated"#), None);
+        assert_eq!(unquote_c_style(r#""bad\xescape""#), None);
+        // Octal value above one byte.
+        assert_eq!(unquote_c_style(r#""\777""#), None);
+        // Truncated octal escape.
+        assert_eq!(unquote_c_style(r#""\60""#), None);
+        // A lone 0xC3 byte is not valid UTF-8 on its own.
+        assert_eq!(unquote_c_style(r#""\303""#), None);
+    }
+
+    #[test]
+    fn test_warn_baseline_metadata_covers_every_branch() {
+        let path = Path::new("baseline.json");
+        // Legacy baseline without lifecycle metadata.
+        warn_baseline_metadata(path, None);
+        // Unrecognized schema version.
+        warn_baseline_metadata(
+            path,
+            Some(&BaselineMetadata {
+                schema_version: BASELINE_METADATA_SCHEMA_VERSION + 1,
+                created_at_unix_seconds: 0,
+                aegis_version: "0.0.0".to_string(),
+            }),
+        );
+        // Recognized schema, stale creation time.
+        warn_baseline_metadata(
+            path,
+            Some(&BaselineMetadata {
+                schema_version: BASELINE_METADATA_SCHEMA_VERSION,
+                created_at_unix_seconds: 0,
+                aegis_version: "0.0.0".to_string(),
+            }),
+        );
+        // Recognized schema, fresh: no warning path taken.
+        warn_baseline_metadata(path, Some(&BaselineMetadata::current()));
+    }
+
+    #[test]
     fn test_scan_string() {
         let scanner = Scanner::new();
 
