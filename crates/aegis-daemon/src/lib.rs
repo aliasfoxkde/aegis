@@ -886,6 +886,63 @@ mod tests {
         assert!(error.to_string().contains("AEGIS_DAEMON_ALLOWED_UIDS"));
     }
 
+    #[test]
+    fn test_peer_policy_rejects_empty_allowlist_entries() {
+        for value in ["", "1001,,1002", "1001,"] {
+            let error = DaemonPeerPolicy::from_allowlists(1000, Some(value), None)
+                .expect_err("empty UID entry must fail");
+            assert!(
+                error.to_string().contains("empty entry"),
+                "{value:?}: {error}"
+            );
+        }
+        let error = DaemonPeerPolicy::from_allowlists(1000, None, Some("2000,,2001"))
+            .expect_err("empty GID entry must fail");
+        assert!(error.to_string().contains("AEGIS_DAEMON_ALLOWED_GIDS"));
+    }
+
+    #[test]
+    fn test_peer_policy_socket_mode_without_groups() {
+        let owner_only =
+            DaemonPeerPolicy::from_allowlists(1000, None, None).expect("owner-only policy");
+        assert_eq!(owner_only.socket_mode(), 0o600);
+        assert!(owner_only.allows_credentials(1000, 9999));
+        assert!(!owner_only.allows_credentials(1001, 9999));
+    }
+
+    #[test]
+    fn test_try_with_scan_root_rejects_non_directories() {
+        let base = env::temp_dir().join(format!(
+            "aegis-daemon-root-{}-{}",
+            std::process::id(),
+            "try-with-scan-root"
+        ));
+        fs::create_dir_all(&base).expect("create base");
+        let file = base.join("a-file.txt");
+        fs::write(&file, b"x").expect("create file");
+
+        let Err(error) = DaemonState::try_with_scan_root(PathBuf::from("/tmp/test.sock"), &file)
+        else {
+            panic!("a file is not a scan root");
+        };
+        assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+        assert!(error.to_string().contains("not a directory"));
+
+        assert!(DaemonState::try_with_scan_root(
+            PathBuf::from("/tmp/test.sock"),
+            &base.join("does-not-exist")
+        )
+        .is_err());
+
+        let state = DaemonState::try_with_scan_root(PathBuf::from("/tmp/test.sock"), &base)
+            .expect("directory root accepted");
+        assert_eq!(
+            state.scan_root(),
+            fs::canonicalize(&base).expect("canonical base").as_path()
+        );
+        fs::remove_dir_all(base).expect("cleanup");
+    }
+
     #[cfg(unix)]
     #[test]
     fn test_scan_root_rejects_traversal_and_external_symlink() {

@@ -423,6 +423,82 @@ fn tools_call_scan_string_reports_findings_as_text_content() {
     );
 }
 
+/// Every tools/call dispatch arm beyond scan_string/scan_file answers
+/// over one session: directory and environment scans, the pattern and
+/// category listings, and a bundle update (a no-force reload of the
+/// bundled pattern set).
+#[test]
+fn tools_call_dispatch_reaches_every_remaining_tool() {
+    let root = tempfile::tempdir().expect("tempdir");
+    std::fs::write(root.path().join("app.py"), PLANTED_DOCS_FILE).expect("plant the file");
+
+    let requests: Vec<String> = [
+        r#"{"jsonrpc":"2.0","method":"tools/call","params":{"name":"scan_dir","arguments":{"path":"."}},"id":11}"#,
+        r#"{"jsonrpc":"2.0","method":"tools/call","params":{"name":"scan_env","arguments":{}},"id":12}"#,
+        r#"{"jsonrpc":"2.0","method":"tools/call","params":{"name":"list_patterns","arguments":{"category":"secrets"}},"id":13}"#,
+        r#"{"jsonrpc":"2.0","method":"tools/call","params":{"name":"list_categories","arguments":{}},"id":14}"#,
+        r#"{"jsonrpc":"2.0","method":"tools/call","params":{"name":"update_bundle","arguments":{"bundle_path":"/nonexistent/bundle.aegis","force":false}},"id":15}"#,
+    ]
+    .iter()
+    .map(ToString::to_string)
+    .collect();
+
+    let lines = run_session_in(&requests, Some(root.path()), None, true);
+    assert_eq!(lines.len(), requests.len(), "one frame per call: {lines:?}");
+
+    let frames: Vec<Value> = lines
+        .iter()
+        .map(|line| serde_json::from_str(line).expect("frame is JSON"))
+        .collect();
+    let by_id = |id: u64| {
+        frames
+            .iter()
+            .find(|f| f["id"] == id)
+            .unwrap_or_else(|| panic!("response for id {id}"))
+    };
+    let text_of = |frame: &Value| -> Value {
+        let text = frame["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap_or_else(|| panic!("text content: {frame}"));
+        serde_json::from_str(text).unwrap_or_else(|_| panic!("text must be JSON: {text}"))
+    };
+
+    // scan_dir over the planted file reports its finding in the payload.
+    let dir_frame = by_id(11);
+    assert_eq!(dir_frame["result"]["isError"], false, "{dir_frame}");
+    let dir_payload = text_of(dir_frame);
+    assert!(
+        dir_payload["finding_count"].as_u64().unwrap_or(0) > 0,
+        "planted eval must be found by scan_dir: {dir_payload}"
+    );
+
+    // scan_env answers with a scan receipt payload (contents depend on
+    // the runner environment, so only its shape is pinned).
+    let env_frame = by_id(12);
+    assert_eq!(env_frame["result"]["isError"], false, "{env_frame}");
+    assert!(text_of(env_frame).get("findings").is_some());
+
+    // Both listings answer with non-empty JSON arrays naming "secrets".
+    for id in [13_u64, 14] {
+        let frame = by_id(id);
+        assert_eq!(frame["result"]["isError"], false, "{frame}");
+        let listed = text_of(frame);
+        let rendered = listed.to_string();
+        assert!(rendered.contains("secrets"), "id {id}: {rendered}");
+    }
+
+    // update_bundle without force reloads the bundled pattern set and
+    // reports success with the shipped pattern count.
+    let update_frame = by_id(15);
+    assert_eq!(update_frame["result"]["isError"], false, "{update_frame}");
+    let update_payload = text_of(update_frame);
+    assert_eq!(update_payload["success"], true, "{update_payload}");
+    assert!(
+        update_payload["pattern_count"].as_u64().unwrap_or(0) > 0,
+        "{update_payload}"
+    );
+}
+
 /// The frame cap (`MAX_FRAME_BYTES` in `crates/aegis-mcp/src/main.rs`)
 /// bounds the line reader: a frame one byte past the cap earns a single
 /// `-32600` request error — before any JSON parsing, so filler bytes are
