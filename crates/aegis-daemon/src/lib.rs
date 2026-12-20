@@ -901,6 +901,100 @@ mod tests {
         assert!(error.to_string().contains("AEGIS_DAEMON_ALLOWED_GIDS"));
     }
 
+    #[tokio::test]
+    async fn test_handle_request_scan_file_param_and_resolution_errors() {
+        let root = env::temp_dir().join(format!("aegis-daemon-req-{}", std::process::id()));
+        fs::create_dir_all(&root).expect("create root");
+        fs::write(root.join("present.txt"), b"hello").expect("seed file");
+        let state = Arc::new(DaemonState::with_scan_root(
+            PathBuf::from("/tmp/test.sock"),
+            &root,
+        ));
+
+        // Missing path param.
+        let response = handle_request(
+            &serde_json::json!({"method": "scan_file", "params": null}),
+            &state,
+        )
+        .await;
+        assert!(!response.success);
+        assert!(
+            response
+                .error
+                .as_deref()
+                .is_some_and(|e| e.contains("Missing path param")),
+            "{response:?}"
+        );
+
+        // Inside the root but nonexistent: resolution fails closed.
+        let response = handle_request(
+            &serde_json::json!({"method": "scan_file", "params": "missing.txt"}),
+            &state,
+        )
+        .await;
+        assert!(!response.success, "{response:?}");
+
+        // scan_dir over the root itself succeeds through the same arm.
+        let response = handle_request(
+            &serde_json::json!({"method": "scan_dir", "params": "."}),
+            &state,
+        )
+        .await;
+        assert!(response.success, "{response:?}");
+
+        // scan_dir with a missing path param errors the same way.
+        let response = handle_request(
+            &serde_json::json!({"method": "scan_dir", "params": null}),
+            &state,
+        )
+        .await;
+        assert!(!response.success);
+        assert!(
+            response
+                .error
+                .as_deref()
+                .is_some_and(|e| e.contains("Missing path param")),
+            "{response:?}"
+        );
+
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[tokio::test]
+    async fn test_handle_request_listings_and_env_succeed() {
+        let root = env::temp_dir().join(format!("aegis-daemon-list-{}", std::process::id()));
+        fs::create_dir_all(&root).expect("create root");
+        let state = Arc::new(DaemonState::with_scan_root(
+            PathBuf::from("/tmp/test.sock"),
+            &root,
+        ));
+
+        let patterns = handle_request(
+            &serde_json::json!({"method": "list_patterns", "params": null}),
+            &state,
+        )
+        .await;
+        assert!(patterns.success, "{patterns:?}");
+        assert!(patterns.finding_count > 0);
+
+        let categories = handle_request(
+            &serde_json::json!({"method": "list_categories", "params": null}),
+            &state,
+        )
+        .await;
+        assert!(categories.success, "{categories:?}");
+        assert!(categories.finding_count > 0);
+
+        let env_scan = handle_request(
+            &serde_json::json!({"method": "scan_env", "params": null}),
+            &state,
+        )
+        .await;
+        assert!(env_scan.success, "{env_scan:?}");
+
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
     #[test]
     fn test_peer_policy_socket_mode_without_groups() {
         let owner_only =
