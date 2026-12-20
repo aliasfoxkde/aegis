@@ -563,6 +563,42 @@ mod tests {
     }
 
     #[test]
+    fn resolve_content_file_errors_name_the_failure() {
+        let temp = tempfile::tempdir().expect("tempdir");
+        let opts_for = |path: PathBuf| AdapterScanOptions {
+            work_request_id: "wr".to_string(),
+            source: "src".to_string(),
+            content: None,
+            content_file: Some(path),
+            evidence_output: None,
+        };
+
+        // Missing file: the open failure is reported, not hidden.
+        let missing = temp.path().join("does-not-exist.txt");
+        let err = resolve_content(&opts_for(missing)).unwrap_err();
+        assert!(err.contains("failed to read content from"), "{err}");
+
+        // Oversized file: refused by the metadata length check.
+        let oversized = temp.path().join("oversized.txt");
+        fs::write(&oversized, vec![b'a'; 10 * 1024 * 1024 + 1]).expect("write oversized");
+        let err = resolve_content(&opts_for(oversized)).unwrap_err();
+        assert!(err.contains("exceeding the"), "{err}");
+
+        // Non-UTF-8 bytes: refused after reading.
+        let binary = temp.path().join("binary.bin");
+        fs::write(&binary, [0xff, 0xfe, 0x00]).expect("write binary");
+        let err = resolve_content(&opts_for(binary)).unwrap_err();
+        assert!(err.contains("not valid UTF-8"), "{err}");
+    }
+
+    #[test]
+    fn adapter_exit_codes_match_their_documented_values() {
+        assert_eq!(AdapterExitCode::Pass.as_i32(), 0);
+        assert_eq!(AdapterExitCode::Fail.as_i32(), 1);
+        assert_eq!(AdapterExitCode::Blocked.as_i32(), 3);
+    }
+
+    #[test]
     fn classify_error_returns_stable_labels() {
         let cases = [
             (AdapterError::ScannerError("x".into()), "scanner_error"),

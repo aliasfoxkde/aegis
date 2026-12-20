@@ -14,7 +14,7 @@ All of these were verified to pass from the repository root on the current worki
 # Build
 cargo build --workspace --release
 
-# Test (1133 tests across 35 test binaries on Linux and macOS; 1099 on Windows — includes baseline lifecycle, Lean project audit, structural workflow, JUnit output fixtures, MCP per-scan option guards, entropy equivalence, streaming scan batches, worker-count parity, RegexSet capture parity, MCP directory scan admission, Lean manifest layout guards, per-file invalid UTF-8 handling, path-scoped rule evidence, Control Center adapter CLI integration, CSS hex color handling, and pattern-docs currency markers, AST language-analyzer branches, and Lean project-audit error paths)
+# Test (1141 tests across 35 test binaries on Linux and macOS; 1107 on Windows — includes baseline lifecycle, Lean project audit, structural workflow, JUnit output fixtures, MCP per-scan option guards, entropy equivalence, streaming scan batches, worker-count parity, RegexSet capture parity, MCP directory scan admission, Lean manifest layout guards, per-file invalid UTF-8 handling, path-scoped rule evidence, Control Center adapter CLI integration, CSS hex color handling, and pattern-docs currency markers, AST language-analyzer branches, and Lean project-audit error paths)
 cargo test --workspace
 
 # Focused local checks (explicit scope; hosted CI remains authoritative)
@@ -59,7 +59,7 @@ be claimed.
 | Advisory waivers parity (cargo-audit ↔ cargo-deny) | `scripts/check-advisory-parity.sh` | CI "Dependency Policy" |
 | The fuzz lockfile pins the workspace | `scripts/check-fuzz-lock.sh` | CI "Dependency Policy" |
 | Known dependency vulnerabilities | `cargo audit` and `cargo deny check` | CI "Security Audit", CI "Dependency Policy" |
-| Line-coverage floor | `scripts/coverage-floor.sh` (97.5%; measured 97.62% on 2026-12-18) | CI "Coverage" |
+| Line-coverage floor | `scripts/coverage-floor.sh` (97.8%; measured 97.96% on 2026-12-19) | CI "Coverage" |
 | Patch-coverage floor (the production lines a change adds; Criterion benches are exercised by the benchmark workflow) | `scripts/patch-coverage-floor.py` (90.0%) | CI "Coverage"; its own unit test runs in CI "Gate policy" |
 | Vulnerabilities in this repository's own code | CodeQL and the repository's own scan | CI "CodeQL", `aegis-scan.yml` (findings and incomplete scans fail) |
 | The WASM bindings still compile | `cargo build --target wasm32-unknown-unknown --package aegis-wasm` | CI "WASM" |

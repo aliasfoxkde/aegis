@@ -388,6 +388,87 @@ patterns:
     }
 
     #[test]
+    fn rejects_invalid_definitions_and_missing_files() {
+        // Missing file via the explicit-path loader is an Io error.
+        let temp = TempDir::new().unwrap();
+        let missing = temp.path().join("nope.yml");
+        let err =
+            load_user_pattern_definitions_from_path(&missing).expect_err("missing file must fail");
+        assert!(
+            matches!(err, UserPatternError::Io { .. }),
+            "expected Io variant: {err:?}"
+        );
+
+        // Empty name.
+        write_config(
+            temp.path(),
+            r"
+patterns:
+  - name: ''
+    category: secrets
+    severity: high
+    match: 'EMPTY_NAME_[0-9]+'
+    description: Empty name case
+",
+        );
+        let err = load_user_pattern_definitions(temp.path()).expect_err("empty name must fail");
+        assert!(err.to_string().contains("empty"), "{err}");
+
+        // Duplicate names in one file.
+        write_config(
+            temp.path(),
+            r"
+patterns:
+  - name: dup-rule
+    category: secrets
+    severity: high
+    match: 'DUP_ONE_[0-9]+'
+    description: First definition
+  - name: dup-rule
+    category: secrets
+    severity: high
+    match: 'DUP_TWO_[0-9]+'
+    description: Second definition
+",
+        );
+        let err = load_user_pattern_definitions(temp.path()).expect_err("duplicate name must fail");
+        assert!(err.to_string().contains("dup-rule"), "{err}");
+
+        // Dotted file extension.
+        write_config(
+            temp.path(),
+            r"
+patterns:
+  - name: dotted-ext
+    category: secrets
+    severity: high
+    match: 'DOTTED_[0-9]+'
+    description: Dotted extension case
+    file_extensions: ['.py']
+",
+        );
+        let err =
+            load_user_pattern_definitions(temp.path()).expect_err("dotted extension must fail");
+        assert!(err.to_string().contains("bare extension"), "{err}");
+
+        // Empty description.
+        write_config(
+            temp.path(),
+            r"
+patterns:
+  - name: no-description
+    category: secrets
+    severity: high
+    match: 'NODESC_[0-9]+'
+    description: ''
+",
+        );
+        let err =
+            load_user_pattern_definitions(temp.path()).expect_err("empty description must fail");
+        assert!(err.to_string().contains("description"), "{err}");
+    }
+
+    #[test]
     fn applies_defaults_for_optional_fields() {
         let temp = TempDir::new().unwrap();
         write_config(

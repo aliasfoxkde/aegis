@@ -156,7 +156,7 @@ its acceptance evidence; nothing is marked done without it.
 ### Phase B — Verification depth (Aegis-owned)
 
 - [ ] Full local matrix on the current baseline: fmt, clippy
-      `-D warnings`, workspace tests (1133 Linux / 34 binaries),
+      `-D warnings`, workspace tests (1141 Linux / 34 binaries),
       rustdoc, self-scan (0 findings expected), `verify-change.py`
       hygiene + workspace scopes. Acceptance: recorded command output
       in the PR receipt; hosted CI green on the PR head.
@@ -204,6 +204,16 @@ aegis-bundler 94.13% → 99.47%, aegis-core → 97.09% — and the floor
 was ratcheted 97.4 → **97.5** behind that figure. Remaining gap to
 99%: 885 lines (core 419, cli 194, daemon 135, mcp 128, patterns 7,
 bundler 2).
+
+**Progress 2026-12-19 tranche 4 (PR #323):** daemon handle-request
+error arms, CLI human-output rendering (quiet/tags/triage/clones),
+adapter content-file errors, user-pattern validation. Its Coverage
+job artifact measures **97.96% (36718/37483)**; floor ratcheted
+97.5 → **97.8**. Remaining gap to 99%: 765 lines (core 404, cli 183,
+mcp 104, daemon 65, patterns 7, bundler 2). Several scanner.rs
+`tracing::warn!` interior lines remain structurally uncoverable
+(macro-interior attribution), so the last points toward 99% will
+come disproportionately from cli/mcp/daemon branches.
 - [x] Emit a date/currency marker from the pattern-docs generator so
       generated category pages satisfy RH041 without hand edits.
       Done: `currency_marker()` in `crates/aegis-patterns/src/docs.rs`

@@ -613,6 +613,62 @@ mod tests {
     use aegis_core::{Finding, Location, RiskScore, ScanStats};
 
     #[test]
+    fn human_quiet_renders_nothing_for_an_empty_scan() {
+        let mut output = Output::new(OutputFormat::Human, true);
+        output
+            .write_findings(&[], &make_test_stats(), &make_test_risk())
+            .expect("human quiet renders");
+        assert_eq!(output.to_string(), "");
+    }
+
+    #[test]
+    fn human_renders_tags_and_secret_triage_verdict() {
+        let mut finding = make_test_finding();
+        finding.tags = vec!["docs".to_string(), "fixture".to_string()];
+        finding.secret_triage = Some(aegis_core::secret_triage::SecretTriage {
+            outcome: aegis_core::secret_triage::TriageOutcome::LikelyPlaceholder,
+            confidence: "high".to_string(),
+            reasons: vec!["placeholder marker matched".to_string()],
+        });
+        let mut output = Output::new(OutputFormat::Human, false);
+        output
+            .write_findings(&[finding], &make_test_stats(), &make_test_risk())
+            .expect("human renders");
+        let rendered = output.to_string();
+        assert!(rendered.contains("tags: docs, fixture"), "{rendered}");
+        assert!(rendered.contains("secret triage:"), "{rendered}");
+        assert!(
+            rendered.contains("placeholder marker matched"),
+            "{rendered}"
+        );
+    }
+
+    #[test]
+    fn human_renders_clone_report_without_findings() {
+        let mut stats = make_test_stats();
+        stats.clones = vec![aegis_core::clone::CloneReport {
+            kind: "type-1".to_string(),
+            description: "exact clone".to_string(),
+            similarity: 1.0,
+            token_count: 42,
+            // One location exercises the defensive incomplete-pair arm.
+            locations: vec![aegis_core::clone::CloneLocationReport {
+                file: "a.rs".to_string(),
+                start_line: 1,
+                end_line: 9,
+            }],
+        }];
+        let mut output = Output::new(OutputFormat::Human, false);
+        output
+            .write_findings(&[], &stats, &make_test_risk())
+            .expect("human renders clones");
+        let rendered = output.to_string();
+        assert!(rendered.contains("No findings detected."), "{rendered}");
+        assert!(rendered.contains("Code clone"), "{rendered}");
+        assert!(rendered.contains("incomplete clone pair"), "{rendered}");
+    }
+
+    #[test]
     fn junit_renders_wellformed_xml_with_failed_testcases() {
         let finding = make_test_finding();
         let stats = make_test_stats();
