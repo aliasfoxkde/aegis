@@ -101,7 +101,7 @@ coverage:
             encoding="utf-8"
         )
         self.assertEqual(
-            helper.codecov_targets(text), {"project": 97.5, "patch": 90.0}
+            helper.codecov_targets(text), {"project": 97.8, "patch": 90.0}
         )
 
     def test_a_scope_without_a_target_is_skipped(self) -> None:
