@@ -593,8 +593,14 @@ mod tests {
 
     #[test]
     fn run_adapter_scan_evidence_persistence_failure_blocks() {
+        // An evidence path beneath a regular file cannot be created on
+        // any platform (ENOTDIR), unlike a merely-missing directory,
+        // which a privileged runner could still create.
+        let temp = tempfile::tempdir().expect("tempdir");
+        let blocker = temp.path().join("not-a-directory");
+        fs::write(&blocker, b"x").expect("write blocker file");
         let mut opts = baseline_opts();
-        opts.evidence_output = Some(PathBuf::from("/nonexistent/aegis-dir/evidence.json"));
+        opts.evidence_output = Some(blocker.join("evidence.json"));
         let outcome = run_adapter_scan(&opts);
         assert_eq!(outcome.exit_code, AdapterExitCode::Blocked);
         let error = outcome.response.error.expect("blocked carries an error");
