@@ -210,7 +210,14 @@ error arms, CLI human-output rendering (quiet/tags/triage/clones),
 adapter content-file errors, user-pattern validation. Its Coverage
 job artifact measures **97.96% (36718/37483)**; floor ratcheted
 97.5 → **97.8**. Remaining gap to 99%: 765 lines (core 404, cli 183,
-mcp 104, daemon 65, patterns 7, bundler 2). Several scanner.rs
+mcp 104, daemon 65, patterns 7, bundler 2).
+
+**Progress 2026-12-23 tranche 5 (PR #325):** staged-blob limit and
+retire arms, adapter evidence-blocked path, daemon invalid-peer-env
+startup failure. Its Coverage artifact measures **98.01%
+(36784/37529)**; floor ratcheted 97.8 → **97.9**. Remaining gap to
+99%: 745 lines (core 404, cli 165, mcp 104, daemon 63, patterns 7,
+bundler 2). Several scanner.rs
 `tracing::warn!` interior lines remain structurally uncoverable
 (macro-interior attribution), so the last points toward 99% will
 come disproportionately from cli/mcp/daemon branches.
