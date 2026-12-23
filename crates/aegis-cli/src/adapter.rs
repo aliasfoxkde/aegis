@@ -592,6 +592,16 @@ mod tests {
     }
 
     #[test]
+    fn run_adapter_scan_evidence_persistence_failure_blocks() {
+        let mut opts = baseline_opts();
+        opts.evidence_output = Some(PathBuf::from("/nonexistent/aegis-dir/evidence.json"));
+        let outcome = run_adapter_scan(&opts);
+        assert_eq!(outcome.exit_code, AdapterExitCode::Blocked);
+        let error = outcome.response.error.expect("blocked carries an error");
+        assert!(error.contains("evidence persistence failed"), "{error}");
+    }
+
+    #[test]
     fn adapter_exit_codes_match_their_documented_values() {
         assert_eq!(AdapterExitCode::Pass.as_i32(), 0);
         assert_eq!(AdapterExitCode::Fail.as_i32(), 1);
