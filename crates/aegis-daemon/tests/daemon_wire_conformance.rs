@@ -556,6 +556,42 @@ async fn env_allowlist_gives_the_socket_group_access_mode() {
     assert!(exit.success(), "daemon exit status: {exit}");
 }
 
+/// An invalid peer-policy env value stops startup fail-closed: the
+/// daemon exits with an error and removes the socket it already bound,
+/// instead of serving scans under a policy it could not build.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn invalid_peer_policy_env_fails_startup_and_removes_the_socket() {
+    let root = tempfile::tempdir().expect("root");
+    let socket_path =
+        std::env::temp_dir().join(format!("ad-conf-{}-badenv.sock", std::process::id()));
+    let mut child = Command::new(daemon_binary())
+        .env("AEGIS_DAEMON_SOCKET_PATH", &socket_path)
+        .env("AEGIS_DAEMON_SCAN_ROOT", root.path())
+        .env("AEGIS_DAEMON_ALLOWED_UIDS", "not-a-number")
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn aegis-daemon");
+
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(15);
+    let status = loop {
+        if let Some(status) = child.try_wait().expect("poll daemon") {
+            break status;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "daemon did not fail fast on an invalid peer policy"
+        );
+        tokio::time::sleep(Duration::from_millis(25)).await;
+    };
+    assert!(
+        !status.success(),
+        "invalid env policy must fail startup: {status}"
+    );
+    assert!(!socket_path.exists(), "failed startup removes its socket");
+}
+
 /// SIGINT drives the accept loop's shutdown branch: the process exits
 /// successfully and removes its socket file instead of leaking it.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

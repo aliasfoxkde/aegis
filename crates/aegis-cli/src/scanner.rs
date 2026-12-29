@@ -890,6 +890,57 @@ mod tests {
     }
 
     #[test]
+    fn test_retire_output_file_covers_all_arms() {
+        // None: no-op.
+        retire_output_file(None).expect("none retires cleanly");
+        let dir = scan_fixture_path();
+        // Existing file: removed.
+        let file = dir.join("report.json");
+        std::fs::write(&file, b"{}").expect("write report");
+        retire_output_file(Some(&file)).expect("retire existing");
+        assert!(!file.exists());
+        // Missing file: NotFound is not an error.
+        retire_output_file(Some(&file)).expect("retire missing is ok");
+        // Directory: removal fails for a non-NotFound reason and bails.
+        let err = retire_output_file(Some(&dir)).expect_err("directory cannot retire");
+        assert!(err.to_string().contains("failed to retire"), "{err}");
+    }
+
+    #[test]
+    fn test_staged_blob_reads_index_and_enforces_limit() {
+        let dir = scan_fixture_path();
+        let git = |args: &[&str]| {
+            let output = std::process::Command::new("git")
+                .current_dir(&dir)
+                .args(args)
+                .output()
+                .expect("run git");
+            assert!(
+                output.status.success(),
+                "git {args:?} failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
+        };
+        git(&["init", "-q"]);
+        git(&["config", "user.email", "test@example.invalid"]);
+        git(&["config", "user.name", "tranche-test"]);
+        git(&["add", "clean.rs"]);
+
+        let content = staged_blob(&dir, "clean.rs", 10 * 1024 * 1024)
+            .expect("read staged blob back from the index");
+        assert_eq!(content, b"fn main() {}\n");
+
+        let err = staged_blob(&dir, "clean.rs", 1).expect_err("oversize must bail");
+        assert!(err.to_string().contains("exceeding"), "{err}");
+
+        let err = staged_blob(&dir, "missing.rs", 1024).expect_err("missing must bail");
+        assert!(
+            err.to_string().contains("failed to resolve staged blob"),
+            "{err}"
+        );
+    }
+
+    #[test]
     fn test_scan_options_default() {
         let opts = ScanOptions {
             path: PathBuf::from("/test"),
