@@ -2121,10 +2121,12 @@ impl Scanner {
                     // outside the root, so this only canonicalizes entries
                     // that could have moved.
                     if self.options.follow_symlinks {
-                        let escaped = entry.path().canonicalize().map_or_else(
-                            |_| false,
-                            |path| !(path == root_canonical || path.starts_with(&root_canonical)),
-                        );
+                        let escaped = entry
+                            .path()
+                            .canonicalize()
+                            .is_ok_and(|path| {
+                                !(path == root_canonical || path.starts_with(&root_canonical))
+                            });
                         if escaped {
                             tracing::debug!(
                                 "skipping {} — follows outside the scan root",
