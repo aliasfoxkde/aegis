@@ -774,6 +774,282 @@ pub enum AstError {
     IoError(#[from] std::io::Error),
 }
 
+// =============================================================================
+// Enhanced AST Analysis with Tree-sitter Integration
+// =============================================================================
+
+use std::collections::HashSet;
+
+/// Represents a node in the AST during traversal
+#[derive(Debug, Clone)]
+pub struct AstNode {
+    /// Node type
+    pub node_type: String,
+    /// Source text
+    pub text: String,
+    /// Start byte offset
+    pub start_byte: usize,
+    /// End byte offset
+    pub end_byte: usize,
+    /// Children
+    pub children: Vec<AstNode>,
+}
+
+impl AstNode {
+    /// Check if this node matches a type pattern
+    #[must_use]
+    pub fn is_type(&self, node_type: &str) -> bool {
+        self.node_type == node_type
+    }
+
+    /// Get all descendant nodes of a specific type
+    #[must_use]
+    pub fn descendants_of_type(&self, node_type: &str) -> Vec<&AstNode> {
+        let mut results = Vec::new();
+        self.collect_descendants_of_type(node_type, &mut results);
+        results
+    }
+
+    fn collect_descendants_of_type<'a>(&'a self, node_type: &str, results: &mut Vec<&'a AstNode>) {
+        for child in &self.children {
+            if child.node_type == node_type {
+                results.push(child);
+            }
+            child.collect_descendants_of_type(node_type, results);
+        }
+    }
+}
+
+/// Security pattern to detect in code
+#[derive(Debug, Clone)]
+pub struct SecurityPattern {
+    /// Pattern name
+    pub name: String,
+    /// AST node types to look for
+    pub node_types: Vec<String>,
+    /// Dangerous parent types
+    pub dangerous_parents: Vec<String>,
+    /// Description
+    pub description: String,
+    /// Severity
+    pub severity: &'static str,
+    /// Confidence
+    pub confidence: &'static str,
+}
+
+/// Data flow tracker for taint analysis
+#[derive(Debug, Clone, Default)]
+pub struct TaintTracker {
+    /// Variables that contain tainted (user-controlled) data
+    pub tainted_vars: HashSet<String>,
+    /// Sanitized variables
+    pub sanitized_vars: HashSet<String>,
+}
+
+impl TaintTracker {
+    /// Create a new taint tracker
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Mark a variable as tainted
+    pub fn taint(&mut self, var: &str) {
+        self.tainted_vars.insert(var.to_string());
+    }
+
+    /// Mark a variable as sanitized
+    pub fn sanitize(&mut self, var: &str) {
+        self.sanitized_vars.insert(var.to_string());
+    }
+
+    /// Check if a variable is tainted
+    #[must_use]
+    pub fn is_tainted(&self, var: &str) -> bool {
+        self.tainted_vars.contains(var) && !self.sanitized_vars.contains(var)
+    }
+}
+
+/// Enhanced AST analyzer with tree-sitter support
+#[cfg(feature = "tree-sitter")]
+pub mod tree_sitter_analysis {
+    use super::{AstError, AstNode, Language};
+    use tree_sitter::{Language as TsLanguage, Parser};
+
+    fn grammar(language: Language) -> Option<TsLanguage> {
+        Some(match language {
+            Language::Go => tree_sitter_go::LANGUAGE.into(),
+            Language::Rust => tree_sitter_rust::LANGUAGE.into(),
+            Language::Python => tree_sitter_python::LANGUAGE.into(),
+            Language::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
+            Language::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
+            _ => return None,
+        })
+    }
+
+    fn convert_node(node: tree_sitter::Node<'_>, content: &str) -> AstNode {
+        let mut cursor = node.walk();
+        let children = node
+            .children(&mut cursor)
+            .map(|child| convert_node(child, content))
+            .collect();
+        let text = content
+            .get(node.byte_range())
+            .unwrap_or_default()
+            .to_string();
+
+        AstNode {
+            node_type: node.kind().to_string(),
+            text,
+            start_byte: node.start_byte(),
+            end_byte: node.end_byte(),
+            children,
+        }
+    }
+
+    /// Parse source code and preserve parser failures for callers that need a
+    /// fail-closed quality/security decision.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`AstError::ParseError`] when no grammar is available for the
+    /// language, the parser cannot be configured or produces no tree, or the
+    /// source contains a syntax error.
+    pub fn parse_source_checked(content: &str, language: Language) -> Result<AstNode, AstError> {
+        let grammar = grammar(language).ok_or_else(|| {
+            AstError::ParseError(format!("tree-sitter grammar unavailable for {language:?}"))
+        })?;
+        let mut parser = Parser::new();
+        parser
+            .set_language(&grammar)
+            .map_err(|error| AstError::ParseError(error.to_string()))?;
+        let tree = parser
+            .parse(content, None)
+            .ok_or_else(|| AstError::ParseError("parser returned no tree".to_string()))?;
+        let root = tree.root_node();
+        if root.has_error() {
+            return Err(AstError::ParseError(format!(
+                "tree-sitter reported a syntax error for {language:?}"
+            )));
+        }
+        Ok(convert_node(root, content))
+    }
+}
+
+#[cfg(all(test, feature = "tree-sitter"))]
+mod tree_sitter_tests {
+    use super::{tree_sitter_analysis, Language};
+
+    #[test]
+    fn parses_supported_source_into_a_real_tree() {
+        let root = tree_sitter_analysis::parse_source_checked(
+            "fn main() { let value = 1; }",
+            Language::Rust,
+        )
+        .expect("valid Rust should parse");
+
+        assert_eq!(root.node_type, "source_file");
+        assert!(!root.children.is_empty());
+        assert_eq!(root.descendants_of_type("function_item").len(), 1);
+    }
+
+    #[test]
+    fn reports_syntax_errors_and_unsupported_grammars() {
+        let syntax_error = tree_sitter_analysis::parse_source_checked("fn main( {", Language::Rust);
+        assert!(syntax_error.is_err());
+
+        let unsupported = tree_sitter_analysis::parse_source_checked("class X {}", Language::Java);
+        assert!(unsupported.is_err());
+    }
+}
+
+/// Built-in security patterns
+#[must_use]
+pub fn get_security_patterns() -> Vec<SecurityPattern> {
+    vec![
+        SecurityPattern {
+            name: "sql-injection".to_string(),
+            node_types: vec!["string".to_string()],
+            dangerous_parents: vec!["call".to_string()],
+            description: "Potential SQL injection - string concatenated to query".to_string(),
+            severity: "high",
+            confidence: "medium",
+        },
+        SecurityPattern {
+            name: "command-injection".to_string(),
+            node_types: vec!["string".to_string()],
+            dangerous_parents: vec!["call".to_string()],
+            description: "Potential command injection - string passed to exec".to_string(),
+            severity: "high",
+            confidence: "medium",
+        },
+        SecurityPattern {
+            name: "path-traversal".to_string(),
+            node_types: vec!["string".to_string()],
+            dangerous_parents: vec!["call".to_string()],
+            description: "Potential path traversal - unsanitized path input".to_string(),
+            severity: "medium",
+            confidence: "low",
+        },
+        SecurityPattern {
+            name: "xss".to_string(),
+            node_types: vec!["string".to_string()],
+            dangerous_parents: vec!["call".to_string()],
+            description: "Potential XSS - HTML output without encoding".to_string(),
+            severity: "high",
+            confidence: "medium",
+        },
+        SecurityPattern {
+            name: "hardcoded-secret".to_string(),
+            node_types: vec!["string".to_string()],
+            dangerous_parents: vec!["declaration".to_string()],
+            description: "Hardcoded secret or credential".to_string(),
+            severity: "high",
+            confidence: "high",
+        },
+        SecurityPattern {
+            name: "insecure-random".to_string(),
+            node_types: vec!["call".to_string()],
+            dangerous_parents: vec![],
+            description: "Use of cryptographically insecure random".to_string(),
+            severity: "medium",
+            confidence: "high",
+        },
+        SecurityPattern {
+            name: "eval-usage".to_string(),
+            node_types: vec!["call".to_string()],
+            dangerous_parents: vec![],
+            description: "Use of eval() - dynamic code execution".to_string(), // aegis:ignore:eval-usage
+            severity: "high",
+            confidence: "high",
+        },
+        SecurityPattern {
+            name: "xml-external-entity".to_string(),
+            node_types: vec!["call".to_string()],
+            dangerous_parents: vec![],
+            description: "Potential XML external entity (XXE) attack".to_string(),
+            severity: "high",
+            confidence: "medium",
+        },
+        SecurityPattern {
+            name: "deserialization".to_string(),
+            node_types: vec!["call".to_string()],
+            dangerous_parents: vec![],
+            description: "Use of insecure deserialization".to_string(),
+            severity: "critical",
+            confidence: "medium",
+        },
+        SecurityPattern {
+            name: "weak-crypto".to_string(),
+            node_types: vec!["call".to_string()],
+            dangerous_parents: vec![],
+            description: "Use of weak cryptographic algorithm".to_string(),
+            severity: "medium",
+            confidence: "high",
+        },
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1335,280 +1611,4 @@ const todoText = "TODO: migrate";
         }
         assert!(patterns.iter().any(|p| p.name == "sql-injection"));
     }
-}
-
-// =============================================================================
-// Enhanced AST Analysis with Tree-sitter Integration
-// =============================================================================
-
-use std::collections::HashSet;
-
-/// Represents a node in the AST during traversal
-#[derive(Debug, Clone)]
-pub struct AstNode {
-    /// Node type
-    pub node_type: String,
-    /// Source text
-    pub text: String,
-    /// Start byte offset
-    pub start_byte: usize,
-    /// End byte offset
-    pub end_byte: usize,
-    /// Children
-    pub children: Vec<AstNode>,
-}
-
-impl AstNode {
-    /// Check if this node matches a type pattern
-    #[must_use]
-    pub fn is_type(&self, node_type: &str) -> bool {
-        self.node_type == node_type
-    }
-
-    /// Get all descendant nodes of a specific type
-    #[must_use]
-    pub fn descendants_of_type(&self, node_type: &str) -> Vec<&AstNode> {
-        let mut results = Vec::new();
-        self.collect_descendants_of_type(node_type, &mut results);
-        results
-    }
-
-    fn collect_descendants_of_type<'a>(&'a self, node_type: &str, results: &mut Vec<&'a AstNode>) {
-        for child in &self.children {
-            if child.node_type == node_type {
-                results.push(child);
-            }
-            child.collect_descendants_of_type(node_type, results);
-        }
-    }
-}
-
-/// Security pattern to detect in code
-#[derive(Debug, Clone)]
-pub struct SecurityPattern {
-    /// Pattern name
-    pub name: String,
-    /// AST node types to look for
-    pub node_types: Vec<String>,
-    /// Dangerous parent types
-    pub dangerous_parents: Vec<String>,
-    /// Description
-    pub description: String,
-    /// Severity
-    pub severity: &'static str,
-    /// Confidence
-    pub confidence: &'static str,
-}
-
-/// Data flow tracker for taint analysis
-#[derive(Debug, Clone, Default)]
-pub struct TaintTracker {
-    /// Variables that contain tainted (user-controlled) data
-    pub tainted_vars: HashSet<String>,
-    /// Sanitized variables
-    pub sanitized_vars: HashSet<String>,
-}
-
-impl TaintTracker {
-    /// Create a new taint tracker
-    #[must_use]
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    /// Mark a variable as tainted
-    pub fn taint(&mut self, var: &str) {
-        self.tainted_vars.insert(var.to_string());
-    }
-
-    /// Mark a variable as sanitized
-    pub fn sanitize(&mut self, var: &str) {
-        self.sanitized_vars.insert(var.to_string());
-    }
-
-    /// Check if a variable is tainted
-    #[must_use]
-    pub fn is_tainted(&self, var: &str) -> bool {
-        self.tainted_vars.contains(var) && !self.sanitized_vars.contains(var)
-    }
-}
-
-/// Enhanced AST analyzer with tree-sitter support
-#[cfg(feature = "tree-sitter")]
-pub mod tree_sitter_analysis {
-    use super::{AstError, AstNode, Language};
-    use tree_sitter::{Language as TsLanguage, Parser};
-
-    fn grammar(language: Language) -> Option<TsLanguage> {
-        Some(match language {
-            Language::Go => tree_sitter_go::LANGUAGE.into(),
-            Language::Rust => tree_sitter_rust::LANGUAGE.into(),
-            Language::Python => tree_sitter_python::LANGUAGE.into(),
-            Language::JavaScript => tree_sitter_javascript::LANGUAGE.into(),
-            Language::TypeScript => tree_sitter_typescript::LANGUAGE_TYPESCRIPT.into(),
-            _ => return None,
-        })
-    }
-
-    fn convert_node(node: tree_sitter::Node<'_>, content: &str) -> AstNode {
-        let mut cursor = node.walk();
-        let children = node
-            .children(&mut cursor)
-            .map(|child| convert_node(child, content))
-            .collect();
-        let text = content
-            .get(node.byte_range())
-            .unwrap_or_default()
-            .to_string();
-
-        AstNode {
-            node_type: node.kind().to_string(),
-            text,
-            start_byte: node.start_byte(),
-            end_byte: node.end_byte(),
-            children,
-        }
-    }
-
-    /// Parse source code and preserve parser failures for callers that need a
-    /// fail-closed quality/security decision.
-    ///
-    /// # Errors
-    ///
-    /// Returns [`AstError::ParseError`] when no grammar is available for the
-    /// language, the parser cannot be configured or produces no tree, or the
-    /// source contains a syntax error.
-    pub fn parse_source_checked(content: &str, language: Language) -> Result<AstNode, AstError> {
-        let grammar = grammar(language).ok_or_else(|| {
-            AstError::ParseError(format!("tree-sitter grammar unavailable for {language:?}"))
-        })?;
-        let mut parser = Parser::new();
-        parser
-            .set_language(&grammar)
-            .map_err(|error| AstError::ParseError(error.to_string()))?;
-        let tree = parser
-            .parse(content, None)
-            .ok_or_else(|| AstError::ParseError("parser returned no tree".to_string()))?;
-        let root = tree.root_node();
-        if root.has_error() {
-            return Err(AstError::ParseError(format!(
-                "tree-sitter reported a syntax error for {language:?}"
-            )));
-        }
-        Ok(convert_node(root, content))
-    }
-}
-
-#[cfg(all(test, feature = "tree-sitter"))]
-mod tree_sitter_tests {
-    use super::{tree_sitter_analysis, Language};
-
-    #[test]
-    fn parses_supported_source_into_a_real_tree() {
-        let root = tree_sitter_analysis::parse_source_checked(
-            "fn main() { let value = 1; }",
-            Language::Rust,
-        )
-        .expect("valid Rust should parse");
-
-        assert_eq!(root.node_type, "source_file");
-        assert!(!root.children.is_empty());
-        assert_eq!(root.descendants_of_type("function_item").len(), 1);
-    }
-
-    #[test]
-    fn reports_syntax_errors_and_unsupported_grammars() {
-        let syntax_error = tree_sitter_analysis::parse_source_checked("fn main( {", Language::Rust);
-        assert!(syntax_error.is_err());
-
-        let unsupported = tree_sitter_analysis::parse_source_checked("class X {}", Language::Java);
-        assert!(unsupported.is_err());
-    }
-}
-
-/// Built-in security patterns
-#[must_use]
-pub fn get_security_patterns() -> Vec<SecurityPattern> {
-    vec![
-        SecurityPattern {
-            name: "sql-injection".to_string(),
-            node_types: vec!["string".to_string()],
-            dangerous_parents: vec!["call".to_string()],
-            description: "Potential SQL injection - string concatenated to query".to_string(),
-            severity: "high",
-            confidence: "medium",
-        },
-        SecurityPattern {
-            name: "command-injection".to_string(),
-            node_types: vec!["string".to_string()],
-            dangerous_parents: vec!["call".to_string()],
-            description: "Potential command injection - string passed to exec".to_string(),
-            severity: "high",
-            confidence: "medium",
-        },
-        SecurityPattern {
-            name: "path-traversal".to_string(),
-            node_types: vec!["string".to_string()],
-            dangerous_parents: vec!["call".to_string()],
-            description: "Potential path traversal - unsanitized path input".to_string(),
-            severity: "medium",
-            confidence: "low",
-        },
-        SecurityPattern {
-            name: "xss".to_string(),
-            node_types: vec!["string".to_string()],
-            dangerous_parents: vec!["call".to_string()],
-            description: "Potential XSS - HTML output without encoding".to_string(),
-            severity: "high",
-            confidence: "medium",
-        },
-        SecurityPattern {
-            name: "hardcoded-secret".to_string(),
-            node_types: vec!["string".to_string()],
-            dangerous_parents: vec!["declaration".to_string()],
-            description: "Hardcoded secret or credential".to_string(),
-            severity: "high",
-            confidence: "high",
-        },
-        SecurityPattern {
-            name: "insecure-random".to_string(),
-            node_types: vec!["call".to_string()],
-            dangerous_parents: vec![],
-            description: "Use of cryptographically insecure random".to_string(),
-            severity: "medium",
-            confidence: "high",
-        },
-        SecurityPattern {
-            name: "eval-usage".to_string(),
-            node_types: vec!["call".to_string()],
-            dangerous_parents: vec![],
-            description: "Use of eval() - dynamic code execution".to_string(), // aegis:ignore:eval-usage
-            severity: "high",
-            confidence: "high",
-        },
-        SecurityPattern {
-            name: "xml-external-entity".to_string(),
-            node_types: vec!["call".to_string()],
-            dangerous_parents: vec![],
-            description: "Potential XML external entity (XXE) attack".to_string(),
-            severity: "high",
-            confidence: "medium",
-        },
-        SecurityPattern {
-            name: "deserialization".to_string(),
-            node_types: vec!["call".to_string()],
-            dangerous_parents: vec![],
-            description: "Use of insecure deserialization".to_string(),
-            severity: "critical",
-            confidence: "medium",
-        },
-        SecurityPattern {
-            name: "weak-crypto".to_string(),
-            node_types: vec!["call".to_string()],
-            dangerous_parents: vec![],
-            description: "Use of weak cryptographic algorithm".to_string(),
-            severity: "medium",
-            confidence: "high",
-        },
-    ]
 }
